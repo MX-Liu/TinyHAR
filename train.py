@@ -133,6 +133,9 @@ if __name__ == '__main__':
                         help='model selection.')
     parser.add_argument('--seed', type=int, default=1,
                         help='seed selection.')
+    parser.add_argument('--cross_channel_interaction_type', type=str, default='transformer',
+                        help='cross_channel_interaction_type selection.')
+
     args = parser.parse_args()
     main(args.data_name, args.model, args.seed)
     

@@ -95,6 +95,92 @@ class Attention(nn.Module):
         out = rearrange(out, 'b h n d -> b n (h d)')
         return self.to_out(out)
 
+class FANLayer(nn.Module):
+    """
+    FANLayer: The layer used in FAN (https://arxiv.org/abs/2410.02675).
+    
+    Args:
+        input_dim (int): The number of input features.
+        output_dim (int): The number of output features.
+        p_ratio (float): The ratio of output dimensions used for cosine and sine parts (default: 0.25).
+        activation (str or callable): The activation function to apply to the g component. If a string is passed,
+            the corresponding activation from torch.nn.functional is used (default: 'gelu', we set to None in FANformer).
+        use_p_bias (bool): If True, include bias in the linear transformations of p component (default: True). 
+            There is almost no difference between bias and non-bias in our experiments.
+    """
+    
+    def __init__(self, input_dim, output_dim, p_ratio=0.25, activation="gelu", use_p_bias=True):
+        super(FANLayer, self).__init__()
+        
+        # Ensure the p_ratio is within a valid range
+        assert 0 <= p_ratio <= 0.5, "p_ratio must be between 0 and 0.5"
+        
+        self.p_ratio = p_ratio
+        p_output_dim = int(output_dim * self.p_ratio)
+        g_output_dim = output_dim - p_output_dim * 2  # Account for cosine and sine terms
+        
+
+        self.input_linear = nn.Linear(input_dim, p_output_dim+g_output_dim, bias=use_p_bias)
+        
+        self.fused_dims = (p_output_dim, g_output_dim)
+        
+        # Set the activation function
+        if isinstance(activation, str):
+            self.activation = getattr(F, activation)
+        else:
+            self.activation = activation if activation else lambda x: x
+
+    def forward(self, x):
+        """
+        Args:
+            x (Tensor): Input tensor of shape (batch_size, input_dim).
+        
+        Returns:
+            Tensor: Output tensor of shape (batch_size, output_dim), after applying the FAN layer.
+        """
+        pg = self.input_linear(x)
+        
+        p, g = pg.split(self.fused_dims, dim=-1)
+        
+        # Concatenate cos(p), sin(p), and activated g along the last dimension
+        output = torch.cat((torch.cos(p), torch.sin(p), self.activation(g)), dim=-1)
+        
+        return output
+    
+
+class Attention_fan(nn.Module):
+    def __init__(self, dim, heads = 4, dim_head = 16, dropout = 0.):
+        super().__init__()
+        inner_dim = dim_head *  heads
+        project_out = not (heads == 1 and dim_head == dim)
+
+        self.heads = heads
+        self.scale = dim_head ** -0.5
+
+        self.attend = nn.Softmax(dim = -1)
+        self.dropout = nn.Dropout(dropout)
+        self.fanlayer = FANLayer(dim, dim)
+        self.to_qkv = nn.Linear(dim, inner_dim * 3, bias = False)
+
+        self.to_out = nn.Sequential(
+            nn.Linear(inner_dim, dim),
+            nn.Dropout(dropout)
+        ) if project_out else nn.Identity()
+
+    def forward(self, x):
+        x = self.fanlayer(x)
+        qkv = self.to_qkv(x).chunk(3, dim = -1)
+        q, k, v = map(lambda t: rearrange(t, 'b n (h d) -> b h n d', h = self.heads), qkv)
+
+        dots = torch.matmul(q, k.transpose(-1, -2)) * self.scale
+
+        attn = self.attend(dots)
+        attn = self.dropout(attn)
+
+        out = torch.matmul(attn, v)
+        out = rearrange(out, 'b h n d -> b n (h d)')
+        return self.to_out(out)
+    
 
 class Transformer_interaction(nn.Module):
     def __init__(self, sensor_channel, dim, depth=1, heads=4, dim_head=16, mlp_dim=16, dropout = 0.):
@@ -104,7 +190,7 @@ class Transformer_interaction(nn.Module):
             self.layers.append(nn.ModuleList([
                 PreNorm(dim, Attention(dim, heads = heads, dim_head = dim_head, dropout = dropout)),
                 PreNorm(dim, FeedForward(dim, mlp_dim, dropout = dropout))
-            ]))
+            ]))  
 
     def forward(self, x):
 
@@ -114,6 +200,26 @@ class Transformer_interaction(nn.Module):
             x = ff(x) + x
 
         return x
+    
+class Transformer_interaction_fan(nn.Module):
+    def __init__(self, sensor_channel, dim, depth=1, heads=4, dim_head=16, mlp_dim=16, dropout = 0.):
+        super(Transformer_interaction_fan,self).__init__()
+        self.layers = nn.ModuleList([])
+        for _ in range(depth):
+            self.layers.append(nn.ModuleList([
+                PreNorm(dim, Attention_fan(dim, heads = heads, dim_head = dim_head, dropout = dropout)),
+                PreNorm(dim, FeedForward(dim, mlp_dim, dropout = dropout))
+            ]))  
+
+    def forward(self, x):
+
+
+        for attn, ff in self.layers:
+            x = attn(x) + x
+            x = ff(x) + x
+
+        return x
+    
 
 class Identity(nn.Module):
     def __init__(self, sensor_channel, filter_num):
@@ -136,6 +242,7 @@ class seperate_FC_interaction(nn.Module):
 
 crosschannel_interaction = {"attn":SelfAttention_interaction,
                             "transformer": Transformer_interaction,
+                            "transformer_fan": Transformer_interaction_fan,
                             "identity": Identity,
                             "FCinter" : seperate_FC_interaction}
 

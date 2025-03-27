@@ -28,7 +28,8 @@ def hp_tuning(hp):
     command = ['python train.py',
                 '--model', hp['model'],
                 '--data_name', hp['data_name'],
-                '--seed', hp['seed']
+                '--seed', hp['seed'],
+                '--cross_channel_interaction_type', hp['cross_channel_interaction_type']
                 ]
     
 
@@ -49,7 +50,8 @@ if __name__ == "__main__":
                         help='model selection.')
     parser.add_argument('--seed', type=str, default="1",
                         help='seed selection.')
-
+    parser.add_argument('--cross_channel_interaction_type', type=str, default='transformer',
+                        help='cross_channel_interaction_type selection.')
     args = parser.parse_args()
     
     
@@ -66,6 +68,7 @@ if __name__ == "__main__":
             'data_name': data_name_list[i],
             "seed": args.seed,
             "model": args.model,
+            "cross_channel_interaction_type": args.cross_channel_interaction_type
         }
         hp.append(hp_dic1)
             
