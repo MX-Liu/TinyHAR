@@ -12,6 +12,8 @@ build/
 dataloaders/__pycache__/
 develop-eggs/
 Run_logs/
+Run_logs_cluster/
+result_visulization/
 Sliding_window/
 output/
 dist/

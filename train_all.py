@@ -70,7 +70,8 @@ if __name__ == "__main__":
     
     hp = []
 
-    data_name_list = ["dg", "uschad", "pamap2", "rw", "skodar", "dsads", "hapt", "oppo", "wisdm"]
+    # data_name_list = ["dg", "uschad", "pamap2", "rw", "skodar", "dsads", "hapt", "oppo", "wisdm"]
+    data_name_list = ["rw", "skodar", "hapt","motionsense", "mhealth"]
     # data_name_list =["wisdm", "oppo", "skodar", "rw","uschad"]
     # data_name_list = ["realworld_30hz_clean", "wisdm_30hz_clean","oppo_33hz_w10_o5","pamap_100hz_w10_o5"]
     
