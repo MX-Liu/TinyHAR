@@ -5,6 +5,7 @@ import torch.nn.functional as F
 from einops import rearrange, repeat
 from einops.layers.torch import Rearrange
 import numpy as np
+from models.convkan import linearkan
 
 class SelfAttention_interaction(nn.Module):
     """
@@ -214,6 +215,38 @@ class Attention_linear(nn.Module):
         out = rearrange(out, 'b h n d -> b n (h d)')
         return self.to_out(out)
     
+class Attention_kan(nn.Module):
+    def __init__(self, dim, heads = 4, dim_head = 16, dropout = 0.):
+        super().__init__()
+        inner_dim = dim_head *  heads
+        project_out = not (heads == 1 and dim_head == dim)
+
+        self.heads = heads
+        self.scale = dim_head ** -0.5
+
+        self.attend = nn.Softmax(dim = -1)
+        self.dropout = nn.Dropout(dropout)
+        self.kanlayer = linearkan(dim, dim,kan_type="efficientkan")
+        self.to_qkv = nn.Linear(dim, inner_dim * 3, bias = False)
+
+        self.to_out = nn.Sequential(
+            nn.Linear(inner_dim, dim),
+            nn.Dropout(dropout)
+        ) if project_out else nn.Identity()
+
+    def forward(self, x):
+        x = self.kanlayer(x)
+        qkv = self.to_qkv(x).chunk(3, dim = -1)
+        q, k, v = map(lambda t: rearrange(t, 'b n (h d) -> b h n d', h = self.heads), qkv)
+
+        dots = torch.matmul(q, k.transpose(-1, -2)) * self.scale
+
+        attn = self.attend(dots)
+        attn = self.dropout(attn)
+
+        out = torch.matmul(attn, v)
+        out = rearrange(out, 'b h n d -> b n (h d)')
+        return self.to_out(out)
     
 
 class Transformer_interaction(nn.Module):
@@ -272,6 +305,25 @@ class Transformer_interaction_linear(nn.Module):
             x = ff(x) + x
 
         return x
+
+class Transformer_interaction_kan(nn.Module):
+    def __init__(self, sensor_channel, dim, depth=1, heads=4, dim_head=16, mlp_dim=16, dropout = 0.):
+        super(Transformer_interaction_kan,self).__init__()
+        self.layers = nn.ModuleList([])
+        for _ in range(depth):
+            self.layers.append(nn.ModuleList([
+                PreNorm(dim, Attention_kan(dim, heads = heads, dim_head = dim_head, dropout = dropout)),
+                PreNorm(dim, FeedForward(dim, mlp_dim, dropout = dropout))
+            ]))  
+
+    def forward(self, x):
+
+
+        for attn, ff in self.layers:
+            x = attn(x) + x
+            x = ff(x) + x
+
+        return x
     
 
 class Identity(nn.Module):
@@ -297,6 +349,7 @@ crosschannel_interaction = {"attn":SelfAttention_interaction,
                             "transformer": Transformer_interaction,
                             "transformer_fan": Transformer_interaction_fan,
                             "transformer_linear": Transformer_interaction_linear,
+                            "transformer_kan": Transformer_interaction_kan,
                             "identity": Identity,
                             "FCinter" : seperate_FC_interaction}
 
