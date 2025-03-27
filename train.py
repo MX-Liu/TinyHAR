@@ -46,7 +46,7 @@ def main(ds, m, seed):
     args.train_vali_quote = 0.90
 
     # training setting
-    args.train_epochs = 1
+    args.train_epochs = 200
 
     args.learning_rate = 0.001
     args.learning_rate_patience = 7

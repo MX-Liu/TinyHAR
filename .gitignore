@@ -9,6 +9,7 @@ __pycache__/
 # Distribution / packaging
 .Python
 build/
+dataloaders/__pycache__/
 develop-eggs/
 Run_logs/
 Sliding_window/
@@ -25,6 +26,7 @@ var/
 wheels/
 share/python-wheels/
 *.egg-info/
+*.pyc
 .installed.cfg
 *.egg
 MANIFEST
