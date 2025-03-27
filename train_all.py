@@ -25,7 +25,6 @@ def hp_tuning(hp):
 
     # TODO REPLACE BY YOUR HYPERPARAMETERS
 
-    os.environ['PYTHONHASHSEED'] = str(42)
     command = ['python train.py',
                 '--model', hp['model'],
                 '--data_name', hp['data_name'],
@@ -43,13 +42,12 @@ def hp_tuning(hp):
 if __name__ == "__main__":
 
     # Reproducibility: Ensure subprocesses have the same seed
-    os.environ['PYTHONHASHSEED'] = str(42)
     
     parser = argparse.ArgumentParser()
     
     parser.add_argument('--model', type=str, default='tinyhar',
                         help='model selection.')
-    parser.add_argument('--seed', type=int, default=1,
+    parser.add_argument('--seed', type=str, default="1",
                         help='seed selection.')
 
     args = parser.parse_args()
