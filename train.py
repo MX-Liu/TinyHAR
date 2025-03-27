@@ -18,7 +18,7 @@ from ptflops import get_model_complexity_info
 
 
 
-def main(ds, m, seed):
+def main(ds, m, seed,cross_channel_interaction_type):
     
     class dotdict(dict):
         """dot.notation access to dictionary attributes"""
@@ -109,7 +109,7 @@ def main(ds, m, seed):
         args.f_in = 1
 
     if args.model_type == 'tinyhar':
-        args.cross_channel_interaction_type = "transformer"
+        args.cross_channel_interaction_type = cross_channel_interaction_type
         args.cross_channel_aggregation_type = "FC"
         args.temporal_info_interaction_type = "lstm"
         args.temporal_info_aggregation_type = "tnaive"
@@ -137,5 +137,5 @@ if __name__ == '__main__':
                         help='cross_channel_interaction_type selection.')
 
     args = parser.parse_args()
-    main(args.data_name, args.model, args.seed)
+    main(args.data_name, args.model, args.seed,args.cross_channel_interaction_type)
     
