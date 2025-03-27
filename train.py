@@ -109,7 +109,7 @@ def main(ds, m, seed):
         args.f_in = 1
 
     if args.model_type == 'tinyhar':
-        args.cross_channel_interaction_type = "attn"
+        args.cross_channel_interaction_type = "transformer"
         args.cross_channel_aggregation_type = "FC"
         args.temporal_info_interaction_type = "lstm"
         args.temporal_info_aggregation_type = "tnaive"
