@@ -43,3 +43,14 @@ mcnn:
   batch_norm: 0
   filter_width: 5
   drop_prob: 0.25
+
+mlphar:
+  hidden_dim: 128
+  filter_num: 64
+  filter_size: 5
+  enc_num_layers: 2
+  dropout: 0.5
+  dropout_rnn: 0.25
+  dropout_cls: 0.5
+  activation: "ReLU"
+  sa_div: 1

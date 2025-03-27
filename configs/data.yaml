@@ -4,6 +4,8 @@ hapt:
   num_classes: 12
   num_channels: 6
   window_seconds: 2.56
+  T: 8
+  Tau: 16
 
 oppo:
   filename: "Opportunity_Dataset/dataset"
@@ -11,6 +13,8 @@ oppo:
   num_classes: 18
   num_channels: 77
   window_seconds: 1
+  T: 3
+  Tau: 10
 
 
 wisdm:
@@ -19,6 +23,9 @@ wisdm:
   num_classes: 6
   num_channels: 3
   window_seconds: 5
+  T: 5
+  Tau: 20
+
 
 dg:
   filename: "Daphnet_Dataset/dataset"
@@ -26,6 +33,8 @@ dg:
   num_classes: 2
   num_channels: 9
   window_seconds: 1
+  T: 4
+  Tau: 16
 
 uschad:
   filename: "USC_HAD_Dataset"
@@ -33,13 +42,20 @@ uschad:
   num_classes: 12
   num_channels: 6
   window_seconds: 1
+  T: 5
+  Tau: 20
+
 
 pamap2:
   filename: "PAMAP2_Dataset/Protocol"
   sampling_freq: 33
   num_classes: 12
   num_channels: 18
-  window_seconds: 5.12
+  # window_seconds: 5.12
+  window_seconds: 3
+  T: 9
+  Tau: 11
+
 
 rw:
   filename: "RWhar_Dataset"
@@ -61,3 +77,5 @@ dsads:
   num_classes: 19
   num_channels: 45
   window_seconds: 5
+  T: 5
+  Tau: 25

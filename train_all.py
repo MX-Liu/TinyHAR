@@ -29,7 +29,10 @@ def hp_tuning(hp):
                 '--model', hp['model'],
                 '--data_name', hp['data_name'],
                 '--seed', hp['seed'],
-                '--cross_channel_interaction_type', hp['cross_channel_interaction_type']
+                '--cross_channel_interaction_type', hp['cross_channel_interaction_type'],
+                '--embeding_type', hp['embeding_type'],
+                '--mix_type', hp['mix_type'],
+                '--cls_type', hp['cls_type']
                 ]
     
 
@@ -52,6 +55,16 @@ if __name__ == "__main__":
                         help='seed selection.')
     parser.add_argument('--cross_channel_interaction_type', type=str, default='transformer',
                         help='cross_channel_interaction_type selection.')
+    ## config the mlphar
+    parser.add_argument('--embeding_type', type=str, default="linear",
+                        help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
+    
+    parser.add_argument('--mix_type', type=str, default="linear",
+                        help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
+    
+    parser.add_argument('--cls_type', type=str, default="linear",
+                        help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
+    
     args = parser.parse_args()
     
     
@@ -68,7 +81,10 @@ if __name__ == "__main__":
             'data_name': data_name_list[i],
             "seed": args.seed,
             "model": args.model,
-            "cross_channel_interaction_type": args.cross_channel_interaction_type
+            "cross_channel_interaction_type": args.cross_channel_interaction_type,
+            "embeding_type": args.embeding_type,
+            "mix_type": args.mix_type,
+            "cls_type": args.cls_type
         }
         hp.append(hp_dic1)
             

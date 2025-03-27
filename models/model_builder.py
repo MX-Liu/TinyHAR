@@ -7,6 +7,7 @@ from models.crossatten.model import Cross_TS,TSTransformer_Basic
 from models.TinyHAR import TinyHAR_Model
 from models.SA_HAR import SA_HAR
 from models.mcnn import MCNN
+from models.MLPHAR import mlphar_model
 from dataloaders.utils import PrepareWavelets,FiltersExtention
 # ------- import other packages ----------------
 import torch
@@ -111,6 +112,20 @@ class model_builder(nn.Module):
                                          temporal_info_interaction_type = self.args.temporal_info_interaction_type,     # gru  lstm  attn  transformer  identity
                                          temporal_info_aggregation_type = self.args.temporal_info_aggregation_type)    # naive  filter  FC )
             print("Build the TinyHAR model!")
+        elif self.args.model_type == "mlphar":
+            self.model  = mlphar_model(
+                ch_in=self.args.num_channels, 
+                T=args.T, 
+                tau=args.tau, 
+                d=16, 
+                class_n=self.args.num_classes,
+                embeding_type=self.args.embeding_type,
+                mix_type=self.args.mix_type,
+                cls_type=self.args.cls_type,
+                torken_type= "identity"
+            )
+            
+            print("Build the MLP_HAR model!")    
 
         elif self.args.model_type == "attend":
             config_file = open('../../configs/model.yaml', mode='r')

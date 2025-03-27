@@ -18,7 +18,7 @@ from ptflops import get_model_complexity_info
 
 
 
-def main(ds, m, seed,cross_channel_interaction_type):
+def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_type):
     
     class dotdict(dict):
         """dot.notation access to dictionary attributes"""
@@ -114,6 +114,15 @@ def main(ds, m, seed,cross_channel_interaction_type):
         args.temporal_info_interaction_type = "lstm"
         args.temporal_info_aggregation_type = "tnaive"
 
+    if args.model_type == 'mlphar':
+        args.embeding_type = embeding_type
+        args.mix_type = mix_type
+        args.cls_type = cls_type
+
+        args.T = config["T"]
+        args.tau = config["Tau"]
+        args.num_channels = config["num_channels"]
+        
     exp = Exp(args)
 
     macs, params = get_model_complexity_info(exp.model, (1, args.input_length, args.c_in), as_strings=False,
@@ -129,13 +138,23 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Reproduce of multiple continual learning algorthms.')
     parser.add_argument('--data_name', type=str, default='pamap2',
                         help='Json file of settings.')
-    parser.add_argument('--model', type=str, default='tinyhar',
+    parser.add_argument('--model', type=str, default='mlphar',
                         help='model selection.')
     parser.add_argument('--seed', type=int, default=1,
                         help='seed selection.')
     parser.add_argument('--cross_channel_interaction_type', type=str, default='transformer',
                         help='cross_channel_interaction_type selection.')
+    ## config the mlphar
+    parser.add_argument('--embeding_type', type=str, default="linear",
+                        help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
+    
+    parser.add_argument('--mix_type', type=str, default="linear",
+                        help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
+    
+    parser.add_argument('--cls_type', type=str, default="linear",
+                        help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
+    
 
     args = parser.parse_args()
-    main(args.data_name, args.model, args.seed,args.cross_channel_interaction_type)
+    main(args.data_name, args.model, args.seed,args.cross_channel_interaction_type, args.embeding_type, args.mix_type, args.cls_type)
     
