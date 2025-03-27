@@ -139,7 +139,8 @@ class REAL_WORLD_HAR_DATA(BASE_DATA):
             for trial,activity in  enumerate([ "climbingdown","climbingup","jumping","lying","running","sitting","standing","walking"]): 
 
                 activity_name = "_" + activity + "_csv.zip"
-                path_acc = root_path + '/' + sub + "/acc" + activity_name 
+                # path_acc = root_path + '/' + sub + "/acc" + activity_name 
+                path_acc = root_path + '/' + sub + '/data' + "/acc" + activity_name 
 				
                 sub_dic = self.rwhar_load_csv(path_acc)
 
