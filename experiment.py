@@ -50,6 +50,7 @@ class Exp(object):
         else:
             device = torch.device('cpu')
             print('Use CPU')
+        # device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
         return device
 
     def build_model(self):
@@ -98,7 +99,7 @@ class Exp(object):
 
     def get_setting_name(self):
         if self.args.model_type == "deepconvlstm":
-            config_file = open('../../configs/model.yaml', mode='r')
+            config_file = open('configs/model.yaml', mode='r')
             config = yaml.load(config_file, Loader=yaml.FullLoader)["deepconvlstm"]
             setting = "deepconvlstm_data_{}_seed_{}_windowsize_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_lstmfilter_{}_Regu_{}_wavelearnble_{}".format(self.args.data_name,
                                                                                                                                                         self.args.seed,
@@ -112,7 +113,7 @@ class Exp(object):
             return setting
 
         if self.args.model_type == "deepconvlstm_attn":
-            config_file = open('../../configs/model.yaml', mode='r')
+            config_file = open('configs/model.yaml', mode='r')
             config = yaml.load(config_file, Loader=yaml.FullLoader)["deepconvlstm_attn"]
             setting = "deepconvlstm_attn_data_{}_seed_{}_windowsize_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_lstmfilter_{}_Regu_{}_wavelearnble_{}".format(self.args.data_name,
                                                                                                                                                           self.args.seed,
@@ -127,7 +128,7 @@ class Exp(object):
 
 
         if self.args.model_type == "mcnn":
-            config_file = open('../../configs/model.yaml', mode='r')
+            config_file = open('configs/model.yaml', mode='r')
             config = yaml.load(config_file, Loader=yaml.FullLoader)["mcnn"]
             setting = "mcnn_data_{}_seed_{}_windowsize_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_Regu_{}_wavelearnble_{}".format(self.args.data_name,
                                                                                                                                               self.args.seed,
@@ -140,7 +141,7 @@ class Exp(object):
             return setting
 
         elif self.args.model_type == "attend":
-            config_file = open('../../configs/model.yaml', mode='r')
+            config_file = open('configs/model.yaml', mode='r')
             config = yaml.load(config_file, Loader=yaml.FullLoader)["attend"]
             setting = "attend_data_{}_seed_{}_windowsize_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_grufilter_{}_Regu_{}_wavelearnble_{}".format(self.args.data_name,
                                                                                                                                                self.args.seed,
@@ -153,7 +154,7 @@ class Exp(object):
                                                                                                                                                self.args.wavelet_filtering_learnable)
             return setting
         elif self.args.model_type == "sahar":
-            config_file = open('../../configs/model.yaml', mode='r')
+            config_file = open('configs/model.yaml', mode='r')
             config = yaml.load(config_file, Loader=yaml.FullLoader)["sahar"]
             setting = "sahar_data_{}_seed_{}_windowsize_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_grufilter_{}_Regu_{}_wavelearnble_{}".format(self.args.data_name,
                                                                                                                                               self.args.seed,
@@ -166,7 +167,7 @@ class Exp(object):
                                                                                                                                               self.args.wavelet_filtering_learnable)
             return setting
         elif self.args.model_type == "tinyhar":
-            config_file = open('../../configs/model.yaml', mode='r')
+            config_file = open('configs/model.yaml', mode='r')
             config = yaml.load(config_file, Loader=yaml.FullLoader)["tinyhar"]
             setting = "tinyhar_data_{}_seed_{}_windowsize_{}_cvfilter_{}_CI_{}_CA_{}_TI_{}_TA_{}".format(self.args.data_name,
                                                                                                         self.args.seed,
@@ -229,7 +230,7 @@ class Exp(object):
             g = torch.Generator()
             g.manual_seed(self.args.seed)                  
             torch.backends.cudnn.benchmark = False
-            os.environ["CUDA_LAUNCH_BLOCKING"] = "1"
+            # os.environ["CUDA_LAUNCH_BLOCKING"] = "1"
             os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":16:8"
  
 

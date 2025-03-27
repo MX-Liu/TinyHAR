@@ -1,0 +1,78 @@
+from future.moves import sys
+from torch.multiprocessing import Pool
+import subprocess
+import shlex
+import os
+import argparse
+import torch
+import random
+import numpy as np
+
+
+def run_command(command):
+    #print (command)
+    process = subprocess.Popen(shlex.split(command), shell=False, stdout=subprocess.PIPE)
+    while True:
+        output = process.stdout.readline()
+        if process.poll() is not None:
+            break
+        if output:
+            print (output.strip())
+    rc = process.poll()
+    return rc
+
+def hp_tuning(hp):
+
+    # TODO REPLACE BY YOUR HYPERPARAMETERS
+
+    os.environ['PYTHONHASHSEED'] = str(42)
+    command = ['python train.py',
+                '--model', hp['model'],
+                '--data_name', hp['data_name'],
+                '--seed', hp['seed']
+                ]
+    
+
+    command = ' '.join(command)
+    run_command(command)
+
+    # log_path = os.path.join('logs', str(hp_sample) + '.json')
+    # rs.write_params(log_path)
+
+
+if __name__ == "__main__":
+
+    # Reproducibility: Ensure subprocesses have the same seed
+    os.environ['PYTHONHASHSEED'] = str(42)
+    
+    parser = argparse.ArgumentParser()
+    
+    parser.add_argument('--model', type=str, default='tinyhar',
+                        help='model selection.')
+    parser.add_argument('--seed', type=int, default=1,
+                        help='seed selection.')
+
+    args = parser.parse_args()
+    
+    
+    hp = []
+
+    data_name_list = ["dg", "uschad", "pamap2", "rw", "skodar", "dsads", "hapt", "oppo", "wisdm"]
+    # data_name_list =["wisdm", "oppo", "skodar", "rw","uschad"]
+    # data_name_list = ["realworld_30hz_clean", "wisdm_30hz_clean","oppo_33hz_w10_o5","pamap_100hz_w10_o5"]
+    
+    JOBS_PER_GPU = len(data_name_list)
+    
+    for i in range(JOBS_PER_GPU):
+        hp_dic1 = {
+            'data_name': data_name_list[i],
+            "seed": args.seed,
+            "model": args.model,
+        }
+        hp.append(hp_dic1)
+            
+    pool = Pool(processes=JOBS_PER_GPU)
+    pool.map(hp_tuning, hp, chunksize=1)
+    pool.close()
+    pool.join()
+

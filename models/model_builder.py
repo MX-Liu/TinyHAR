@@ -101,7 +101,7 @@ class model_builder(nn.Module):
 
 
         if self.args.model_type == "tinyhar":
-            config_file = open('../../configs/model.yaml', mode='r')
+            config_file = open('configs/model.yaml', mode='r')
             config = yaml.load(config_file, Loader=yaml.FullLoader)["tinyhar"]
             self.model  = TinyHAR_Model((1,f_in, self.args.input_length, self.args.c_in ), 
                                          self.args.num_classes,
