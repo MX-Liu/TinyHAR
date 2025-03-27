@@ -12,6 +12,7 @@ build/
 develop-eggs/
 Run_logs/
 Sliding_window/
+output/
 dist/
 downloads/
 eggs/
