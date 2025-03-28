@@ -160,7 +160,7 @@ class Attention_fan(nn.Module):
 
         self.attend = nn.Softmax(dim = -1)
         self.dropout = nn.Dropout(dropout)
-        self.fanlayer = FANLayer(dim, dim,activation="identity")
+        self.fanlayer = FANLayer(dim, dim,activation=1)
         self.to_qkv = nn.Linear(dim, inner_dim * 3, bias = False)
 
         self.to_out = nn.Sequential(
