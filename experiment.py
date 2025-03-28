@@ -260,23 +260,24 @@ class Exp(object):
             #class_weights=torch.tensor(dataset.act_weights,dtype=torch.double).to(self.device)
             train_steps = len(train_loader)
 
-            if not os.path.exists(cv_path):
-                os.makedirs(cv_path)
-                skip_train = False
-                skip_finetuning = False
-            else:
-                file_in_folder = os.listdir(cv_path)
-                if 'final_best_vali.pth' in file_in_folder:
-                    skip_train = True
-                else:
-                    skip_train = False
+            # if not os.path.exists(cv_path):
+            #     os.makedirs(cv_path)
+            #     skip_train = False
+            #     skip_finetuning = False
+            # else:
+            #     file_in_folder = os.listdir(cv_path)
+            #     if 'final_best_vali.pth' in file_in_folder:
+            #         skip_train = True
+            #     else:
+            #         skip_train = False
 
-                if 'final_finetuned_best_vali.pth' in file_in_folder:
-                    skip_finetuning = True
-                else:
-                    skip_finetuning = False
+            #     if 'final_finetuned_best_vali.pth' in file_in_folder:
+            #         skip_finetuning = True
+            #     else:
+            #         skip_finetuning = False
 
-
+            skip_train = False
+            skip_finetuning = False
             epoch_log_file_name = os.path.join(cv_path, "epoch_log.txt")
 
             if skip_train:
