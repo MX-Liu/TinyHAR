@@ -138,11 +138,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Reproduce of multiple continual learning algorthms.')
     parser.add_argument('--data_name', type=str, default='mhealth',
                         help='Json file of settings.')
-    parser.add_argument('--model', type=str, default='mlphar',
+    parser.add_argument('--model', type=str, default='tinyhar',
                         help='model selection.')
     parser.add_argument('--seed', type=int, default=1,
                         help='seed selection.')
-    parser.add_argument('--cross_channel_interaction_type', type=str, default='transformer',
+    parser.add_argument('--cross_channel_interaction_type', type=str, default='transformer_fan',
                         help='cross_channel_interaction_type selection.')
     ## config the mlphar
     parser.add_argument('--embeding_type', type=str, default="linear",

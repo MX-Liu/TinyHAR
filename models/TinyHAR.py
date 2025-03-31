@@ -126,10 +126,11 @@ class FANLayer(nn.Module):
         self.fused_dims = (p_output_dim, g_output_dim)
         
         # Set the activation function
-        if isinstance(activation, str):
-            self.activation = getattr(F, activation)
-        else:
-            self.activation = activation if activation else lambda x: x
+        # if isinstance(activation, str):
+        #     self.activation = getattr(F, activation)
+        # else:
+        #     self.activation = activation if activation else lambda x: x
+        self.activation = nn.Identity()
 
     def forward(self, x):
         """
