@@ -275,7 +275,7 @@ class Exp(object):
             #         skip_finetuning = True
             #     else:
             #         skip_finetuning = False
-            os.makedirs(cv_path)
+            os.makedirs(cv_path,exist_ok=True)
             skip_train = False
             skip_finetuning = False
             epoch_log_file_name = os.path.join(cv_path, "epoch_log.txt")
