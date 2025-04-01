@@ -272,6 +272,7 @@ class mix_module(nn.Module):
 
             self.mod_mix = nn.Sequential(
                 nn.Linear(th_in,th_in//16),
+                nn.ReLU(),
                 nn.Linear(th_in//16,th_in)
             )
         elif lineartype == "fan":
