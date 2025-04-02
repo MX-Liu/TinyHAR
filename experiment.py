@@ -333,7 +333,7 @@ class Exp(object):
                         #    else:
                         #        outputs = self.model(batch_x1,batch_x2)
                         #else:
-                        batch_x1 = batch_x1.double().to(self.device) #--
+                        batch_x1 = batch_x1.to(self.device) #--
                         batch_y = batch_y.long().to(self.device) #--
 
                         #    if self.args.mixup:
@@ -462,7 +462,7 @@ class Exp(object):
                         epoch_time = time.time()
 
                         for i, (batch_x1,batch_x2,batch_y) in enumerate(train_loader):
-                            batch_x1 = batch_x1.double().to(self.device)
+                            batch_x1 = batch_x1.to(self.device)
 
                             batch_y = batch_y.long().to(self.device)
                             outputs = new_model(batch_x1)
@@ -531,8 +531,8 @@ class Exp(object):
         trues = []
         for i, (batch_x1,batch_x2,batch_y) in enumerate(test_loader):
             if "cross" in self.args.model_type:
-                batch_x1 = batch_x1.double().to(self.device)
-                batch_x2 = batch_x2.double().to(self.device)
+                batch_x1 = batch_x1.to(self.device)
+                batch_x2 = batch_x2.to(self.device)
                 batch_y = batch_y.long().to(self.device)
                 # model prediction
                 if self.args.output_attention:
@@ -540,7 +540,7 @@ class Exp(object):
                 else:
                     outputs = self.model(batch_x1,batch_x2)
             else:
-                batch_x1 = batch_x1.double().to(self.device)
+                batch_x1 = batch_x1.to(self.device)
                 batch_y = batch_y.long().to(self.device)
 
                 # model prediction
@@ -570,8 +570,8 @@ class Exp(object):
             for i, (batch_x1,batch_x2,batch_y) in enumerate(data_loader):
 
                 if "cross" in self.args.model_type:
-                    batch_x1 = batch_x1.double().to(self.device)
-                    batch_x2 = batch_x2.double().to(self.device)
+                    batch_x1 = batch_x1.to(self.device)
+                    batch_x2 = batch_x2.to(self.device)
                     batch_y = batch_y.long().to(self.device)
                     # model prediction
                     if self.args.output_attention:
@@ -580,9 +580,9 @@ class Exp(object):
                         outputs = model(batch_x1,batch_x2)
                 else:
                     if selected_index is None:
-                        batch_x1 = batch_x1.double().to(self.device)
+                        batch_x1 = batch_x1.to(self.device)
                     else:
-                        batch_x1 = batch_x1[:, selected_index.tolist(),:,:].double().to(self.device)
+                        batch_x1 = batch_x1[:, selected_index.tolist(),:,:].to(self.device)
                     batch_y = batch_y.long().to(self.device)
 
                     # model prediction
