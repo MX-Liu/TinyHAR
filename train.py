@@ -125,10 +125,10 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
         
     exp = Exp(args)
 
-    macs, params = get_model_complexity_info(exp.model, (1, args.input_length, args.c_in), as_strings=False,
-                                                print_per_layer_stat=True, verbose=False)
-    print('{:<30}  {:<8}'.format('Computational complexity: ', macs))
-    print('{:<30}  {:<8}'.format('Number of parameters: ', params))
+    # macs, params = get_model_complexity_info(exp.model, (1, args.input_length, args.c_in), as_strings=False,
+    #                                             print_per_layer_stat=True, verbose=False)
+    # print('{:<30}  {:<8}'.format('Computational complexity: ', macs))
+    # print('{:<30}  {:<8}'.format('Number of parameters: ', params))
     exp.train()
 
 if __name__ == '__main__':
@@ -145,7 +145,7 @@ if __name__ == '__main__':
     parser.add_argument('--cross_channel_interaction_type', type=str, default='transformer_fan',
                         help='cross_channel_interaction_type selection.')
     ## config the mlphar
-    parser.add_argument('--embeding_type', type=str, default="linear",
+    parser.add_argument('--embeding_type', type=str, default="larctankan",
                         help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
     
     parser.add_argument('--mix_type', type=str, default="linear",
