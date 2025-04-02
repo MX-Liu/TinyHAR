@@ -145,7 +145,7 @@ if __name__ == '__main__':
     parser.add_argument('--cross_channel_interaction_type', type=str, default='transformer_fan',
                         help='cross_channel_interaction_type selection.')
     ## config the mlphar
-    parser.add_argument('--embeding_type', type=str, default="larctankan",
+    parser.add_argument('--embeding_type', type=str, default="linear",
                         help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
     
     parser.add_argument('--mix_type', type=str, default="linear",
