@@ -175,6 +175,7 @@ class data_set(Dataset):
 
             sample_x = np.expand_dims(sample_x,0)
             #print(sample_x.shape)
+            sample_x = torch.from_numpy(sample_x).to(torch.float32)
             return sample_x, sample_y,sample_y
 
         elif self.args.representation_type == "freq":
