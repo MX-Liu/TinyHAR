@@ -18,7 +18,7 @@ from ptflops import get_model_complexity_info
 
 
 
-def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_type):
+def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_type,token_type):
     
     class dotdict(dict):
         """dot.notation access to dictionary attributes"""
@@ -118,7 +118,7 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
         args.embeding_type = embeding_type
         args.mix_type = mix_type
         args.cls_type = cls_type
-
+        args.token_type = token_type
         args.T = config["T"]
         args.tau = config["Tau"]
         args.num_channels = config["num_channels"]
@@ -136,9 +136,9 @@ if __name__ == '__main__':
     # models = ["tinyhar", "sahar", "deepconvlstm_attn", "mcnn",  "deepconvlstm", "attend"]
     # datasets = ["dg", "uschad", "pamap2", "rw", "skodar", "dsads", "hapt", "oppo", "wisdm"]
     parser = argparse.ArgumentParser(description='Reproduce of multiple continual learning algorthms.')
-    parser.add_argument('--data_name', type=str, default='mhealth',
+    parser.add_argument('--data_name', type=str, default='skodar',
                         help='Json file of settings.')
-    parser.add_argument('--model', type=str, default='tinyhar',
+    parser.add_argument('--model', type=str, default='mlphar',
                         help='model selection.')
     parser.add_argument('--seed', type=int, default=1,
                         help='seed selection.')
@@ -154,7 +154,10 @@ if __name__ == '__main__':
     parser.add_argument('--cls_type', type=str, default="linear",
                         help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
     
+    parser.add_argument('--token_type', type=str, default="identity",
+                        help=' "identity", "rope"' )
+    
 
     args = parser.parse_args()
-    main(args.data_name, args.model, args.seed,args.cross_channel_interaction_type, args.embeding_type, args.mix_type, args.cls_type)
+    main(args.data_name, args.model, args.seed,args.cross_channel_interaction_type, args.embeding_type, args.mix_type, args.cls_type, args.token_type)
     

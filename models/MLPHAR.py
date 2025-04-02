@@ -362,6 +362,34 @@ class classifier(nn.Module):
 
         return x
 
+def apply_rope(x, base=200):
+    """
+    Rotary embedding for input x of shape (batch_size, dim, seq_len)
+    """
+    b, d, t = x.shape
+    assert d % 2 == 0, "Embedding dimension must be even for RoPE."
+
+    # Transpose to (B, T, D)
+    x = x.permute(0, 2, 1)
+
+    half_d = d // 2
+    freq_seq = torch.arange(half_d, device=x.device, dtype=torch.float32)
+    inv_freq = 1.0 / (base ** (freq_seq / half_d))
+
+    pos = torch.arange(t, device=x.device, dtype=torch.float32)
+    sinusoid_inp = torch.einsum('i,j->ij', pos, inv_freq)
+
+    sin = torch.sin(sinusoid_inp)[None, :, :].repeat(b, 1, 1)  # (B, T, half_d)
+    cos = torch.cos(sinusoid_inp)[None, :, :].repeat(b, 1, 1)
+
+    x1 = x[:, :, 0::2]
+    x2 = x[:, :, 1::2]
+    x_rot = torch.cat([x1 * cos - x2 * sin, x1 * sin + x2 * cos], dim=-1)
+
+    # Transpose back to (B, D, T)
+    return x_rot.permute(0, 2, 1)
+
+
 class mlphar_model(nn.Module):
 
     def __init__(self, ch_in, T, tau, d, class_n, embeding_type="linear", mix_type="linear", cls_type="linear",torken_type="identity"):
@@ -370,14 +398,16 @@ class mlphar_model(nn.Module):
         self.model_embeding = embedded_module(tau,d,embeding_type)
         self.model_mix = mix_module(2*d*T, 2*d*ch_in,mix_type)
         self.cls = classifier(2*d, ch_in*T, class_n,cls_type)
-        
-
+        self.ws = T*tau
         if torken_type == "fan":
             self.token_layer = FANLayer(T*tau, T*tau) 
         elif torken_type == "linear":
             self.token_layer = nn.Linear(T*tau, T*tau)
         elif torken_type == "identity":
             self.token_layer = nn.Identity()
+        elif torken_type == "rope":
+            print("using rope")
+            self.token_layer = apply_rope
         else:
             self.token_layer = linearkan(T*tau, T*tau, kan_type=torken_type)
         

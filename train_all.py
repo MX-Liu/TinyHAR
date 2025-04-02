@@ -32,7 +32,8 @@ def hp_tuning(hp):
                 '--cross_channel_interaction_type', hp['cross_channel_interaction_type'],
                 '--embeding_type', hp['embeding_type'],
                 '--mix_type', hp['mix_type'],
-                '--cls_type', hp['cls_type']
+                '--cls_type', hp['cls_type'],
+                '--token_type', hp['token_type'],
                 ]
     
 
@@ -64,6 +65,8 @@ if __name__ == "__main__":
     
     parser.add_argument('--cls_type', type=str, default="linear",
                         help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
+    parser.add_argument('--token_type', type=str, default="identity",
+                        help=' "identity", "rope", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
     
     args = parser.parse_args()
     
@@ -85,7 +88,8 @@ if __name__ == "__main__":
             "cross_channel_interaction_type": args.cross_channel_interaction_type,
             "embeding_type": args.embeding_type,
             "mix_type": args.mix_type,
-            "cls_type": args.cls_type
+            "cls_type": args.cls_type,
+            "token_type": args.token_type,
         }
         hp.append(hp_dic1)
             

@@ -182,13 +182,14 @@ class Exp(object):
         elif self.args.model_type == "mlphar":
             config_file = open('configs/model.yaml', mode='r')
             config = yaml.load(config_file, Loader=yaml.FullLoader)["mlphar"]
-            setting = "mlphar_data_{}_seed_{}_windowsize_{}_cvfilter_{}_DE_{}_MX_{}_CLS_{}".format(self.args.data_name,
+            setting = "mlphar_data_{}_seed_{}_windowsize_{}_cvfilter_{}_DE_{}_MX_{}_CLS_{}_PE_{}".format(self.args.data_name,
                                                                                                         self.args.seed,
                                                                                                         self.args.windowsize,
                                                                                                         config["filter_num"],
                                                                                                         self.args.embeding_type,
                                                                                                         self.args.mix_type,
-                                                                                                        self.args.cls_type)
+                                                                                                        self.args.cls_type,
+                                                                                                        self.args.token_type)
             return setting
 
         else:

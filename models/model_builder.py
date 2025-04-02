@@ -122,9 +122,8 @@ class model_builder(nn.Module):
                 embeding_type=self.args.embeding_type,
                 mix_type=self.args.mix_type,
                 cls_type=self.args.cls_type,
-                torken_type= "identity"
+                torken_type= self.args.token_type
             )
-            
             print("Build the MLP_HAR model!")    
 
         elif self.args.model_type == "attend":
