@@ -55,7 +55,7 @@ class Exp(object):
 
     def build_model(self):
         model = model_builder(self.args)
-        return model.double()
+        return model
 
     def _select_optimizer(self):
         if self.args.optimizer not in self.optimizer_dict.keys():
