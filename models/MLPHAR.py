@@ -216,6 +216,20 @@ class embedded_module(nn.Module):
                             )
             self.linear_cat = FANLayer(2*ch_out, 2*ch_out)
 
+        elif lineartype == "mixed":
+            print("using mixed")
+            self.linear_t = nn.Sequential(
+                            FANLayer(ch_in, ch_out),
+                            nn.LayerNorm(ch_out),
+                            # nn.ReLU()
+                            )
+            
+            self.linear_f = nn.Sequential(
+                            nn.Linear(2*ch_in, ch_out),
+                            nn.LayerNorm(ch_out),
+                            # nn.ReLU()
+                            )
+            self.linear_cat = linearkan(2*ch_out, 2*ch_out,kan_type="efficientkan")
 
         else:
             self.linear_t = nn.Sequential(
