@@ -279,7 +279,7 @@ class mix_module(nn.Module):
             self.temp_mix = nn.Sequential(
                 nn.LayerNorm(ch_in),
                 FANLayer(ch_in, ch_in//8, p_ratio=0.25, activation="gelu"),
-                nn.ReLU(),
+                # nn.ReLU(),
                 FANLayer(ch_in//8, ch_in, p_ratio=0.25, activation="gelu"),
             )
             self.norm = nn.LayerNorm(ch_in)
