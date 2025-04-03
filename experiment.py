@@ -207,7 +207,7 @@ class Exp(object):
 
 
         setting = self.get_setting_name()
-
+        print("Setting name is : ", setting)
         path = os.path.join(self.args.to_save_path,'logs/'+setting)
         self.path = path
         if not os.path.exists(path):
