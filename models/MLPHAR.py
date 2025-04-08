@@ -352,7 +352,7 @@ class classifier(nn.Module):
             self.fc2 = nn.Linear(dense_dim,ch_out)
         elif lineartype == "fan":
             self.fc1 = FANLayer(ch_in,1, p_ratio=0.25, activation="gelu")
-            self.act = nn.ReLU()
+            # self.act = nn.ReLU()
             self.fc2 = nn.Linear(dense_dim,ch_out)
         else:
             if lineartype in ["olskan","lskan","oslkan","slkan","lkan","mkan","skan","mlp"]:
