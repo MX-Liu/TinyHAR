@@ -195,7 +195,7 @@ class linearkan(torch.nn.Module):
             )
             
         elif kan_type == "efficientkan":
-            self.linear = EfficientKANLinear(ch_in,ch_out)
+            self.linear = EfficientKANLinear(ch_in,ch_out,grid_size=10,spline_order=2)
         elif kan_type == "fastkan":
             self.linear = FastKANLayer(ch_in,ch_out)
         elif kan_type == "fourierkan":
