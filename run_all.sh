@@ -55,6 +55,13 @@
 # ./run.sh --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type fan
 # ./run.sh --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type fan
 
+./run.sh --model mlphar --seed 1 --embeding_type fan --mix_type linear --cls_type fan
+./run.sh --model mlphar --seed 2 --embeding_type fan --mix_type linear --cls_type fan
+./run.sh --model mlphar --seed 3 --embeding_type fan --mix_type linear --cls_type fan
+./run.sh --model mlphar --seed 4 --embeding_type fan --mix_type linear --cls_type fan
+./run.sh --model mlphar --seed 5 --embeding_type fan --mix_type linear --cls_type fan
+
+
 # ./run.sh --model mlphar --seed 1 --embeding_type fan --mix_type fan --cls_type fan
 # ./run.sh --model mlphar --seed 2 --embeding_type fan --mix_type fan --cls_type fan
 # ./run.sh --model mlphar --seed 3 --embeding_type fan --mix_type fan --cls_type fan
@@ -276,14 +283,14 @@
 
 
 
-./run.sh --model mlphar --seed 1 --embeding_type kan --mix_type linear --cls_type larctankan
-./run.sh --model mlphar --seed 2 --embeding_type kan --mix_type linear --cls_type larctankan
-./run.sh --model mlphar --seed 3 --embeding_type kan --mix_type linear --cls_type larctankan
-./run.sh --model mlphar --seed 4 --embeding_type kan --mix_type linear --cls_type larctankan
-./run.sh --model mlphar --seed 5 --embeding_type kan --mix_type linear --cls_type larctankan
+# ./run.sh --model mlphar --seed 1 --embeding_type kan --mix_type linear --cls_type larctankan
+# ./run.sh --model mlphar --seed 2 --embeding_type kan --mix_type linear --cls_type larctankan
+# ./run.sh --model mlphar --seed 3 --embeding_type kan --mix_type linear --cls_type larctankan
+# ./run.sh --model mlphar --seed 4 --embeding_type kan --mix_type linear --cls_type larctankan
+# ./run.sh --model mlphar --seed 5 --embeding_type kan --mix_type linear --cls_type larctankan
 
-./run.sh --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type linear
-./run.sh --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type linear
-./run.sh --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type linear
-./run.sh --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type linear
-./run.sh --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type linear
+# ./run.sh --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type linear
+# ./run.sh --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type linear
+# ./run.sh --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type linear
+# ./run.sh --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type linear
+# ./run.sh --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type linear
