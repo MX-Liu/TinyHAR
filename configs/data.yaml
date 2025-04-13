@@ -18,14 +18,25 @@ hapt:
   T: 5
   Tau: 30
 
+# oppo:
+#   filename: "Opportunity_Dataset/dataset"
+#   sampling_freq: 30
+#   num_classes: 18
+#   num_channels: 77
+#   window_seconds: 1
+#   T: 3
+#   Tau: 10
+
 oppo:
   filename: "Opportunity_Dataset/dataset"
   sampling_freq: 30
   num_classes: 18
-  num_channels: 77
-  window_seconds: 1
-  T: 3
-  Tau: 10
+  num_channels: 9
+  sensor_select: ["acc","gyro","magnetic"]
+  pos_select: ["IRLA"]
+  window_seconds: 5
+  T: 5
+  Tau: 30
 
 
 wisdm:
