@@ -187,14 +187,25 @@ dsads:
   Tau: 25
 
 
+# motionsense:
+#   filename: "Motionsense_Dataset"
+#   sampling_freq: 50
+#   num_classes: 6
+#   num_channels: 12
+#   window_seconds: 2.56
+#   T: 8
+#   Tau: 16
+
 motionsense:
   filename: "Motionsense_Dataset"
-  sampling_freq: 50
+  sampling_freq: 30
   num_classes: 6
-  num_channels: 12
-  window_seconds: 2.56
-  T: 8
-  Tau: 16
+  num_channels: 6
+  pos_select: ["rightarm"]
+  sensor_select: ["acc","gyro"]
+  window_seconds: 5
+  T: 5
+  Tau: 30
 
 # mhealth:
 #   filename: "Mhealth_Dataset"

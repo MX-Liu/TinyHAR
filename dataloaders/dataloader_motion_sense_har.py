@@ -159,10 +159,12 @@ class MotionSense_HAR_DATA(BASE_DATA):
         df_all["activity_id"] = df_all["activity_id"].map(self.labelToId)
 
         # reorder the columns as sensor1, sensor2... sensorn, sub, activity_id
+        # df_all = df_all[list(df_all.columns[:-2])+["sub"]+["activity_id"]]
+
         df_all = df_all[list(df_all.columns[:-2])+["sub"]+["activity_id"]]
 
         data_y = df_all.iloc[:,-1]
-        data_x = df_all.iloc[:,:-1]
+        data_x = df_all.iloc[:,6:-1]
 
         data_x = data_x.reset_index()
         # sub_id, sensor1, sensor2... sensorn, sub, 
