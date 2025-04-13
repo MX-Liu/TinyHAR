@@ -37,7 +37,7 @@ class REAL_WORLD_HAR_DATA(BASE_DATA):
         # pos_filter ------- >  filter according to position
         # sensor_filter ----->  filter according to the sensor type
         self.pos_filter         = ["chest", "forearm", "head", "shin", "thigh", "upperarm", "waist"]
-        self.sensor_filter      = None
+        self.sensor_filter      = ["acc"]
 
 
         # selected_cols will be updated according to user settings. User have to set -- args.pos_select, args.sensor_select---
@@ -74,8 +74,13 @@ class REAL_WORLD_HAR_DATA(BASE_DATA):
         self.exp_mode     = args.exp_mode
         self.split_tag = "sub"
 
-        self.LOCV_keys = [[1],  [2],  [3],  [4],  [5],  [6],  [7],  [8],  [9], [10], [11], [12], [13], [14], [15]]
+        # self.LOCV_keys = [[1],  [2],  [3],  [4],  [5],  [6],  [7],  [8],  [9], [10], [11], [12], [13], [14], [15]]
+        # self.all_keys = [1,  2,  3,  4,  5,  6,  7,  8,  9,  10, 11, 12, 13, 14, 15]
+
+        self.LOCV_keys = [[1,2,3],  [4,5,6],  [7,8,9],  [10,11,12],  [13,14,15]]
+        # self.all_keys = [1,  2,  3,  4,  5]
         self.all_keys = [1,  2,  3,  4,  5,  6,  7,  8,  9,  10, 11, 12, 13, 14, 15]
+
         self.sub_ids_of_each_sub = {}
 
         self.file_encoding = {} # no use
@@ -139,7 +144,6 @@ class REAL_WORLD_HAR_DATA(BASE_DATA):
             for trial,activity in  enumerate([ "climbingdown","climbingup","jumping","lying","running","sitting","standing","walking"]): 
 
                 activity_name = "_" + activity + "_csv.zip"
-                # path_acc = root_path + '/' + sub + "/acc" + activity_name 
                 path_acc = root_path + '/' + sub + '/data' + "/acc" + activity_name 
 				
                 sub_dic = self.rwhar_load_csv(path_acc)

@@ -99,17 +99,28 @@ pamap2:
   window_seconds: 5
   T: 5
   Tau: 30
-  
+
+
+# rw:
+#   filename: "RWhar_Dataset"
+#   sampling_freq: 50
+#   num_classes: 8
+#   num_channels: 21
+#   window_seconds: 3
+#   T: 5
+#   Tau: 30
 
 rw:
   filename: "RWhar_Dataset"
-  sampling_freq: 50
+  sampling_freq: 30
   num_classes: 8
-  num_channels: 21
-  window_seconds: 3
+  num_channels: 3
+  pos_select: ["waist"]
+  sensor_select: ["acc"]
+  window_seconds: 5
   T: 5
   Tau: 30
-
+  
 skodar:
   filename: "Skoda HAR Dataset"
   # sampling_freq: 33
