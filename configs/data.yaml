@@ -90,14 +90,26 @@ skodar:
   T: 5
   Tau: 18
 
+# dsads:
+#   filename: "DSADS_Dataset"
+#   sampling_freq: 25
+#   num_classes: 19
+#   num_channels: 45
+#   window_seconds: 5
+#   T: 5
+#   Tau: 25
+
 dsads:
   filename: "DSADS_Dataset"
   sampling_freq: 25
   num_classes: 19
-  num_channels: 45
+  num_channels: 9
+  pos_select: ["RA"]
+  sensor_select: ["acc","gyro","mag"]
   window_seconds: 5
   T: 5
   Tau: 25
+  
 
 motionsense:
   filename: "Motionsense_Dataset"
