@@ -57,7 +57,7 @@ class Daphnet_HAR_DATA(BASE_DATA):
         # pos_filter ------- >  filter according to position
         # sensor_filter ----->  filter according to the sensor type
         self.pos_filter         = ["ankle","leg","trunk"]
-        self.sensor_filter      = None
+        self.sensor_filter      = ["acc"]
 
         # selected_cols will be updated according to user settings. User have to set -- args.pos_select, args.sensor_select---
         self.selected_cols      = None

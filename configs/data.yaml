@@ -27,14 +27,25 @@ wisdm:
   Tau: 20
 
 
+# dg:
+#   filename: "Daphnet_Dataset/dataset"
+#   sampling_freq: 64
+#   num_classes: 2
+#   num_channels: 9
+#   window_seconds: 1
+#   T: 4
+#   Tau: 16
+
 dg:
   filename: "Daphnet_Dataset/dataset"
-  sampling_freq: 64
+  sampling_freq: 30
   num_classes: 2
-  num_channels: 9
-  window_seconds: 1
-  T: 4
-  Tau: 16
+  num_channels: 3
+  window_seconds: 5
+  pos_select: ["leg"]
+  sensor_select: ["acc"]
+  T: 5
+  Tau: 30
 
 uschad:
   filename: "USC_HAD_Dataset"
