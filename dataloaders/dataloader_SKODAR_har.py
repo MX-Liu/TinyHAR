@@ -67,8 +67,8 @@ class SkodaR_HAR_DATA(BASE_DATA):
         # These two variables represent whether all sensors can be filtered according to position and sensor type
         # pos_filter ------- >  filter according to position
         # sensor_filter ----->  filter according to the sensor type
-        self.pos_filter         = None
-        self.sensor_filter      = None
+        self.pos_filter         = ["1","2","3","4","5","6","7","8","9","10"]
+        self.sensor_filter      = ["acc"]
 
         # selected_cols will be updated according to user settings. User have to set -- args.pos_select, args.sensor_select---
         self.selected_cols      = None
