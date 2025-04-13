@@ -137,7 +137,7 @@ if __name__ == '__main__':
     # models = ["tinyhar", "sahar", "deepconvlstm_attn", "mcnn",  "deepconvlstm", "attend"]
     # datasets = ["dg", "uschad", "pamap2", "rw", "skodar", "dsads", "hapt", "oppo", "wisdm"]
     parser = argparse.ArgumentParser(description='Reproduce of multiple continual learning algorthms.')
-    parser.add_argument('--data_name', type=str, default='skodar',
+    parser.add_argument('--data_name', type=str, default='uschad',
                         help='Json file of settings.')
     parser.add_argument('--model', type=str, default='mlphar',
                         help='model selection.')

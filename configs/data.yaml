@@ -69,14 +69,25 @@ dg:
   T: 5
   Tau: 30
 
+# uschad:
+#   filename: "USC_HAD_Dataset"
+#   sampling_freq: 100
+#   num_classes: 12
+#   num_channels: 6
+#   window_seconds: 1
+#   T: 5
+#   Tau: 20
+
 uschad:
   filename: "USC_HAD_Dataset"
-  sampling_freq: 100
+  sampling_freq: 30
   num_classes: 12
   num_channels: 6
-  window_seconds: 1
+  pos_select: null
+  sensor_select: ["acc","gyro"]
+  window_seconds: 5
   T: 5
-  Tau: 20
+  Tau: 30
 
 
 # pamap2:
