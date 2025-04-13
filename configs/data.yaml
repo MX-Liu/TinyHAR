@@ -1,11 +1,22 @@
+# hapt:
+#   filename: "HAPThar_Dataset/RawData"
+#   sampling_freq: 50
+#   num_classes: 12
+#   num_channels: 6
+#   window_seconds: 2.56
+#   T: 8
+#   Tau: 16
+
 hapt:
   filename: "HAPThar_Dataset/RawData"
-  sampling_freq: 50
+  sampling_freq: 30
   num_classes: 12
   num_channels: 6
-  window_seconds: 2.56
-  T: 8
-  Tau: 16
+  window_seconds: 5
+  pos_select: null
+  sensor_select: ["acc","gyro"]
+  T: 5
+  Tau: 30
 
 oppo:
   filename: "Opportunity_Dataset/dataset"
@@ -109,7 +120,7 @@ dsads:
   window_seconds: 5
   T: 5
   Tau: 25
-  
+
 
 motionsense:
   filename: "Motionsense_Dataset"
