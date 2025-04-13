@@ -39,15 +39,25 @@ oppo:
   Tau: 30
 
 
+# wisdm:
+#   filename: "WISDM_Dataset"
+#   sampling_freq: 20
+#   num_classes: 6
+#   num_channels: 3
+#   window_seconds: 5
+#   T: 5
+#   Tau: 20
+
 wisdm:
   filename: "WISDM_Dataset"
   sampling_freq: 20
   num_classes: 6
   num_channels: 3
+  pos_select: null
+  sensor_select: null
   window_seconds: 5
   T: 5
   Tau: 20
-
 
 # dg:
 #   filename: "Daphnet_Dataset/dataset"
