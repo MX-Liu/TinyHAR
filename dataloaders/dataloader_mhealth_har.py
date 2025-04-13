@@ -83,7 +83,8 @@ class Mhealth_HAR_DATA(BASE_DATA):
         # Column 24: Label (0 for the null class)
 
         # self.used_cols = list(np.arange(24))
-        self.used_cols = [5,6,7,8,9,10,14,15,16,17,18,19,23]
+        # self.used_cols = [5,6,7,8,9,10,14,15,16,17,18,19,23]
+        self.used_cols = [14,15,16,17,18,19,23] #right arm
         self.col_names    =  ["acc_chest_x", "acc_chest_y" , "acc_chest_z",
                               "ecg_lead_1" , "ecg_lead_2",
                               "acc_left_ankle_x", "acc_left_ankle_y", "acc_left_ankle_z",
