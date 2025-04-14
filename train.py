@@ -81,7 +81,7 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
     args.exp_mode = "LOCV"
     if args.data_name == "skodar":
         args.exp_mode = "SOCV"
-    config_file = open('configs/data.yaml', mode='r')
+    config_file = open('configs/data_ws10.yaml', mode='r')
     data_config = yaml.load(config_file, Loader=yaml.FullLoader)
     config = data_config[args.data_name]
     args.sensor_select = config["sensor_select"]
