@@ -19,6 +19,8 @@ Sliding_window/
 runlogs_mlp/
 runlogs_mlp_ws5_imu/
 runlogs_mlp_ws10_imu/
+runlogs_mlp_ws5_acc/
+runlogs_mlp_ws10_acc/
 output/
 dist/
 downloads/
