@@ -81,7 +81,7 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
     args.exp_mode = "LOCV"
     if args.data_name == "skodar":
         args.exp_mode = "SOCV"
-    config_file = open('configs/data_ws10.yaml', mode='r')
+    config_file = open('configs/data_ws10_acc.yaml', mode='r')
     data_config = yaml.load(config_file, Loader=yaml.FullLoader)
     config = data_config[args.data_name]
     args.sensor_select = config["sensor_select"]
@@ -137,7 +137,7 @@ if __name__ == '__main__':
     # models = ["tinyhar", "sahar", "deepconvlstm_attn", "mcnn",  "deepconvlstm", "attend"]
     # datasets = ["dg", "uschad", "pamap2", "rw", "skodar", "dsads", "hapt", "oppo", "wisdm"]
     parser = argparse.ArgumentParser(description='Reproduce of multiple continual learning algorthms.')
-    parser.add_argument('--data_name', type=str, default='motionsense',
+    parser.add_argument('--data_name', type=str, default='mhealth',
                         help='Json file of settings.')
     parser.add_argument('--model', type=str, default='mlphar',
                         help='model selection.')
