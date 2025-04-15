@@ -73,10 +73,10 @@ class MotionSense_HAR_DATA(BASE_DATA):
             wavelet : Methods of wavelet transformation
 
         """
-
+        
         self.used_cols = []  # no use , use the all columns, 
         self.col_names = []  # the original files have column name
-
+        self.num_sensor = len(args.sensor_select)
         self.label_map = [(0, 'dws'), # downstairs
                           (1, "ups"), # upstairs
                           (2, "sit"), # sitting
@@ -164,7 +164,11 @@ class MotionSense_HAR_DATA(BASE_DATA):
         df_all = df_all[list(df_all.columns[:-2])+["sub"]+["activity_id"]]
 
         data_y = df_all.iloc[:,-1]
-        data_x = df_all.iloc[:,6:-1]
+        
+        if self.num_sensor == 2:
+            data_x = df_all.iloc[:,6:-1]
+        else:
+            data_x = df_all.iloc[:,9:-1]
 
         data_x = data_x.reset_index()
         # sub_id, sensor1, sensor2... sensorn, sub, 
