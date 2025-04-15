@@ -17,6 +17,8 @@ Run_logs_Cluster_/
 result_visulization/
 Sliding_window/
 runlogs_mlp/
+runlogs_mlp_ws5_imu/
+runlogs_mlp_ws10_imu/
 output/
 dist/
 downloads/
