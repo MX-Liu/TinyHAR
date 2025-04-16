@@ -21,6 +21,7 @@ runlogs_mlp_ws5_imu/
 runlogs_mlp_ws10_imu/
 runlogs_mlp_ws5_acc/
 runlogs_mlp_ws10_acc/
+runlogs_mlp_mix_acc/
 output/
 dist/
 downloads/
