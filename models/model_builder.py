@@ -127,7 +127,7 @@ class model_builder(nn.Module):
             print("Build the MLP_HAR model!")    
 
         elif self.args.model_type == "attend":
-            config_file = open('../../configs/model.yaml', mode='r')
+            config_file = open('configs/model.yaml', mode='r')
             config = yaml.load(config_file, Loader=yaml.FullLoader)["attend"]
             self.model  = AttendDiscriminate((1,f_in, self.args.input_length, self.args.c_in ), 
                                              self.args.num_classes,
@@ -135,7 +135,7 @@ class model_builder(nn.Module):
                                              config)
             print("Build the AttendDiscriminate model!")
         elif self.args.model_type == "mcnn":
-            config_file = open('../../configs/model.yaml', mode='r')
+            config_file = open('configs/model.yaml', mode='r')
             config = yaml.load(config_file, Loader=yaml.FullLoader)["mcnn"]
             self.model  = MCNN((1,f_in, self.args.input_length, self.args.c_in ), 
                                 self.args.num_classes,
@@ -143,7 +143,7 @@ class model_builder(nn.Module):
                                 config)
             print("Build the Milti-Branch CNN model!")
         elif self.args.model_type == "deepconvlstm_attn":
-            config_file = open('../../configs/model.yaml', mode='r')
+            config_file = open('configs/model.yaml', mode='r')
             config = yaml.load(config_file, Loader=yaml.FullLoader)["deepconvlstm_attn"]
             self.model  = DeepConvLSTM_ATTN((1,f_in, self.args.input_length, self.args.c_in ), 
                                             self.args.num_classes,
@@ -152,7 +152,7 @@ class model_builder(nn.Module):
             print("Build the deepconvlstm_attn model!")
 
         elif self.args.model_type == "sahar":
-            config_file = open('../../configs/model.yaml', mode='r')
+            config_file = open('configs/model.yaml', mode='r')
             config = yaml.load(config_file, Loader=yaml.FullLoader)["sahar"]
             self.model  = SA_HAR((1,f_in, self.args.input_length, self.args.c_in ), 
                                             self.args.num_classes,
@@ -161,7 +161,7 @@ class model_builder(nn.Module):
             print("Build the sahar model!")
 
         elif self.args.model_type == "deepconvlstm":
-            config_file = open('../../configs/model.yaml', mode='r')
+            config_file = open('configs/model.yaml', mode='r')
             config = yaml.load(config_file, Loader=yaml.FullLoader)["deepconvlstm"]
             self.model  = DeepConvLSTM((1,f_in, self.args.input_length, self.args.c_in ), 
                                        self.args.num_classes,

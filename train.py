@@ -94,7 +94,7 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
     args.input_length = args.windowsize
     # input information
     args.c_in = config["num_channels"]
-
+    args.filter_scaling_factor=0.5
     if args.difference:
         args.c_in = args.c_in * 2
 
@@ -137,13 +137,13 @@ if __name__ == '__main__':
     # models = ["tinyhar", "sahar", "deepconvlstm_attn", "mcnn",  "deepconvlstm", "attend"]
     # datasets = ["dg", "uschad", "pamap2", "rw", "skodar", "dsads", "hapt", "oppo", "wisdm"]
     parser = argparse.ArgumentParser(description='Reproduce of multiple continual learning algorthms.')
-    parser.add_argument('--data_name', type=str, default='motionsense',
+    parser.add_argument('--data_name', type=str, default='skodar',
                         help='Json file of settings.')
-    parser.add_argument('--model', type=str, default='mlphar',
+    parser.add_argument('--model', type=str, default='mcnn',
                         help='model selection.')
     parser.add_argument('--seed', type=int, default=1,
                         help='seed selection.')
-    parser.add_argument('--cross_channel_interaction_type', type=str, default='transformer_fan',
+    parser.add_argument('--cross_channel_interaction_type', type=str, default='transformer',
                         help='cross_channel_interaction_type selection.')
     ## config the mlphar
     parser.add_argument('--embeding_type', type=str, default="linear",

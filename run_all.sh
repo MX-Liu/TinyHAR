@@ -328,3 +328,20 @@
 # ./run.sh --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type mlp
 
 
+./run.sh --model tinyhar --seed 1
+./run.sh --model tinyhar --seed 2
+./run.sh --model tinyhar --seed 3
+./run.sh --model tinyhar --seed 4
+./run.sh --model tinyhar --seed 5
+
+./run.sh --model deepconvlstm --seed 1
+./run.sh --model deepconvlstm --seed 2
+./run.sh --model deepconvlstm --seed 3
+./run.sh --model deepconvlstm --seed 4
+./run.sh --model deepconvlstm --seed 5
+
+./run.sh --model mcnn --seed 1
+./run.sh --model mcnn --seed 2
+./run.sh --model mcnn --seed 3
+./run.sh --model mcnn --seed 4
+./run.sh --model mcnn --seed 5
