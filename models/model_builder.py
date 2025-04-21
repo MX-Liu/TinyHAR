@@ -8,6 +8,10 @@ from models.TinyHAR import TinyHAR_Model
 from models.SA_HAR import SA_HAR
 from models.mcnn import MCNN
 from models.MLPHAR import mlphar_model
+from models.kanboost import KanBoost_Model
+from models.kanboost_mcnn import KanBoostMCNN
+from models.kanboost_deepconvlstm import KanBoostDeepConvLSTM
+
 from dataloaders.utils import PrepareWavelets,FiltersExtention
 # ------- import other packages ----------------
 import torch
@@ -112,6 +116,44 @@ class model_builder(nn.Module):
                                          temporal_info_interaction_type = self.args.temporal_info_interaction_type,     # gru  lstm  attn  transformer  identity
                                          temporal_info_aggregation_type = self.args.temporal_info_aggregation_type)    # naive  filter  FC )
             print("Build the TinyHAR model!")
+        elif self.args.model_type == "kanboost":
+
+            config_file = open('configs/model.yaml', mode='r')
+            config = yaml.load(config_file, Loader=yaml.FullLoader)["tinyhar"]
+            self.model  = KanBoost_Model((1,args.f_in, args.input_length, args.c_in ), 
+                                        args.num_classes,
+                                        filter_num = config["filter_num"],
+                                        torken_type= "identity",
+                                        grid = 5,
+                                        feature_extraction_type=args.feature_extraction_type,
+                                        cross_channel_interaction_type = args.cross_channel_interaction_type,    # attn  transformer  identity
+                                        cross_channel_aggregation_type = args.cross_channel_aggregation_type,  # filter  naive  FC
+                                        temporal_info_interaction_type = args.temporal_info_interaction_type,     # gru  lstm  attn  transformer  identity
+                                        temporal_info_aggregation_type = args.temporal_info_aggregation_type,
+                                        classifier_type=args.cls_type)    # naive  filter  FC )
+        
+        elif self.args.model_type == "kanboost_mcnn":
+            config_file = open('configs/model.yaml', mode='r')
+            config = yaml.load(config_file, Loader=yaml.FullLoader)["mcnn"]
+            self.model  = KanBoostMCNN( 
+                    input_shape = (1,args.f_in, args.input_length, args.c_in ) ,
+                    number_class = args.num_classes, 
+                    filter_num = config["nb_filters"],
+                    feature_extraction_type  = args.feature_extraction_type,
+                    classifier_type=args.cls_type
+                    )
+        
+        elif self.args.model_type  == "kanboost_deepconvlstm":
+            config_file = open('configs/model.yaml', mode='r')
+            config = yaml.load(config_file, Loader=yaml.FullLoader)["deepconvlstm"]
+            self.model = KanBoostDeepConvLSTM( 
+                    input_shape = (1,args.f_in, args.input_length, args.c_in ) ,
+                    number_class = args.num_classes, 
+                    filter_num = config["nb_filters"],
+                    feature_extraction_type  = args.feature_extraction_type,
+                    classifier_type=args.cls_type
+                    )
+        
         elif self.args.model_type == "mlphar":
             self.model  = mlphar_model(
                 ch_in=self.args.num_channels, 

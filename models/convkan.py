@@ -460,7 +460,7 @@ class KANConv2D(nn.Module):
 
 class feature_extractor(nn.Module):
 
-    def __init__(self,n_filter,filter_size=10,kan_type="kan",n_sensor=1,sensor_wise=False):
+    def __init__(self,n_filter,filter_size=5,kan_type="kan",n_sensor=1,sensor_wise=False):
         super(feature_extractor,self).__init__()
         self.sensor_wise = sensor_wise
         self.feature_layer1 = nn.Sequential(
@@ -500,6 +500,7 @@ class feature_extractor(nn.Module):
         self.kanfeature_layer = []
 
         if kan_type == "conv":
+
             if sensor_wise:
                 for _ in range(n_sensor):
                     self.kanfeature_layer.append(
