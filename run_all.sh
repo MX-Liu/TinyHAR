@@ -136,6 +136,47 @@
 # ./run.sh --model mlphar --seed 4 --embeding_type kan --mix_type linear --cls_type kan
 # ./run.sh --model mlphar --seed 5 --embeding_type kan --mix_type linear --cls_type kan
 
+./run.sh --model mlphar --seed 1 --embeding_type kan --mix_type linear --cls_type fastkan
+./run.sh --model mlphar --seed 2 --embeding_type kan --mix_type linear --cls_type fastkan
+./run.sh --model mlphar --seed 3 --embeding_type kan --mix_type linear --cls_type fastkan
+./run.sh --model mlphar --seed 4 --embeding_type kan --mix_type linear --cls_type fastkan
+./run.sh --model mlphar --seed 5 --embeding_type kan --mix_type linear --cls_type fastkan
+
+./run.sh --model mlphar --seed 1 --embeding_type kan --mix_type linear --cls_type wavkan
+./run.sh --model mlphar --seed 2 --embeding_type kan --mix_type linear --cls_type wavkan
+./run.sh --model mlphar --seed 3 --embeding_type kan --mix_type linear --cls_type wavkan
+./run.sh --model mlphar --seed 4 --embeding_type kan --mix_type linear --cls_type wavkan
+./run.sh --model mlphar --seed 5 --embeding_type kan --mix_type linear --cls_type wavkan
+
+./run.sh --model mlphar --seed 1 --embeding_type kan --mix_type linear --cls_type fourierkan
+./run.sh --model mlphar --seed 2 --embeding_type kan --mix_type linear --cls_type fourierkan
+./run.sh --model mlphar --seed 3 --embeding_type kan --mix_type linear --cls_type fourierkan
+./run.sh --model mlphar --seed 4 --embeding_type kan --mix_type linear --cls_type fourierkan
+./run.sh --model mlphar --seed 5 --embeding_type kan --mix_type linear --cls_type fourierkan
+
+
+./run.sh --model mlphar --seed 1 --embeding_type fastkan --mix_type linear --cls_type larctankan
+./run.sh --model mlphar --seed 2 --embeding_type fastkan --mix_type linear --cls_type larctankan
+./run.sh --model mlphar --seed 3 --embeding_type fastkan --mix_type linear --cls_type larctankan
+./run.sh --model mlphar --seed 4 --embeding_type fastkan --mix_type linear --cls_type larctankan
+./run.sh --model mlphar --seed 5 --embeding_type fastkan --mix_type linear --cls_type larctankan
+
+./run.sh --model mlphar --seed 1 --embeding_type wavkan --mix_type linear --cls_type larctankan
+./run.sh --model mlphar --seed 2 --embeding_type wavkan --mix_type linear --cls_type larctankan
+./run.sh --model mlphar --seed 3 --embeding_type wavkan --mix_type linear --cls_type larctankan
+./run.sh --model mlphar --seed 4 --embeding_type wavkan --mix_type linear --cls_type larctankan
+./run.sh --model mlphar --seed 5 --embeding_type wavkan --mix_type linear --cls_type larctankan
+
+./run.sh --model mlphar --seed 1 --embeding_type fourierkan --mix_type linear --cls_type larctankan
+./run.sh --model mlphar --seed 2 --embeding_type fourierkan --mix_type linear --cls_type larctankan
+./run.sh --model mlphar --seed 3 --embeding_type fourierkan --mix_type linear --cls_type larctankan
+./run.sh --model mlphar --seed 4 --embeding_type fourierkan --mix_type linear --cls_type larctankan
+./run.sh --model mlphar --seed 5 --embeding_type fourierkan --mix_type linear --cls_type larctankan
+
+
+
+
+
 
 # #baseline
 # ./run.sh --model mlphar --seed 1 --embeding_type kan --mix_type kan --cls_type kan
@@ -179,6 +220,9 @@
 # ./run.sh --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type linear
 # ./run.sh --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type linear
 # ./run.sh --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type linear
+
+
+
 
 # ./run.sh --model mlphar --seed 1 --embeding_type skan --mix_type linear --cls_type linear
 # ./run.sh --model mlphar --seed 2 --embeding_type skan --mix_type linear --cls_type linear
@@ -395,13 +439,13 @@
 # ./run.sh --model kanboost_deepconvlstm --seed 3 --feature_extraction_type conv --cls_type linear
 # ./run.sh --model kanboost_deepconvlstm --seed 4 --feature_extraction_type conv --cls_type linear
 # ./run.sh --model kanboost_deepconvlstm --seed 5 --feature_extraction_type conv --cls_type linear
-./run.sh --model kanboost_deepconvlstm --seed 1 --feature_extraction_type kan --cls_type linear
-./run.sh --model kanboost_deepconvlstm --seed 2 --feature_extraction_type kan --cls_type linear
-./run.sh --model kanboost_deepconvlstm --seed 3 --feature_extraction_type kan --cls_type linear
-./run.sh --model kanboost_deepconvlstm --seed 4 --feature_extraction_type kan --cls_type linear
-./run.sh --model kanboost_deepconvlstm --seed 5 --feature_extraction_type kan --cls_type linear
-./run.sh --model kanboost_deepconvlstm --seed 1 --feature_extraction_type conv --cls_type larctankan
-./run.sh --model kanboost_deepconvlstm --seed 2 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --model kanboost_deepconvlstm --seed 1 --feature_extraction_type kan --cls_type linear
+# ./run.sh --model kanboost_deepconvlstm --seed 2 --feature_extraction_type kan --cls_type linear
+# ./run.sh --model kanboost_deepconvlstm --seed 3 --feature_extraction_type kan --cls_type linear
+# ./run.sh --model kanboost_deepconvlstm --seed 4 --feature_extraction_type kan --cls_type linear
+# ./run.sh --model kanboost_deepconvlstm --seed 5 --feature_extraction_type kan --cls_type linear
+# ./run.sh --model kanboost_deepconvlstm --seed 1 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --model kanboost_deepconvlstm --seed 2 --feature_extraction_type conv --cls_type larctankan
 # ./run.sh --model kanboost_deepconvlstm --seed 3 --feature_extraction_type conv --cls_type larctankan
 # ./run.sh --model kanboost_deepconvlstm --seed 4 --feature_extraction_type conv --cls_type larctankan
 # ./run.sh --model kanboost_deepconvlstm --seed 5 --feature_extraction_type conv --cls_type larctankan
