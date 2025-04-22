@@ -18,7 +18,8 @@ from ptflops import get_model_complexity_info
 
 
 
-def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_type,token_type):
+def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_type,token_type,feature_extraction_type):
+    
     
     class dotdict(dict):
         """dot.notation access to dictionary attributes"""
@@ -94,7 +95,7 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
     args.input_length = args.windowsize
     # input information
     args.c_in = config["num_channels"]
-
+    args.filter_scaling_factor=0.5
     if args.difference:
         args.c_in = args.c_in * 2
 
@@ -109,11 +110,13 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
     else:
         args.f_in = 1
 
-    if args.model_type == 'tinyhar':
+    if args.model_type in ['tinyhar','kanboost','kanboost_mcnn','kanboost_deepconvlstm']:
         args.cross_channel_interaction_type = cross_channel_interaction_type
         args.cross_channel_aggregation_type = "FC"
         args.temporal_info_interaction_type = "lstm"
         args.temporal_info_aggregation_type = "tnaive"
+        args.feature_extraction_type = feature_extraction_type
+        args.cls_type = cls_type
 
     if args.model_type == 'mlphar':
         args.embeding_type = embeding_type
@@ -139,12 +142,15 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Reproduce of multiple continual learning algorthms.')
     parser.add_argument('--data_name', type=str, default='motionsense',
                         help='Json file of settings.')
-    parser.add_argument('--model', type=str, default='mlphar',
+    parser.add_argument('--model', type=str, default='kanboost_deepconvlstm',
                         help='model selection.')
     parser.add_argument('--seed', type=int, default=1,
                         help='seed selection.')
-    parser.add_argument('--cross_channel_interaction_type', type=str, default='transformer_fan',
+    parser.add_argument('--cross_channel_interaction_type', type=str, default='transformer',
                         help='cross_channel_interaction_type selection.')
+    parser.add_argument('--feature_extraction_type', type=str, default="conv",
+                        help='kan.')
+
     ## config the mlphar
     parser.add_argument('--embeding_type', type=str, default="linear",
                         help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
@@ -160,5 +166,5 @@ if __name__ == '__main__':
     
 
     args = parser.parse_args()
-    main(args.data_name, args.model, args.seed,args.cross_channel_interaction_type, args.embeding_type, args.mix_type, args.cls_type, args.token_type)
+    main(args.data_name, args.model, args.seed,args.cross_channel_interaction_type, args.embeding_type, args.mix_type, args.cls_type, args.token_type,args.feature_extraction_type)
     
