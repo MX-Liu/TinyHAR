@@ -358,14 +358,14 @@
 # ./run.sh --model kanboost --seed 3 --feature_extraction_type kan --cls_type linear
 # ./run.sh --model kanboost --seed 4 --feature_extraction_type kan --cls_type linear
 # ./run.sh --model kanboost --seed 5 --feature_extraction_type kan --cls_type linear
-./run.sh --model kanboost --seed 1 --feature_extraction_type conv --cls_type larctankan
-./run.sh --model kanboost --seed 2 --feature_extraction_type conv --cls_type larctankan
-./run.sh --model kanboost --seed 3 --feature_extraction_type conv --cls_type larctankan
-./run.sh --model kanboost --seed 4 --feature_extraction_type conv --cls_type larctankan
-./run.sh --model kanboost --seed 5 --feature_extraction_type conv --cls_type larctankan
-./run.sh --model kanboost --seed 1 --feature_extraction_type kan --cls_type larctankan
-./run.sh --model kanboost --seed 2 --feature_extraction_type kan --cls_type larctankan
-./run.sh --model kanboost --seed 3 --feature_extraction_type kan --cls_type larctankan
+# ./run.sh --model kanboost --seed 1 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --model kanboost --seed 2 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --model kanboost --seed 3 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --model kanboost --seed 4 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --model kanboost --seed 5 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --model kanboost --seed 1 --feature_extraction_type kan --cls_type larctankan
+# ./run.sh --model kanboost --seed 2 --feature_extraction_type kan --cls_type larctankan
+# ./run.sh --model kanboost --seed 3 --feature_extraction_type kan --cls_type larctankan
 # ./run.sh --model kanboost --seed 4 --feature_extraction_type kan --cls_type larctankan
 # ./run.sh --model kanboost --seed 5 --feature_extraction_type kan --cls_type larctankan
 
@@ -395,13 +395,13 @@
 # ./run.sh --model kanboost_deepconvlstm --seed 3 --feature_extraction_type conv --cls_type linear
 # ./run.sh --model kanboost_deepconvlstm --seed 4 --feature_extraction_type conv --cls_type linear
 # ./run.sh --model kanboost_deepconvlstm --seed 5 --feature_extraction_type conv --cls_type linear
-# ./run.sh --model kanboost_deepconvlstm --seed 1 --feature_extraction_type kan --cls_type linear
-# ./run.sh --model kanboost_deepconvlstm --seed 2 --feature_extraction_type kan --cls_type linear
-# ./run.sh --model kanboost_deepconvlstm --seed 3 --feature_extraction_type kan --cls_type linear
-# ./run.sh --model kanboost_deepconvlstm --seed 4 --feature_extraction_type kan --cls_type linear
-# ./run.sh --model kanboost_deepconvlstm --seed 5 --feature_extraction_type kan --cls_type linear
-# ./run.sh --model kanboost_deepconvlstm --seed 1 --feature_extraction_type conv --cls_type larctankan
-# ./run.sh --model kanboost_deepconvlstm --seed 2 --feature_extraction_type conv --cls_type larctankan
+./run.sh --model kanboost_deepconvlstm --seed 1 --feature_extraction_type kan --cls_type linear
+./run.sh --model kanboost_deepconvlstm --seed 2 --feature_extraction_type kan --cls_type linear
+./run.sh --model kanboost_deepconvlstm --seed 3 --feature_extraction_type kan --cls_type linear
+./run.sh --model kanboost_deepconvlstm --seed 4 --feature_extraction_type kan --cls_type linear
+./run.sh --model kanboost_deepconvlstm --seed 5 --feature_extraction_type kan --cls_type linear
+./run.sh --model kanboost_deepconvlstm --seed 1 --feature_extraction_type conv --cls_type larctankan
+./run.sh --model kanboost_deepconvlstm --seed 2 --feature_extraction_type conv --cls_type larctankan
 # ./run.sh --model kanboost_deepconvlstm --seed 3 --feature_extraction_type conv --cls_type larctankan
 # ./run.sh --model kanboost_deepconvlstm --seed 4 --feature_extraction_type conv --cls_type larctankan
 # ./run.sh --model kanboost_deepconvlstm --seed 5 --feature_extraction_type conv --cls_type larctankan
