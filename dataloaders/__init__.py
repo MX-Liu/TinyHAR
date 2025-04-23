@@ -66,6 +66,7 @@ from .dataloader_USCHAD_har import USC_HAD_HAR_DATA
 from .dataloader_WISDM_har import WISDM_HAR_DATA
 from .dataloader_motion_sense_har import MotionSense_HAR_DATA
 from .dataloader_mhealth_har import Mhealth_HAR_DATA
+from .dataloader_RECGYM_har import RECGYM_HAR_DATA
 data_dict = {"hapt"  : HAPT_HAR_DATA,
              "ear"   : EAR_HAR_DATA,
              "oppo"  : Opportunity_HAR_DATA,
@@ -77,7 +78,8 @@ data_dict = {"hapt"  : HAPT_HAR_DATA,
              "uschad": USC_HAD_HAR_DATA,
              "wisdm" : WISDM_HAR_DATA,
              "motionsense" : MotionSense_HAR_DATA,
-             "mhealth" : Mhealth_HAR_DATA}
+             "mhealth" : Mhealth_HAR_DATA,
+             "recgym" : RECGYM_HAR_DATA}
 
 class data_set(Dataset):
     def __init__(self, args, dataset, flag):

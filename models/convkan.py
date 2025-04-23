@@ -273,7 +273,7 @@ class KANConv2D(nn.Module):
 
         emb_dim = patch_size//2
         if kan_type == "kan":
-            self.linear = KANLinear(patch_size,out_channels)
+            self.linear = KANLinear(patch_size,out_channels,base_activation=torch.nn.Identity(),spline_order=2)
         
         elif kan_type == "lskan":
 
@@ -525,6 +525,7 @@ class feature_extractor(nn.Module):
                     self.kanfeature_layer.append(
                         nn.Sequential(
                         KANConv2D(1,n_filter,kernel_size=(filter_size,1),stride=(1,1),kan_type=kan_type), 
+                        nn.ReLU(),
                         nn.BatchNorm2d(n_filter),
                         
                         )
@@ -534,6 +535,7 @@ class feature_extractor(nn.Module):
                     self.kanfeature_layer.append(
                         nn.Sequential(
                         KANConv2D(1,n_filter,kernel_size=(filter_size,1),stride=(1,1),kan_type=kan_type), 
+                        nn.ReLU(),
                         nn.BatchNorm2d(n_filter),
                         )
                     )

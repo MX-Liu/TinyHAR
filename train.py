@@ -18,7 +18,7 @@ from ptflops import get_model_complexity_info
 
 
 
-def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_type,token_type,feature_extraction_type):
+def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_type,token_type,feature_extraction_type,modality):
     
     
     class dotdict(dict):
@@ -82,7 +82,12 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
     args.exp_mode = "LOCV"
     if args.data_name == "skodar":
         args.exp_mode = "SOCV"
-    config_file = open('configs/data_mix_acc.yaml', mode='r')
+
+    args.modality = modality
+    config_file = open(f'configs/data_{modality}.yaml', mode='r')
+   
+
+    
     data_config = yaml.load(config_file, Loader=yaml.FullLoader)
     config = data_config[args.data_name]
     args.sensor_select = config["sensor_select"]
@@ -164,7 +169,9 @@ if __name__ == '__main__':
     parser.add_argument('--token_type', type=str, default="identity",
                         help=' "identity", "rope"' )
     
+    parser.add_argument('--modality', type=str, default="acc_mix", 
+                        help=' "acc_mix", "imu_mix"')
 
     args = parser.parse_args()
-    main(args.data_name, args.model, args.seed,args.cross_channel_interaction_type, args.embeding_type, args.mix_type, args.cls_type, args.token_type,args.feature_extraction_type)
+    main(args.data_name, args.model, args.seed,args.cross_channel_interaction_type, args.embeding_type, args.mix_type, args.cls_type, args.token_type,args.feature_extraction_type,args.modality)
     
