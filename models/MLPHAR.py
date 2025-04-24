@@ -10,6 +10,10 @@ class linearkan(torch.nn.Module):
         emb_dim = ch_out
         if kan_type == "kan":
             self.linear = KANLinear(ch_in,ch_out)
+
+        elif kan_type == "cankan":
+            self.linear = CANKANLinear(ch_in,ch_out)
+            
         elif kan_type == "lskan":
             self.linear = nn.Sequential(
                 KANLinear(in_features=ch_in,out_features=emb_dim,grid_size=10,spline_order=3),
