@@ -13,7 +13,9 @@ class linearkan(torch.nn.Module):
 
         elif kan_type == "cankan":
             self.linear = CANKANLinear(ch_in,ch_out)
-            
+        elif kan_type == "canskan":
+            self.linear = CANSKANLinear(ch_in,ch_out)
+
         elif kan_type == "lskan":
             self.linear = nn.Sequential(
                 KANLinear(in_features=ch_in,out_features=emb_dim,grid_size=10,spline_order=3),
