@@ -273,7 +273,7 @@ class KANConv2D(nn.Module):
 
         emb_dim = patch_size//2
         if kan_type == "kan":
-            self.linear = KANLinear(patch_size,out_channels,base_activation=torch.nn.Identity(),spline_order=2)
+            self.linear = KANLinear(patch_size,out_channels,base_activation=torch.nn.Identity,spline_order=2)
         
         elif kan_type == "lskan":
 
