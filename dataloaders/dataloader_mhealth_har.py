@@ -86,8 +86,10 @@ class Mhealth_HAR_DATA(BASE_DATA):
         # self.used_cols = [5,6,7,8,9,10,14,15,16,17,18,19,23]
         if len(args.sensor_select) == 2: 
             self.used_cols = [14,15,16,17,18,19,23] #right arm
-        else:
+        elif len(args.sensor_select) == 1:
             self.used_cols = [14,15,16,23] #right arm
+        else:
+            self.used_cols = [5,6,7,8,9,10,14,15,16,17,18,19,23]
 
         self.col_names    =  ["acc_chest_x", "acc_chest_y" , "acc_chest_z",
                               "ecg_lead_1" , "ecg_lead_2",

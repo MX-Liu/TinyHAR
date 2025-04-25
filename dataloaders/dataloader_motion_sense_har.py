@@ -167,8 +167,10 @@ class MotionSense_HAR_DATA(BASE_DATA):
         
         if self.num_sensor == 2:
             data_x = df_all.iloc[:,6:-1]
-        else:
+        elif self.num_sensor == 1:
             data_x = df_all.iloc[:,9:-1]
+        else:
+            data_x = df_all.iloc[:,:-1]
 
         data_x = data_x.reset_index()
         # sub_id, sensor1, sensor2... sensorn, sub, 

@@ -1,118 +1,120 @@
 # #experiment on 3 layer kan
 
+# #proposed
+./run.sh --modality full_mix --model mlphar --seed 1 --embeding_type kan --mix_type linear --cls_type larctankan
+./run.sh --modality full_mix --model mlphar --seed 2 --embeding_type kan --mix_type linear --cls_type larctankan
+./run.sh --modality full_mix --model mlphar --seed 3 --embeding_type kan --mix_type linear --cls_type larctankan
+./run.sh --modality full_mix --model mlphar --seed 4 --embeding_type kan --mix_type linear --cls_type larctankan
+./run.sh --modality full_mix --model mlphar --seed 5 --embeding_type kan --mix_type linear --cls_type larctankan
 
-# ./run.sh --model mlphar --seed 1 --embeding_type kan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 2 --embeding_type kan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 3 --embeding_type kan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 4 --embeding_type kan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 5 --embeding_type kan --mix_type linear --cls_type linear
+#baseline 
+./run.sh --modality full_mix --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type linear
 
-# ./run.sh --model mlphar --seed 1 --embeding_type linear --mix_type kan --cls_type linear
-# ./run.sh --model mlphar --seed 2 --embeding_type linear --mix_type kan --cls_type linear
-# ./run.sh --model mlphar --seed 3 --embeding_type linear --mix_type kan --cls_type linear
-# ./run.sh --model mlphar --seed 4 --embeding_type linear --mix_type kan --cls_type linear
-# ./run.sh --model mlphar --seed 5 --embeding_type linear --mix_type kan --cls_type linear
-
-# ./run.sh --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type kan
-# ./run.sh --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type kan
-# ./run.sh --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type kan
-# ./run.sh --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type kan
-# ./run.sh --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type kan
-
-
-# ./run.sh --model mlphar --seed 1 --embeding_type larctankan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 2 --embeding_type larctankan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 3 --embeding_type larctankan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 4 --embeding_type larctankan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 5 --embeding_type larctankan --mix_type linear --cls_type linear
-
-# ./run.sh --model mlphar --seed 1 --embeding_type linear --mix_type larctankan --cls_type linear
-# ./run.sh --model mlphar --seed 2 --embeding_type linear --mix_type larctankan --cls_type linear
-# ./run.sh --model mlphar --seed 3 --embeding_type linear --mix_type larctankan --cls_type linear
-# ./run.sh --model mlphar --seed 4 --embeding_type linear --mix_type larctankan --cls_type linear
-# ./run.sh --model mlphar --seed 5 --embeding_type linear --mix_type larctankan --cls_type linear
-
-# ./run.sh --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type larctankan
-# ./run.sh --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type larctankan
-# ./run.sh --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type larctankan
-# ./run.sh --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type larctankan
-# ./run.sh --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type larctankan
+#empirical study
+./run.sh --modality full_mix --model mlphar --seed 1 --embeding_type kan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 2 --embeding_type kan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 3 --embeding_type kan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 4 --embeding_type kan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 5 --embeding_type kan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 1 --embeding_type linear --mix_type kan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 2 --embeding_type linear --mix_type kan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 3 --embeding_type linear --mix_type kan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 4 --embeding_type linear --mix_type kan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 5 --embeding_type linear --mix_type kan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type kan
+./run.sh --modality full_mix --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type kan
+./run.sh --modality full_mix --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type kan
+./run.sh --modality full_mix --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type kan
+./run.sh --modality full_mix --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type kan
 
 
-# ./run.sh --model mlphar --seed 1 --embeding_type efficientkan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 2 --embeding_type efficientkan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 3 --embeding_type efficientkan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 4 --embeding_type efficientkan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 5 --embeding_type efficientkan --mix_type linear --cls_type linear
-
-# ./run.sh --model mlphar --seed 1 --embeding_type linear --mix_type efficientkan --cls_type linear
-# ./run.sh --model mlphar --seed 2 --embeding_type linear --mix_type efficientkan --cls_type linear
-# ./run.sh --model mlphar --seed 3 --embeding_type linear --mix_type efficientkan --cls_type linear
-# ./run.sh --model mlphar --seed 4 --embeding_type linear --mix_type efficientkan --cls_type linear
-# ./run.sh --model mlphar --seed 5 --embeding_type linear --mix_type efficientkan --cls_type linear
-
-# ./run.sh --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type efficientkan
-# ./run.sh --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type efficientkan
-# ./run.sh --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type efficientkan
-# ./run.sh --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type efficientkan
-# ./run.sh --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type efficientkan
+./run.sh --modality full_mix --model mlphar --seed 1 --embeding_type larctankan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 2 --embeding_type larctankan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 3 --embeding_type larctankan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 4 --embeding_type larctankan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 5 --embeding_type larctankan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 1 --embeding_type linear --mix_type larctankan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 2 --embeding_type linear --mix_type larctankan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 3 --embeding_type linear --mix_type larctankan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 4 --embeding_type linear --mix_type larctankan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 5 --embeding_type linear --mix_type larctankan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type larctankan
+./run.sh --modality full_mix --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type larctankan
+./run.sh --modality full_mix --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type larctankan
+./run.sh --modality full_mix --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type larctankan
+./run.sh --modality full_mix --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type larctankan
 
 
-# ./run.sh --model mlphar --seed 1 --embeding_type fastkan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 2 --embeding_type fastkan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 3 --embeding_type fastkan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 4 --embeding_type fastkan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 5 --embeding_type fastkan --mix_type linear --cls_type linear
-
-# ./run.sh --model mlphar --seed 1 --embeding_type linear --mix_type fastkan --cls_type linear
-# ./run.sh --model mlphar --seed 2 --embeding_type linear --mix_type fastkan --cls_type linear
-# ./run.sh --model mlphar --seed 3 --embeding_type linear --mix_type fastkan --cls_type linear
-# ./run.sh --model mlphar --seed 4 --embeding_type linear --mix_type fastkan --cls_type linear
-# ./run.sh --model mlphar --seed 5 --embeding_type linear --mix_type fastkan --cls_type linear
-
-# ./run.sh --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type fastkan
-# ./run.sh --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type fastkan
-# ./run.sh --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type fastkan
-# ./run.sh --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type fastkan
-# ./run.sh --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type fastkan
+./run.sh --modality full_mix --model mlphar --seed 1 --embeding_type efficientkan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 2 --embeding_type efficientkan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 3 --embeding_type efficientkan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 4 --embeding_type efficientkan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 5 --embeding_type efficientkan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 1 --embeding_type linear --mix_type efficientkan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 2 --embeding_type linear --mix_type efficientkan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 3 --embeding_type linear --mix_type efficientkan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 4 --embeding_type linear --mix_type efficientkan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 5 --embeding_type linear --mix_type efficientkan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type efficientkan
+./run.sh --modality full_mix --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type efficientkan
+./run.sh --modality full_mix --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type efficientkan
+./run.sh --modality full_mix --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type efficientkan
+./run.sh --modality full_mix --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type efficientkan
 
 
-# ./run.sh --model mlphar --seed 1 --embeding_type wavkan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 2 --embeding_type wavkan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 3 --embeding_type wavkan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 4 --embeding_type wavkan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 5 --embeding_type wavkan --mix_type linear --cls_type linear
-
-# ./run.sh --model mlphar --seed 1 --embeding_type linear --mix_type wavkan --cls_type linear
-# ./run.sh --model mlphar --seed 2 --embeding_type linear --mix_type wavkan --cls_type linear
-# ./run.sh --model mlphar --seed 3 --embeding_type linear --mix_type wavkan --cls_type linear
-# ./run.sh --model mlphar --seed 4 --embeding_type linear --mix_type wavkan --cls_type linear
-# ./run.sh --model mlphar --seed 5 --embeding_type linear --mix_type wavkan --cls_type linear
-
-# ./run.sh --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type wavkan
-# ./run.sh --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type wavkan
-# ./run.sh --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type wavkan
-# ./run.sh --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type wavkan
-# ./run.sh --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type wavkan
+./run.sh --modality full_mix --model mlphar --seed 1 --embeding_type fastkan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 2 --embeding_type fastkan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 3 --embeding_type fastkan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 4 --embeding_type fastkan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 5 --embeding_type fastkan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 1 --embeding_type linear --mix_type fastkan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 2 --embeding_type linear --mix_type fastkan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 3 --embeding_type linear --mix_type fastkan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 4 --embeding_type linear --mix_type fastkan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 5 --embeding_type linear --mix_type fastkan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type fastkan
+./run.sh --modality full_mix --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type fastkan
+./run.sh --modality full_mix --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type fastkan
+./run.sh --modality full_mix --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type fastkan
+./run.sh --modality full_mix --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type fastkan
 
 
-# ./run.sh --model mlphar --seed 1 --embeding_type fourierkan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 2 --embeding_type fourierkan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 3 --embeding_type fourierkan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 4 --embeding_type fourierkan --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 5 --embeding_type fourierkan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 1 --embeding_type wavkan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 2 --embeding_type wavkan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 3 --embeding_type wavkan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 4 --embeding_type wavkan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 5 --embeding_type wavkan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 1 --embeding_type linear --mix_type wavkan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 2 --embeding_type linear --mix_type wavkan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 3 --embeding_type linear --mix_type wavkan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 4 --embeding_type linear --mix_type wavkan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 5 --embeding_type linear --mix_type wavkan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type wavkan
+./run.sh --modality full_mix --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type wavkan
+./run.sh --modality full_mix --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type wavkan
+./run.sh --modality full_mix --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type wavkan
+./run.sh --modality full_mix --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type wavkan
 
-# ./run.sh --model mlphar --seed 1 --embeding_type linear --mix_type fourierkan --cls_type linear
-# ./run.sh --model mlphar --seed 2 --embeding_type linear --mix_type fourierkan --cls_type linear
-# ./run.sh --model mlphar --seed 3 --embeding_type linear --mix_type fourierkan --cls_type linear
-# ./run.sh --model mlphar --seed 4 --embeding_type linear --mix_type fourierkan --cls_type linear
-# ./run.sh --model mlphar --seed 5 --embeding_type linear --mix_type fourierkan --cls_type linear
 
-# ./run.sh --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type fourierkan
-# ./run.sh --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type fourierkan
-# ./run.sh --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type fourierkan
-# ./run.sh --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type fourierkan
-# ./run.sh --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type fourierkan
+./run.sh --modality full_mix --model mlphar --seed 1 --embeding_type fourierkan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 2 --embeding_type fourierkan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 3 --embeding_type fourierkan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 4 --embeding_type fourierkan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 5 --embeding_type fourierkan --mix_type linear --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 1 --embeding_type linear --mix_type fourierkan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 2 --embeding_type linear --mix_type fourierkan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 3 --embeding_type linear --mix_type fourierkan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 4 --embeding_type linear --mix_type fourierkan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 5 --embeding_type linear --mix_type fourierkan --cls_type linear
+./run.sh --modality full_mix --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type fourierkan
+./run.sh --modality full_mix --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type fourierkan
+./run.sh --modality full_mix --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type fourierkan
+./run.sh --modality full_mix --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type fourierkan
+./run.sh --modality full_mix --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type fourierkan
 
 # ./run.sh --modality acc_mix --model mlphar --seed 1 --embeding_type cankan --mix_type linear --cls_type linear
 # ./run.sh --modality acc_mix --model mlphar --seed 2 --embeding_type cankan --mix_type linear --cls_type linear
@@ -124,16 +126,16 @@
 # ./run.sh --modality acc_mix --model mlphar --seed 3 --embeding_type linear --mix_type cankan --cls_type linear
 # ./run.sh --modality acc_mix --model mlphar --seed 4 --embeding_type linear --mix_type cankan --cls_type linear
 # ./run.sh --modality acc_mix --model mlphar --seed 5 --embeding_type linear --mix_type cankan --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type cankan
-./run.sh --modality acc_mix --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type cankan
-./run.sh --modality acc_mix --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type cankan
-./run.sh --modality acc_mix --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type cankan
-./run.sh --modality acc_mix --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type cankan
-./run.sh --modality acc_mix --model mlphar --seed 1 --embeding_type cankan --mix_type cankan --cls_type cankan
-./run.sh --modality acc_mix --model mlphar --seed 2 --embeding_type cankan --mix_type cankan --cls_type cankan
-./run.sh --modality acc_mix --model mlphar --seed 3 --embeding_type cankan --mix_type cankan --cls_type cankan
-./run.sh --modality acc_mix --model mlphar --seed 4 --embeding_type cankan --mix_type cankan --cls_type cankan
-./run.sh --modality acc_mix --model mlphar --seed 5 --embeding_type cankan --mix_type cankan --cls_type cankan
+# ./run.sh --modality acc_mix --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type cankan
+# ./run.sh --modality acc_mix --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type cankan
+# ./run.sh --modality acc_mix --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type cankan
+# ./run.sh --modality acc_mix --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type cankan
+# ./run.sh --modality acc_mix --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type cankan
+# ./run.sh --modality acc_mix --model mlphar --seed 1 --embeding_type cankan --mix_type cankan --cls_type cankan
+# ./run.sh --modality acc_mix --model mlphar --seed 2 --embeding_type cankan --mix_type cankan --cls_type cankan
+# ./run.sh --modality acc_mix --model mlphar --seed 3 --embeding_type cankan --mix_type cankan --cls_type cankan
+# ./run.sh --modality acc_mix --model mlphar --seed 4 --embeding_type cankan --mix_type cankan --cls_type cankan
+# ./run.sh --modality acc_mix --model mlphar --seed 5 --embeding_type cankan --mix_type cankan --cls_type cankan
 
 # ./run.sh --modality imu_mix --model mlphar --seed 1 --embeding_type cankan --mix_type linear --cls_type linear
 # ./run.sh --modality imu_mix --model mlphar --seed 2 --embeding_type cankan --mix_type linear --cls_type linear
@@ -145,16 +147,16 @@
 # ./run.sh --modality imu_mix --model mlphar --seed 3 --embeding_type linear --mix_type cankan --cls_type linear
 # ./run.sh --modality imu_mix --model mlphar --seed 4 --embeding_type linear --mix_type cankan --cls_type linear
 # ./run.sh --modality imu_mix --model mlphar --seed 5 --embeding_type linear --mix_type cankan --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type cankan
-./run.sh --modality imu_mix --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type cankan
-./run.sh --modality imu_mix --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type cankan
-./run.sh --modality imu_mix --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type cankan
-./run.sh --modality imu_mix --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type cankan
-./run.sh --modality imu_mix --model mlphar --seed 1 --embeding_type cankan --mix_type cankan --cls_type cankan
-./run.sh --modality imu_mix --model mlphar --seed 2 --embeding_type cankan --mix_type cankan --cls_type cankan
-./run.sh --modality imu_mix --model mlphar --seed 3 --embeding_type cankan --mix_type cankan --cls_type cankan
-./run.sh --modality imu_mix --model mlphar --seed 4 --embeding_type cankan --mix_type cankan --cls_type cankan
-./run.sh --modality imu_mix --model mlphar --seed 5 --embeding_type cankan --mix_type cankan --cls_type cankan
+# ./run.sh --modality imu_mix --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type cankan
+# ./run.sh --modality imu_mix --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type cankan
+# ./run.sh --modality imu_mix --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type cankan
+# ./run.sh --modality imu_mix --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type cankan
+# ./run.sh --modality imu_mix --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type cankan
+# ./run.sh --modality imu_mix --model mlphar --seed 1 --embeding_type cankan --mix_type cankan --cls_type cankan
+# ./run.sh --modality imu_mix --model mlphar --seed 2 --embeding_type cankan --mix_type cankan --cls_type cankan
+# ./run.sh --modality imu_mix --model mlphar --seed 3 --embeding_type cankan --mix_type cankan --cls_type cankan
+# ./run.sh --modality imu_mix --model mlphar --seed 4 --embeding_type cankan --mix_type cankan --cls_type cankan
+# ./run.sh --modality imu_mix --model mlphar --seed 5 --embeding_type cankan --mix_type cankan --cls_type cankan
 
 
 # ./run.sh --modality acc_mix --model mlphar --seed 1 --embeding_type canskan --mix_type linear --cls_type linear
@@ -167,16 +169,16 @@
 # ./run.sh --modality acc_mix --model mlphar --seed 3 --embeding_type linear --mix_type canskan --cls_type linear
 # ./run.sh --modality acc_mix --model mlphar --seed 4 --embeding_type linear --mix_type canskan --cls_type linear
 # ./run.sh --modality acc_mix --model mlphar --seed 5 --embeding_type linear --mix_type canskan --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type canskan
-./run.sh --modality acc_mix --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type canskan
-./run.sh --modality acc_mix --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type canskan
-./run.sh --modality acc_mix --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type canskan
-./run.sh --modality acc_mix --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type canskan
-./run.sh --modality acc_mix --model mlphar --seed 1 --embeding_type cankan --mix_type canskan --cls_type canskan
-./run.sh --modality acc_mix --model mlphar --seed 2 --embeding_type cankan --mix_type canskan --cls_type canskan
-./run.sh --modality acc_mix --model mlphar --seed 3 --embeding_type cankan --mix_type canskan --cls_type canskan
-./run.sh --modality acc_mix --model mlphar --seed 4 --embeding_type cankan --mix_type canskan --cls_type canskan
-./run.sh --modality acc_mix --model mlphar --seed 5 --embeding_type cankan --mix_type canskan --cls_type canskan
+# ./run.sh --modality acc_mix --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type canskan
+# ./run.sh --modality acc_mix --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type canskan
+# ./run.sh --modality acc_mix --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type canskan
+# ./run.sh --modality acc_mix --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type canskan
+# ./run.sh --modality acc_mix --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type canskan
+# ./run.sh --modality acc_mix --model mlphar --seed 1 --embeding_type cankan --mix_type canskan --cls_type canskan
+# ./run.sh --modality acc_mix --model mlphar --seed 2 --embeding_type cankan --mix_type canskan --cls_type canskan
+# ./run.sh --modality acc_mix --model mlphar --seed 3 --embeding_type cankan --mix_type canskan --cls_type canskan
+# ./run.sh --modality acc_mix --model mlphar --seed 4 --embeding_type cankan --mix_type canskan --cls_type canskan
+# ./run.sh --modality acc_mix --model mlphar --seed 5 --embeding_type cankan --mix_type canskan --cls_type canskan
 
 # ./run.sh --modality imu_mix --model mlphar --seed 1 --embeding_type canskan --mix_type linear --cls_type linear
 # ./run.sh --modality imu_mix --model mlphar --seed 2 --embeding_type canskan --mix_type linear --cls_type linear
@@ -188,25 +190,17 @@
 # ./run.sh --modality imu_mix --model mlphar --seed 3 --embeding_type linear --mix_type canskan --cls_type linear
 # ./run.sh --modality imu_mix --model mlphar --seed 4 --embeding_type linear --mix_type canskan --cls_type linear
 # ./run.sh --modality imu_mix --model mlphar --seed 5 --embeding_type linear --mix_type canskan --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type canskan
-./run.sh --modality imu_mix --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type canskan
-./run.sh --modality imu_mix --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type canskan
-./run.sh --modality imu_mix --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type canskan
-./run.sh --modality imu_mix --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type canskan
-./run.sh --modality imu_mix --model mlphar --seed 1 --embeding_type cankan --mix_type canskan --cls_type canskan
-./run.sh --modality imu_mix --model mlphar --seed 2 --embeding_type cankan --mix_type canskan --cls_type canskan
-./run.sh --modality imu_mix --model mlphar --seed 3 --embeding_type cankan --mix_type canskan --cls_type canskan
-./run.sh --modality imu_mix --model mlphar --seed 4 --embeding_type cankan --mix_type canskan --cls_type canskan
-./run.sh --modality imu_mix --model mlphar --seed 5 --embeding_type cankan --mix_type canskan --cls_type canskan
+# ./run.sh --modality imu_mix --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type canskan
+# ./run.sh --modality imu_mix --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type canskan
+# ./run.sh --modality imu_mix --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type canskan
+# ./run.sh --modality imu_mix --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type canskan
+# ./run.sh --modality imu_mix --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type canskan
+# ./run.sh --modality imu_mix --model mlphar --seed 1 --embeding_type cankan --mix_type canskan --cls_type canskan
+# ./run.sh --modality imu_mix --model mlphar --seed 2 --embeding_type cankan --mix_type canskan --cls_type canskan
+# ./run.sh --modality imu_mix --model mlphar --seed 3 --embeding_type cankan --mix_type canskan --cls_type canskan
+# ./run.sh --modality imu_mix --model mlphar --seed 4 --embeding_type cankan --mix_type canskan --cls_type canskan
+# ./run.sh --modality imu_mix --model mlphar --seed 5 --embeding_type cankan --mix_type canskan --cls_type canskan
 
-
-
-# # #proposed
-# ./run.sh --model mlphar --seed 1 --embeding_type kan --mix_type linear --cls_type larctankan
-# ./run.sh --model mlphar --seed 2 --embeding_type kan --mix_type linear --cls_type larctankan
-# ./run.sh --model mlphar --seed 3 --embeding_type kan --mix_type linear --cls_type larctankan
-# ./run.sh --model mlphar --seed 4 --embeding_type kan --mix_type linear --cls_type larctankan
-# ./run.sh --model mlphar --seed 5 --embeding_type kan --mix_type linear --cls_type larctankan
 
 # ./run.sh  --modality acc_mix --model mlphar --seed 1 --embeding_type cankan --mix_type linear --cls_type larctankan
 # ./run.sh  --modality acc_mix --model mlphar --seed 2 --embeding_type cankan --mix_type linear --cls_type larctankan
@@ -284,10 +278,6 @@
 # ./run.sh --model mlphar --seed 5 --embeding_type fourierkan --mix_type linear --cls_type larctankan
 
 
-
-
-
-
 # #baseline
 # ./run.sh --model mlphar --seed 1 --embeding_type kan --mix_type kan --cls_type kan
 # ./run.sh --model mlphar --seed 2 --embeding_type kan --mix_type kan --cls_type kan
@@ -325,11 +315,7 @@
 # ./run.sh --model mlphar --seed 4 --embeding_type larctankan --mix_type larctankan --cls_type larctankan
 # ./run.sh --model mlphar --seed 5 --embeding_type larctankan --mix_type larctankan --cls_type larctankan
 
-# ./run.sh --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type linear
+
 
 
 # ./run.sh --model mlphar --seed 1 --embeding_type kan --mix_type kan --cls_type larctankan
