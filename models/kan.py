@@ -257,9 +257,12 @@ class CANKANLinear(torch.nn.Module):
         super(CANKANLinear, self).__init__()
         self.in_features = in_features
         self.out_features = out_features
-
-        self.base_outfeatures = out_features // 2
-        self.spline_outfeatures = out_features - self.base_outfeatures
+        if out_features == 1:
+            self.base_outfeatures = 1
+            self.spline_outfeatures = 1
+        else:
+            self.base_outfeatures = out_features // 2
+            self.spline_outfeatures = out_features - self.base_outfeatures
 
         self.grid_size = grid_size
         self.spline_order = spline_order
@@ -399,7 +402,10 @@ class CANKANLinear(torch.nn.Module):
             self.scaled_spline_weight.view(self.spline_outfeatures, -1),
         )
         # return base_output + spline_output
-        return torch.cat((base_output, spline_output), dim=1)
+        if self.out_features == 1:
+            return base_output + spline_output
+        else:
+            return torch.cat((base_output, spline_output), dim=1)
 
     @torch.no_grad()
     def update_grid(self, x: torch.Tensor, margin=0.01):
@@ -492,8 +498,12 @@ class CANSKANLinear(torch.nn.Module):
         self.in_features = in_features
         self.out_features = out_features
 
-        self.base_outfeatures = out_features // 2
-        self.spline_outfeatures = out_features - self.base_outfeatures
+        if out_features == 1:
+            self.base_outfeatures = 1
+            self.spline_outfeatures = 1
+        else:
+            self.base_outfeatures = out_features // 2
+            self.spline_outfeatures = out_features - self.base_outfeatures
 
         self.grid_size = grid_size
         self.spline_order = spline_order
@@ -636,7 +646,11 @@ class CANSKANLinear(torch.nn.Module):
             self.scaled_spline_weight.view(self.spline_outfeatures, -1),
         )
         # return base_output + spline_output
-        return torch.cat((base_output, spline_output), dim=1)
+        # return torch.cat((base_output, spline_output), dim=1)
+        if self.out_features == 1:
+            return base_output + spline_output
+        else:
+            return torch.cat((base_output, spline_output), dim=1)
 
     @torch.no_grad()
     def update_grid(self, x: torch.Tensor, margin=0.01):
