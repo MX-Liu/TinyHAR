@@ -315,7 +315,7 @@ class Exp(object):
 
             cv_path = os.path.join(self.path,"cv_{}".format(iter))
             # get the loader of train val test
-
+            print(cv_path)
             train_loader = self._get_data(dataset, flag = 'train', weighted_sampler = self.args.weighted_sampler )
             val_loader = self._get_data(dataset, flag = 'vali', weighted_sampler = self.args.weighted_sampler)
             test_loader   = self._get_data(dataset, flag = 'test', weighted_sampler = self.args.weighted_sampler)
