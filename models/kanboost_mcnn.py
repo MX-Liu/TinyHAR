@@ -41,7 +41,7 @@ class KanBoostMCNN(nn.Module):
         self.fc_temporal_fusion = nn.Linear(2*self.nb_filters*final_length ,self.nb_filters*2)
         
         # define classifier
-        self.fc_prediction = nn.Linear(self.nb_filters*2, self.nb_classes)
+        # self.fc_prediction = nn.Linear(self.nb_filters*2, self.nb_classes)
 
         if classifier_type == "linear":
             self.prediction = nn.Linear(self.nb_filters*2, self.nb_classes)
@@ -70,7 +70,7 @@ class KanBoostMCNN(nn.Module):
 
         x = self.flatten(x)
         x = self.activation(self.fc_temporal_fusion(x)) # B L C
-        out = self.fc_prediction(x)    
+        out = self.prediction(x)    
         return out
 
     def number_of_parameters(self):
