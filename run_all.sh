@@ -635,7 +635,7 @@
 ./run.sh --modality imu_ws5 --model kanboost_mcnn --seed 2 --feature_extraction_type kan --cls_type larctankan
 ./run.sh --modality imu_ws5 --model kanboost_mcnn --seed 3 --feature_extraction_type kan --cls_type larctankan
 ./run.sh --modality imu_ws5 --model kanboost_mcnn --seed 4 --feature_extraction_type kan --cls_type larctankan
-# ./run.sh --modality imu_ws5 --model kanboost_mcnn --seed 5 --feature_extraction_type kan --cls_type larctankan
+./run.sh --modality imu_ws5 --model kanboost_mcnn --seed 5 --feature_extraction_type kan --cls_type larctankan
 # ./run.sh --modality imu_ws5 --model kanboost_deepconvlstm --seed 1 --feature_extraction_type conv --cls_type linear
 # ./run.sh --modality imu_ws5 --model kanboost_deepconvlstm --seed 2 --feature_extraction_type conv --cls_type linear
 # ./run.sh --modality imu_ws5 --model kanboost_deepconvlstm --seed 3 --feature_extraction_type conv --cls_type linear
@@ -678,3 +678,4 @@
 ./run.sh --modality imu_mix --model kanboost_mcnn --seed 2 --feature_extraction_type kan --cls_type larctankan
 ./run.sh --modality imu_mix --model kanboost_mcnn --seed 3 --feature_extraction_type kan --cls_type larctankan
 ./run.sh --modality imu_mix --model kanboost_mcnn --seed 4 --feature_extraction_type kan --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost_mcnn --seed 5 --feature_extraction_type kan --cls_type larctankan
