@@ -497,7 +497,6 @@ class CANSKANLinear(torch.nn.Module):
         super(CANSKANLinear, self).__init__()
         self.in_features = in_features
         self.out_features = out_features
-
         if out_features == 1:
             self.base_outfeatures = 1
             self.spline_outfeatures = 1
@@ -505,6 +504,10 @@ class CANSKANLinear(torch.nn.Module):
             self.base_outfeatures = out_features // 2
             self.spline_outfeatures = out_features - self.base_outfeatures
 
+        print("in_features",self.in_features)
+        print("base_outfeatures",self.base_outfeatures)
+        print("spline_outfeatures",self.spline_outfeatures)
+        
         self.grid_size = grid_size
         self.spline_order = spline_order
 
@@ -544,7 +547,7 @@ class CANSKANLinear(torch.nn.Module):
         with torch.no_grad():
             noise = (
                 (
-                    torch.rand(self.grid_size + 1, self.in_features, self.base_outfeatures)
+                    torch.rand(self.grid_size + 1, self.in_features, self.spline_outfeatures)
                     - 1 / 2
                 )
                 * self.scale_noise
@@ -608,6 +611,8 @@ class CANSKANLinear(torch.nn.Module):
             torch.Tensor: Coefficients tensor of shape (out_features, in_features, grid_size + spline_order).
         """
         assert x.dim() == 2 and x.size(1) == self.in_features
+        print("x.size()",x.size())
+        print("y.size()",y.size())
         assert y.size() == (x.size(0), self.in_features, self.spline_outfeatures)
 
         A = self.b_splines(x).transpose(
