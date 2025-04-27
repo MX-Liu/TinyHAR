@@ -301,7 +301,7 @@ class CANKANLinear(torch.nn.Module):
         with torch.no_grad():
             noise = (
                 (
-                    torch.rand(self.grid_size + 1, self.in_features, self.base_outfeatures)
+                    torch.rand(self.grid_size + 1, self.in_features, self.spline_outfeatures)
                     - 1 / 2
                 )
                 * self.scale_noise
