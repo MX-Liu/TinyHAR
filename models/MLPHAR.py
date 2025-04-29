@@ -3,6 +3,15 @@ import torch.nn as nn
 from models.kan import *
 from models.convkan import KANFeatureModel
 
+
+class ParallelExperts(nn.Module):
+    def __init__(self, ch_in,ch_out, experts=9):
+        super().__init__()
+        self.experts = nn.ModuleList([nn.Linear(ch_in, ch_out) for _ in range(experts)])
+
+    def forward(self, x):
+        return sum(e(x) for e in self.experts) / len(self.experts)    # same shape, 9× params
+
 class linearkan(torch.nn.Module):
     def __init__(self, ch_in, ch_out, kan_type):
         super(linearkan,self).__init__()
@@ -80,6 +89,19 @@ class linearkan(torch.nn.Module):
                 nn.Sigmoid(),
                 nn.Linear(in_features=emb_dim,out_features=ch_out)
             )
+
+        ## scalar study:
+        elif kan_type == "pe12":
+            self.linear = ParallelExperts(ch_in, ch_out,12)
+        elif kan_type == "pe9":
+            self.linear = ParallelExperts(ch_in, ch_out,9)
+        elif kan_type == "pe6":
+            self.linear = ParallelExperts(ch_in, ch_out,6)
+        elif kan_type == "pe3":
+            self.linear = ParallelExperts(ch_in, ch_out,3)
+        elif kan_type == "pe1":
+            self.linear = ParallelExperts(ch_in, ch_out,1)
+
 
         elif kan_type == "efficientkan":
             self.linear = EfficientKANLinear(ch_in,ch_out)
