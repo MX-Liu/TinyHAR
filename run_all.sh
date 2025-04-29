@@ -760,54 +760,117 @@
 
 
 
-./run.sh --modality imu_mix --model mlphar --seed 1 --embeding_type pe1 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 2 --embeding_type pe1 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 3 --embeding_type pe1 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 4 --embeding_type pe1 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 5 --embeding_type pe1 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 1 --embeding_type pe3 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 2 --embeding_type pe3 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 3 --embeding_type pe3 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 4 --embeding_type pe3 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 5 --embeding_type pe3 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 1 --embeding_type pe6 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 2 --embeding_type pe6 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 3 --embeding_type pe6 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 4 --embeding_type pe6 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 5 --embeding_type pe6 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 1 --embeding_type pe9 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 2 --embeding_type pe9 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 3 --embeding_type pe9 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 4 --embeding_type pe9 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 5 --embeding_type pe9 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 1 --embeding_type pe12 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 2 --embeding_type pe12 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 3 --embeding_type pe12 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 4 --embeding_type pe12 --mix_type linear --cls_type linear
-./run.sh --modality imu_mix --model mlphar --seed 5 --embeding_type pe12 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 1 --embeding_type pe1 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 2 --embeding_type pe1 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 3 --embeding_type pe1 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 4 --embeding_type pe1 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 5 --embeding_type pe1 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 1 --embeding_type pe3 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 2 --embeding_type pe3 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 3 --embeding_type pe3 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 4 --embeding_type pe3 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 5 --embeding_type pe3 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 1 --embeding_type pe6 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 2 --embeding_type pe6 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 3 --embeding_type pe6 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 4 --embeding_type pe6 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 5 --embeding_type pe6 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 1 --embeding_type pe9 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 2 --embeding_type pe9 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 3 --embeding_type pe9 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 4 --embeding_type pe9 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 5 --embeding_type pe9 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 1 --embeding_type pe12 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 2 --embeding_type pe12 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 3 --embeding_type pe12 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 4 --embeding_type pe12 --mix_type linear --cls_type linear
+# ./run.sh --modality imu_mix --model mlphar --seed 5 --embeding_type pe12 --mix_type linear --cls_type linear
 
-./run.sh --modality acc_mix --model mlphar --seed 1 --embeding_type pe1 --mix_type linear  --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 2 --embeding_type pe1 --mix_type linear  --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 3 --embeding_type pe1 --mix_type linear  --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 4 --embeding_type pe1 --mix_type linear  --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 5 --embeding_type pe1 --mix_type linear  --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 1 --embeding_type pe3 --mix_type linear  --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 2 --embeding_type pe3 --mix_type linear  --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 3 --embeding_type pe3 --mix_type linear  --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 4 --embeding_type pe3 --mix_type linear  --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 5 --embeding_type pe3 --mix_type linear  --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 1 --embeding_type pe6 --mix_type linear  --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 2 --embeding_type pe6 --mix_type linear  --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 3 --embeding_type pe6 --mix_type linear  --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 4 --embeding_type pe6 --mix_type linear  --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 5 --embeding_type pe6 --mix_type linear  --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 1 --embeding_type pe9 --mix_type linear  --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 2 --embeding_type pe9 --mix_type linear  --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 3 --embeding_type pe9 --mix_type linear  --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 4 --embeding_type pe9 --mix_type linear  --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 5 --embeding_type pe9 --mix_type linear  --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 1 --embeding_type pe12 --mix_type linear --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 2 --embeding_type pe12 --mix_type linear --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 3 --embeding_type pe12 --mix_type linear --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 4 --embeding_type pe12 --mix_type linear --cls_type linear
-./run.sh --modality acc_mix --model mlphar --seed 5 --embeding_type pe12 --mix_type linear --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 1 --embeding_type pe1 --mix_type linear  --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 2 --embeding_type pe1 --mix_type linear  --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 3 --embeding_type pe1 --mix_type linear  --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 4 --embeding_type pe1 --mix_type linear  --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 5 --embeding_type pe1 --mix_type linear  --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 1 --embeding_type pe3 --mix_type linear  --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 2 --embeding_type pe3 --mix_type linear  --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 3 --embeding_type pe3 --mix_type linear  --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 4 --embeding_type pe3 --mix_type linear  --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 5 --embeding_type pe3 --mix_type linear  --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 1 --embeding_type pe6 --mix_type linear  --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 2 --embeding_type pe6 --mix_type linear  --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 3 --embeding_type pe6 --mix_type linear  --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 4 --embeding_type pe6 --mix_type linear  --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 5 --embeding_type pe6 --mix_type linear  --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 1 --embeding_type pe9 --mix_type linear  --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 2 --embeding_type pe9 --mix_type linear  --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 3 --embeding_type pe9 --mix_type linear  --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 4 --embeding_type pe9 --mix_type linear  --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 5 --embeding_type pe9 --mix_type linear  --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 1 --embeding_type pe12 --mix_type linear --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 2 --embeding_type pe12 --mix_type linear --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 3 --embeding_type pe12 --mix_type linear --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 4 --embeding_type pe12 --mix_type linear --cls_type linear
+# ./run.sh --modality acc_mix --model mlphar --seed 5 --embeding_type pe12 --mix_type linear --cls_type linear
+
+
+./run.sh --modality imu_mix --model kanboost --seed 11 --feature_extraction_type conv --cls_type linear
+./run.sh --modality imu_mix --model kanboost --seed 12 --feature_extraction_type conv --cls_type linear
+./run.sh --modality imu_mix --model kanboost --seed 13 --feature_extraction_type conv --cls_type linear
+./run.sh --modality imu_mix --model kanboost --seed 14 --feature_extraction_type conv --cls_type linear
+./run.sh --modality imu_mix --model kanboost --seed 15 --feature_extraction_type conv --cls_type linear
+./run.sh --modality imu_mix --model kanboost --seed 11 --feature_extraction_type kan --cls_type linear
+./run.sh --modality imu_mix --model kanboost --seed 12 --feature_extraction_type kan --cls_type linear
+./run.sh --modality imu_mix --model kanboost --seed 13 --feature_extraction_type kan --cls_type linear
+./run.sh --modality imu_mix --model kanboost --seed 14 --feature_extraction_type kan --cls_type linear
+./run.sh --modality imu_mix --model kanboost --seed 15 --feature_extraction_type kan --cls_type linear
+./run.sh --modality imu_mix --model kanboost --seed 11 --feature_extraction_type conv --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost --seed 12 --feature_extraction_type conv --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost --seed 13 --feature_extraction_type conv --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost --seed 14 --feature_extraction_type conv --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost --seed 15 --feature_extraction_type conv --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost --seed 11 --feature_extraction_type kan --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost --seed 12 --feature_extraction_type kan --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost --seed 13 --feature_extraction_type kan --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost --seed 14 --feature_extraction_type kan --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost --seed 15 --feature_extraction_type kan --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost_mcnn --seed 11 --feature_extraction_type conv --cls_type linear
+./run.sh --modality imu_mix --model kanboost_mcnn --seed 12 --feature_extraction_type conv --cls_type linear
+./run.sh --modality imu_mix --model kanboost_mcnn --seed 13 --feature_extraction_type conv --cls_type linear
+./run.sh --modality imu_mix --model kanboost_mcnn --seed 14 --feature_extraction_type conv --cls_type linear
+./run.sh --modality imu_mix --model kanboost_mcnn --seed 15 --feature_extraction_type conv --cls_type linear
+./run.sh --modality imu_mix --model kanboost_mcnn --seed 11 --feature_extraction_type kan --cls_type linear
+./run.sh --modality imu_mix --model kanboost_mcnn --seed 12 --feature_extraction_type kan --cls_type linear
+./run.sh --modality imu_mix --model kanboost_mcnn --seed 13 --feature_extraction_type kan --cls_type linear
+./run.sh --modality imu_mix --model kanboost_mcnn --seed 14 --feature_extraction_type kan --cls_type linear
+./run.sh --modality imu_mix --model kanboost_mcnn --seed 15 --feature_extraction_type kan --cls_type linear
+./run.sh --modality imu_mix --model kanboost_mcnn --seed 11 --feature_extraction_type conv --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost_mcnn --seed 12 --feature_extraction_type conv --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost_mcnn --seed 13 --feature_extraction_type conv --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost_mcnn --seed 14 --feature_extraction_type conv --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost_mcnn --seed 15 --feature_extraction_type conv --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost_mcnn --seed 11 --feature_extraction_type kan --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost_mcnn --seed 12 --feature_extraction_type kan --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost_mcnn --seed 13 --feature_extraction_type kan --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost_mcnn --seed 14 --feature_extraction_type kan --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost_mcnn --seed 15 --feature_extraction_type kan --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 11 --feature_extraction_type conv --cls_type linear
+./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 12 --feature_extraction_type conv --cls_type linear
+./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 13 --feature_extraction_type conv --cls_type linear
+./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 14 --feature_extraction_type conv --cls_type linear
+./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 15 --feature_extraction_type conv --cls_type linear
+./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 11 --feature_extraction_type kan --cls_type linear
+./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 12 --feature_extraction_type kan --cls_type linear
+./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 13 --feature_extraction_type kan --cls_type linear
+./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 14 --feature_extraction_type kan --cls_type linear
+./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 15 --feature_extraction_type kan --cls_type linear
+./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 11 --feature_extraction_type conv --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 12 --feature_extraction_type conv --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 13 --feature_extraction_type conv --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 14 --feature_extraction_type conv --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 15 --feature_extraction_type conv --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 11 --feature_extraction_type kan --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 12 --feature_extraction_type kan --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 13 --feature_extraction_type kan --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 14 --feature_extraction_type kan --cls_type larctankan
+./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 15 --feature_extraction_type kan --cls_type larctankan
+
