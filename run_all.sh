@@ -581,6 +581,70 @@
 # ./run.sh --modality acc_ws5 --model kanboost_deepconvlstm --seed 4 --feature_extraction_type kan --cls_type larctankan
 # ./run.sh --modality acc_ws5 --model kanboost_deepconvlstm --seed 5 --feature_extraction_type kan --cls_type larctankan
 
+
+./run.sh --modality acc_mixed --model kanboost --seed 1 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality acc_mixed --model kanboost --seed 2 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality acc_mixed --model kanboost --seed 3 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality acc_mixed --model kanboost --seed 4 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality acc_mixed --model kanboost --seed 5 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality acc_mixed --model kanboost --seed 1 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality acc_mixed --model kanboost --seed 2 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality acc_mixed --model kanboost --seed 3 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality acc_mixed --model kanboost --seed 4 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality acc_mixed --model kanboost --seed 5 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality acc_mixed --model kanboost_mcnn --seed 1 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality acc_mixed --model kanboost_mcnn --seed 2 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality acc_mixed --model kanboost_mcnn --seed 3 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality acc_mixed --model kanboost_mcnn --seed 4 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality acc_mixed --model kanboost_mcnn --seed 5 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality acc_mixed --model kanboost_mcnn --seed 1 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality acc_mixed --model kanboost_mcnn --seed 2 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality acc_mixed --model kanboost_mcnn --seed 3 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality acc_mixed --model kanboost_mcnn --seed 4 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality acc_mixed --model kanboost_mcnn --seed 5 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality acc_mixed --model kanboost_deepconvlstm --seed 1 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality acc_mixed --model kanboost_deepconvlstm --seed 2 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality acc_mixed --model kanboost_deepconvlstm --seed 3 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality acc_mixed --model kanboost_deepconvlstm --seed 4 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality acc_mixed --model kanboost_deepconvlstm --seed 5 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality acc_mixed --model kanboost_deepconvlstm --seed 1 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality acc_mixed --model kanboost_deepconvlstm --seed 2 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality acc_mixed --model kanboost_deepconvlstm --seed 3 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality acc_mixed --model kanboost_deepconvlstm --seed 4 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality acc_mixed --model kanboost_deepconvlstm --seed 5 --feature_extraction_type canskan --cls_type larctankan
+
+./run.sh --modality imu_mixed --model kanboost --seed 1 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality imu_mixed --model kanboost --seed 2 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality imu_mixed --model kanboost --seed 3 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality imu_mixed --model kanboost --seed 4 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality imu_mixed --model kanboost --seed 5 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality imu_mixed --model kanboost --seed 1 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality imu_mixed --model kanboost --seed 2 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality imu_mixed --model kanboost --seed 3 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality imu_mixed --model kanboost --seed 4 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality imu_mixed --model kanboost --seed 5 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality imu_mixed --model kanboost_mcnn --seed 1 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality imu_mixed --model kanboost_mcnn --seed 2 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality imu_mixed --model kanboost_mcnn --seed 3 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality imu_mixed --model kanboost_mcnn --seed 4 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality imu_mixed --model kanboost_mcnn --seed 5 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality imu_mixed --model kanboost_mcnn --seed 1 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality imu_mixed --model kanboost_mcnn --seed 2 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality imu_mixed --model kanboost_mcnn --seed 3 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality imu_mixed --model kanboost_mcnn --seed 4 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality imu_mixed --model kanboost_mcnn --seed 5 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality imu_mixed --model kanboost_deepconvlstm --seed 1 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality imu_mixed --model kanboost_deepconvlstm --seed 2 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality imu_mixed --model kanboost_deepconvlstm --seed 3 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality imu_mixed --model kanboost_deepconvlstm --seed 4 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality imu_mixed --model kanboost_deepconvlstm --seed 5 --feature_extraction_type canskan --cls_type linear
+./run.sh --modality imu_mixed --model kanboost_deepconvlstm --seed 1 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality imu_mixed --model kanboost_deepconvlstm --seed 2 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality imu_mixed --model kanboost_deepconvlstm --seed 3 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality imu_mixed --model kanboost_deepconvlstm --seed 4 --feature_extraction_type canskan --cls_type larctankan
+./run.sh --modality imu_mixed --model kanboost_deepconvlstm --seed 5 --feature_extraction_type canskan --cls_type larctankan
+
+
 # ./run.sh --modality imu_ws5 --model kanboost --seed 1 --feature_extraction_type conv --cls_type linear
 # ./run.sh --modality imu_ws5 --model kanboost --seed 2 --feature_extraction_type conv --cls_type linear
 # ./run.sh --modality imu_ws5 --model kanboost --seed 3 --feature_extraction_type conv --cls_type linear
@@ -813,64 +877,64 @@
 # ./run.sh --modality acc_mix --model mlphar --seed 5 --embeding_type pe12 --mix_type linear --cls_type linear
 
 
-./run.sh --modality imu_mix --model kanboost --seed 11 --feature_extraction_type conv --cls_type linear
-./run.sh --modality imu_mix --model kanboost --seed 12 --feature_extraction_type conv --cls_type linear
-./run.sh --modality imu_mix --model kanboost --seed 13 --feature_extraction_type conv --cls_type linear
-./run.sh --modality imu_mix --model kanboost --seed 14 --feature_extraction_type conv --cls_type linear
-./run.sh --modality imu_mix --model kanboost --seed 15 --feature_extraction_type conv --cls_type linear
-./run.sh --modality imu_mix --model kanboost --seed 11 --feature_extraction_type kan --cls_type linear
-./run.sh --modality imu_mix --model kanboost --seed 12 --feature_extraction_type kan --cls_type linear
-./run.sh --modality imu_mix --model kanboost --seed 13 --feature_extraction_type kan --cls_type linear
-./run.sh --modality imu_mix --model kanboost --seed 14 --feature_extraction_type kan --cls_type linear
-./run.sh --modality imu_mix --model kanboost --seed 15 --feature_extraction_type kan --cls_type linear
-./run.sh --modality imu_mix --model kanboost --seed 11 --feature_extraction_type conv --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost --seed 12 --feature_extraction_type conv --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost --seed 13 --feature_extraction_type conv --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost --seed 14 --feature_extraction_type conv --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost --seed 15 --feature_extraction_type conv --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost --seed 11 --feature_extraction_type kan --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost --seed 12 --feature_extraction_type kan --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost --seed 13 --feature_extraction_type kan --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost --seed 14 --feature_extraction_type kan --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost --seed 15 --feature_extraction_type kan --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost_mcnn --seed 11 --feature_extraction_type conv --cls_type linear
-./run.sh --modality imu_mix --model kanboost_mcnn --seed 12 --feature_extraction_type conv --cls_type linear
-./run.sh --modality imu_mix --model kanboost_mcnn --seed 13 --feature_extraction_type conv --cls_type linear
-./run.sh --modality imu_mix --model kanboost_mcnn --seed 14 --feature_extraction_type conv --cls_type linear
-./run.sh --modality imu_mix --model kanboost_mcnn --seed 15 --feature_extraction_type conv --cls_type linear
-./run.sh --modality imu_mix --model kanboost_mcnn --seed 11 --feature_extraction_type kan --cls_type linear
-./run.sh --modality imu_mix --model kanboost_mcnn --seed 12 --feature_extraction_type kan --cls_type linear
-./run.sh --modality imu_mix --model kanboost_mcnn --seed 13 --feature_extraction_type kan --cls_type linear
-./run.sh --modality imu_mix --model kanboost_mcnn --seed 14 --feature_extraction_type kan --cls_type linear
-./run.sh --modality imu_mix --model kanboost_mcnn --seed 15 --feature_extraction_type kan --cls_type linear
-./run.sh --modality imu_mix --model kanboost_mcnn --seed 11 --feature_extraction_type conv --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost_mcnn --seed 12 --feature_extraction_type conv --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost_mcnn --seed 13 --feature_extraction_type conv --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost_mcnn --seed 14 --feature_extraction_type conv --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost_mcnn --seed 15 --feature_extraction_type conv --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost_mcnn --seed 11 --feature_extraction_type kan --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost_mcnn --seed 12 --feature_extraction_type kan --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost_mcnn --seed 13 --feature_extraction_type kan --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost_mcnn --seed 14 --feature_extraction_type kan --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost_mcnn --seed 15 --feature_extraction_type kan --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 11 --feature_extraction_type conv --cls_type linear
-./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 12 --feature_extraction_type conv --cls_type linear
-./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 13 --feature_extraction_type conv --cls_type linear
-./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 14 --feature_extraction_type conv --cls_type linear
-./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 15 --feature_extraction_type conv --cls_type linear
-./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 11 --feature_extraction_type kan --cls_type linear
-./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 12 --feature_extraction_type kan --cls_type linear
-./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 13 --feature_extraction_type kan --cls_type linear
-./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 14 --feature_extraction_type kan --cls_type linear
-./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 15 --feature_extraction_type kan --cls_type linear
-./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 11 --feature_extraction_type conv --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 12 --feature_extraction_type conv --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 13 --feature_extraction_type conv --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 14 --feature_extraction_type conv --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 15 --feature_extraction_type conv --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 11 --feature_extraction_type kan --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 12 --feature_extraction_type kan --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 13 --feature_extraction_type kan --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 14 --feature_extraction_type kan --cls_type larctankan
-./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 15 --feature_extraction_type kan --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost --seed 11 --feature_extraction_type conv --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost --seed 12 --feature_extraction_type conv --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost --seed 13 --feature_extraction_type conv --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost --seed 14 --feature_extraction_type conv --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost --seed 15 --feature_extraction_type conv --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost --seed 11 --feature_extraction_type kan --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost --seed 12 --feature_extraction_type kan --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost --seed 13 --feature_extraction_type kan --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost --seed 14 --feature_extraction_type kan --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost --seed 15 --feature_extraction_type kan --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost --seed 11 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost --seed 12 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost --seed 13 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost --seed 14 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost --seed 15 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost --seed 11 --feature_extraction_type kan --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost --seed 12 --feature_extraction_type kan --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost --seed 13 --feature_extraction_type kan --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost --seed 14 --feature_extraction_type kan --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost --seed 15 --feature_extraction_type kan --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost_mcnn --seed 11 --feature_extraction_type conv --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost_mcnn --seed 12 --feature_extraction_type conv --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost_mcnn --seed 13 --feature_extraction_type conv --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost_mcnn --seed 14 --feature_extraction_type conv --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost_mcnn --seed 15 --feature_extraction_type conv --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost_mcnn --seed 11 --feature_extraction_type kan --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost_mcnn --seed 12 --feature_extraction_type kan --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost_mcnn --seed 13 --feature_extraction_type kan --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost_mcnn --seed 14 --feature_extraction_type kan --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost_mcnn --seed 15 --feature_extraction_type kan --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost_mcnn --seed 11 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost_mcnn --seed 12 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost_mcnn --seed 13 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost_mcnn --seed 14 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost_mcnn --seed 15 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost_mcnn --seed 11 --feature_extraction_type kan --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost_mcnn --seed 12 --feature_extraction_type kan --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost_mcnn --seed 13 --feature_extraction_type kan --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost_mcnn --seed 14 --feature_extraction_type kan --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost_mcnn --seed 15 --feature_extraction_type kan --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 11 --feature_extraction_type conv --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 12 --feature_extraction_type conv --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 13 --feature_extraction_type conv --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 14 --feature_extraction_type conv --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 15 --feature_extraction_type conv --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 11 --feature_extraction_type kan --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 12 --feature_extraction_type kan --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 13 --feature_extraction_type kan --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 14 --feature_extraction_type kan --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 15 --feature_extraction_type kan --cls_type linear
+# ./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 11 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 12 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 13 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 14 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 15 --feature_extraction_type conv --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 11 --feature_extraction_type kan --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 12 --feature_extraction_type kan --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 13 --feature_extraction_type kan --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 14 --feature_extraction_type kan --cls_type larctankan
+# ./run.sh --modality imu_mix --model kanboost_deepconvlstm --seed 15 --feature_extraction_type kan --cls_type larctankan
 
