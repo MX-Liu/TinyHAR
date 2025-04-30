@@ -159,7 +159,7 @@ class model_builder(nn.Module):
                 ch_in=self.args.num_channels, 
                 T=args.T, 
                 tau=args.tau, 
-                d=16, 
+                d=args.dim, 
                 class_n=self.args.num_classes,
                 embeding_type=self.args.embeding_type,
                 mix_type=self.args.mix_type,

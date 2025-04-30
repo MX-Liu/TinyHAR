@@ -36,6 +36,7 @@ def hp_tuning(hp):
                 '--mix_type', hp['mix_type'],
                 '--cls_type', hp['cls_type'],
                 '--token_type', hp['token_type'],
+                '--dim', hp['dim']
                 ]
     
 
@@ -73,6 +74,8 @@ if __name__ == "__main__":
                         help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
     parser.add_argument('--modality', type=str, default="acc_mix", 
                         help=' "acc_mix", "imu_mix"')
+    parser.add_argument('--dim', type=str, default="16", 
+                        help='16' )
     args = parser.parse_args()
     
     
@@ -97,7 +100,8 @@ if __name__ == "__main__":
             "cls_type": args.cls_type,
             "token_type": args.token_type,
             "feature_extraction_type": args.feature_extraction_type,
-            "modality": args.modality
+            "modality": args.modality,
+            "dim": args.dim,
         }
         hp.append(hp_dic1)
             
