@@ -15,103 +15,103 @@
 # ./run.sh --modality full_mix --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type linear
 
 ## scale
-# ./run.sh --modality imu_mix --dim 8 --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 8 --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 8 --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 8 --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 8 --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 24 --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 24 --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 24 --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 24 --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 24 --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 32 --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 32 --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 32 --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 32 --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 32 --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 40 --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 40 --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 40 --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 40 --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 40 --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 48 --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 48 --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 48 --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 48 --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 48 --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 56 --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 56 --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 56 --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 56 --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type linear
-# ./run.sh --modality imu_mix --dim 56 --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 8 --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 8 --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 8 --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 8 --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 8 --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 24 --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 24 --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 24 --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 24 --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 24 --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 32 --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 32 --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 32 --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 32 --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 32 --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 40 --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 40 --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 40 --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 40 --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 40 --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 48 --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 48 --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 48 --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 48 --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 48 --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 56 --model mlphar --seed 1 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 56 --model mlphar --seed 2 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 56 --model mlphar --seed 3 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 56 --model mlphar --seed 4 --embeding_type linear --mix_type linear --cls_type linear
+./run.sh --modality imu_ws5 --dim 56 --model mlphar --seed 5 --embeding_type linear --mix_type linear --cls_type linear
 
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 1 --embeding_type kan13 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 2 --embeding_type kan13 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 3 --embeding_type kan13 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 4 --embeding_type kan13 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 5 --embeding_type kan13 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 1 --embeding_type kan23 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 2 --embeding_type kan23 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 3 --embeding_type kan23 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 4 --embeding_type kan23 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 5 --embeding_type kan23 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 1 --embeding_type kan33 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 2 --embeding_type kan33 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 3 --embeding_type kan33 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 4 --embeding_type kan33 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 5 --embeding_type kan33 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 1 --embeding_type kan43 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 2 --embeding_type kan43 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 3 --embeding_type kan43 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 4 --embeding_type kan43 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 5 --embeding_type kan43 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 1 --embeding_type kan53 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 2 --embeding_type kan53 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 3 --embeding_type kan53 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 4 --embeding_type kan53 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 5 --embeding_type kan53 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 1 --embeding_type kan63 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 2 --embeding_type kan63 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 3 --embeding_type kan63 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 4 --embeding_type kan63 --mix_type linear --cls_type larctankan
-# ./run.sh --modality imu_mix --dim 16 --model mlphar --seed 5 --embeding_type kan63 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 1 --embeding_type kan13 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 2 --embeding_type kan13 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 3 --embeding_type kan13 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 4 --embeding_type kan13 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 5 --embeding_type kan13 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 1 --embeding_type kan23 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 2 --embeding_type kan23 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 3 --embeding_type kan23 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 4 --embeding_type kan23 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 5 --embeding_type kan23 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 1 --embeding_type kan33 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 2 --embeding_type kan33 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 3 --embeding_type kan33 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 4 --embeding_type kan33 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 5 --embeding_type kan33 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 1 --embeding_type kan43 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 2 --embeding_type kan43 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 3 --embeding_type kan43 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 4 --embeding_type kan43 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 5 --embeding_type kan43 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 1 --embeding_type kan53 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 2 --embeding_type kan53 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 3 --embeding_type kan53 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 4 --embeding_type kan53 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 5 --embeding_type kan53 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 1 --embeding_type kan63 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 2 --embeding_type kan63 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 3 --embeding_type kan63 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 4 --embeding_type kan63 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 5 --embeding_type kan63 --mix_type linear --cls_type larctankan
 
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 1 --embeding_type kan11 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 2 --embeding_type kan11 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 3 --embeding_type kan11 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 4 --embeding_type kan11 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 5 --embeding_type kan11 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 1 --embeding_type kan12 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 2 --embeding_type kan12 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 3 --embeding_type kan12 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 4 --embeding_type kan12 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 5 --embeding_type kan12 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 1 --embeding_type kan31 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 2 --embeding_type kan31 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 3 --embeding_type kan31 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 4 --embeding_type kan31 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 5 --embeding_type kan31 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 1 --embeding_type kan32 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 2 --embeding_type kan32 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 3 --embeding_type kan32 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 4 --embeding_type kan32 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 5 --embeding_type kan32 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 1 --embeding_type kan51 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 2 --embeding_type kan51 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 3 --embeding_type kan51 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 4 --embeding_type kan51 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 5 --embeding_type kan51 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 1 --embeding_type kan52 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 2 --embeding_type kan52 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 3 --embeding_type kan52 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 4 --embeding_type kan52 --mix_type linear --cls_type larctankan
-./run.sh --modality imu_mix --dim 16 --model mlphar --seed 5 --embeding_type kan52 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 1 --embeding_type kan11 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 2 --embeding_type kan11 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 3 --embeding_type kan11 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 4 --embeding_type kan11 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 5 --embeding_type kan11 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 1 --embeding_type kan12 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 2 --embeding_type kan12 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 3 --embeding_type kan12 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 4 --embeding_type kan12 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 5 --embeding_type kan12 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 1 --embeding_type kan31 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 2 --embeding_type kan31 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 3 --embeding_type kan31 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 4 --embeding_type kan31 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 5 --embeding_type kan31 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 1 --embeding_type kan32 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 2 --embeding_type kan32 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 3 --embeding_type kan32 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 4 --embeding_type kan32 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 5 --embeding_type kan32 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 1 --embeding_type kan51 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 2 --embeding_type kan51 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 3 --embeding_type kan51 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 4 --embeding_type kan51 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 5 --embeding_type kan51 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 1 --embeding_type kan52 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 2 --embeding_type kan52 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 3 --embeding_type kan52 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 4 --embeding_type kan52 --mix_type linear --cls_type larctankan
+./run.sh --modality imu_ws5 --dim 16 --model mlphar --seed 5 --embeding_type kan52 --mix_type linear --cls_type larctankan
 
 # #empirical study
 # ./run.sh --modality full_mix --model mlphar --seed 1 --embeding_type kan --mix_type linear --cls_type linear
