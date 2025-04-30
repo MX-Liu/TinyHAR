@@ -19,6 +19,43 @@ class linearkan(torch.nn.Module):
         emb_dim = ch_out
         if kan_type == "kan":
             self.linear = KANLinear(ch_in,ch_out)
+        
+        elif kan_type == "kan13":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=1)
+        elif kan_type == "kan23":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=2)
+        elif kan_type == "kan33":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=3)
+        elif kan_type == "kan43":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=4)
+        elif kan_type == "kan53":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=5)
+        elif kan_type == "kan63":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=6)
+        elif kan_type == "kan73":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=7)
+
+        elif kan_type == "kan12":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=1,spline_order=2)
+        elif kan_type == "kan11":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=1,spline_order=1)
+
+        elif kan_type == "kan32":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=3,spline_order=2)
+        elif kan_type == "kan31":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=3,spline_order=1)
+
+        elif kan_type == "kan52":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=5,spline_order=2)
+        elif kan_type == "kan51":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=5,spline_order=1)
+
+        
+
+        
+
+
+
 
         elif kan_type == "cankan":
             self.linear = CANKANLinear(ch_in,ch_out)
