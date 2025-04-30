@@ -34,6 +34,11 @@ class linearkan(torch.nn.Module):
             self.linear = KANLinear(ch_in,ch_out,grid_size=6)
         elif kan_type == "kan73":
             self.linear = KANLinear(ch_in,ch_out,grid_size=7)
+        elif kan_type == "kan83":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=8)
+        elif kan_type == "kan93":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=9)
+
 
         elif kan_type == "kan12":
             self.linear = KANLinear(ch_in,ch_out,grid_size=1,spline_order=2)
