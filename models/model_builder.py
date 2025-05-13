@@ -11,6 +11,7 @@ from models.MLPHAR import mlphar_model
 from models.kanboost import KanBoost_Model
 from models.kanboost_mcnn import KanBoostMCNN
 from models.kanboost_deepconvlstm import KanBoostDeepConvLSTM
+from models.deepconvgru import DeepConvGRU
 
 from dataloaders.utils import PrepareWavelets,FiltersExtention
 # ------- import other packages ----------------
@@ -116,6 +117,17 @@ class model_builder(nn.Module):
                                          temporal_info_interaction_type = self.args.temporal_info_interaction_type,     # gru  lstm  attn  transformer  identity
                                          temporal_info_aggregation_type = self.args.temporal_info_aggregation_type)    # naive  filter  FC )
             print("Build the TinyHAR model!")
+        
+        elif self.args.model_type == "deepconvgru":
+            config_file = open('configs/model.yaml', mode='r')
+            config = yaml.load(config_file, Loader=yaml.FullLoader)["deepconvgru"]
+            self.model  = DeepConvGRU((1,f_in, self.args.input_length, self.args.c_in ), 
+                                      self.args.num_classes,
+                                      self.args.filter_scaling_factor,
+                                      config,
+                                      feature_extraction_type=self.args.feature_extraction_type,)
+            print("Build the DeepConvGRU model!")
+
         elif self.args.model_type == "kanboost":
 
             config_file = open('configs/model.yaml', mode='r')

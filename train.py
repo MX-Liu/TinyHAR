@@ -119,7 +119,7 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
     else:
         args.f_in = 1
 
-    if args.model_type in ['tinyhar','kanboost','kanboost_mcnn','kanboost_deepconvlstm']:
+    if args.model_type in ['tinyhar','kanboost','kanboost_mcnn','kanboost_deepconvlstm','deepconvgru']:
         args.cross_channel_interaction_type = cross_channel_interaction_type
         args.cross_channel_aggregation_type = "FC"
         args.temporal_info_interaction_type = "lstm"
@@ -150,15 +150,15 @@ if __name__ == '__main__':
     # models = ["tinyhar", "sahar", "deepconvlstm_attn", "mcnn",  "deepconvlstm", "attend"]
     # datasets = ["dg", "uschad", "pamap2", "rw", "skodar", "dsads", "hapt", "oppo", "wisdm"]
     parser = argparse.ArgumentParser(description='Reproduce of multiple continual learning algorthms.')
-    parser.add_argument('--data_name', type=str, default='oppo',
+    parser.add_argument('--data_name', type=str, default='skodar',
                         help='Json file of settings.')
-    parser.add_argument('--model', type=str, default='mlphar',
+    parser.add_argument('--model', type=str, default='deepconvgru',
                         help='model selection.')
     parser.add_argument('--seed', type=int, default=1,
                         help='seed selection.')
     parser.add_argument('--cross_channel_interaction_type', type=str, default='transformer',
                         help='cross_channel_interaction_type selection.')
-    parser.add_argument('--feature_extraction_type', type=str, default="conv",
+    parser.add_argument('--feature_extraction_type', type=str, default="fan",
                         help='kan.')
 
     ## config the mlphar
@@ -176,7 +176,7 @@ if __name__ == '__main__':
     parser.add_argument('--token_type', type=str, default="identity",
                         help=' "identity", "rope"' )
     
-    parser.add_argument('--modality', type=str, default="acc_mix", 
+    parser.add_argument('--modality', type=str, default="full_mix", 
                         help=' "acc_mix", "imu_mix","full_mix"')
 
     args = parser.parse_args()
