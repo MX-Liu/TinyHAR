@@ -131,7 +131,23 @@ class Exp(object):
                                                                                                                                                         self.args.wavelet_filtering_regularization,
                                                                                                                                                         self.args.wavelet_filtering_learnable )
             return setting
-        
+        if self.args.model_type == "deepconvgru":
+            config_file = open('configs/model.yaml', mode='r')
+            config = yaml.load(config_file, Loader=yaml.FullLoader)["deepconvgru"]
+            setting = "{}_deepconvgru_data_{}_seed_{}_windowsize_{}_DE_{}_CLS_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_lstmfilter_{}_Regu_{}_wavelearnble_{}".format(
+                                                                                                                                                        self.args.modality,
+                                                                                                                                                        self.args.data_name,
+                                                                                                                                                        self.args.seed,
+                                                                                                                                                        self.args.windowsize,
+                                                                                                                                                        self.args.feature_extraction_type,
+                                                                                                                                                        self.args.cls_type,
+                                                                                                                                                        self.args.wavelet_filtering,
+                                                                                                                                                        self.args.filter_scaling_factor,
+                                                                                                                                                        config["nb_filters"],
+                                                                                                                                                        config["nb_units_gru"],
+                                                                                                                                                        self.args.wavelet_filtering_regularization,
+                                                                                                                                                        self.args.wavelet_filtering_learnable )
+            return setting
 
         if self.args.model_type == "deepconvlstm_attn":
             config_file = open('configs/model.yaml', mode='r')
