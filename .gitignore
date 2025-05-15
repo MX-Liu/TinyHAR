@@ -24,6 +24,7 @@ runlogs_mlp_ws10_acc/
 runlogs_mlp_mix_acc/
 runlogs_mlp_mix_imu/
 runlogs_mlp_mix/
+runlogs_mlp_mix_/
 runlogs_mlp_mix_acc.zip
 runlogs_mlp_mix_imu.zip
 kan_mlp_comparison.ipynb
