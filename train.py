@@ -18,7 +18,7 @@ from ptflops import get_model_complexity_info
 
 
 
-def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_type,token_type,feature_extraction_type,modality,dim=16):
+def main(train_mode, ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_type,token_type,feature_extraction_type,modality,dim=16):
     
     
     class dotdict(dict):
@@ -29,6 +29,7 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
 
 
     args = dotdict()
+    args.train_mode = train_mode
     args.to_save_path = "Run_logs"
     args.freq_save_path = "Freq_data"
     args.window_save_path = "Sliding_window"
@@ -104,7 +105,7 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
     args.input_length = args.windowsize
     # input information
     args.c_in = config["num_channels"]
-    args.filter_scaling_factor=0.5
+    args.filter_scaling_factor=1.0
     if args.difference:
         args.c_in = args.c_in * 2
 
@@ -143,22 +144,28 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
     #                                             print_per_layer_stat=True, verbose=False)
     # print('{:<30}  {:<8}'.format('Computational complexity: ', macs))
     # print('{:<30}  {:<8}'.format('Number of parameters: ', params))
-    exp.train()
-
+    if train_mode == 0:
+        exp.train()
+    else:
+        exp.train_contrastive()
+   
 if __name__ == '__main__':
     # seeds = [1, 2, 3, 4, 5]
     # models = ["tinyhar", "sahar", "deepconvlstm_attn", "mcnn",  "deepconvlstm", "attend"]
     # datasets = ["dg", "uschad", "pamap2", "rw", "skodar", "dsads", "hapt", "oppo", "wisdm"]
     parser = argparse.ArgumentParser(description='Reproduce of multiple continual learning algorthms.')
-    parser.add_argument('--data_name', type=str, default='skodar',
+    parser.add_argument('--data_name', type=str, default='wisdm',
                         help='Json file of settings.')
-    parser.add_argument('--model', type=str, default='deepconvgru',
+    parser.add_argument('--model', type=str, default='deepconvlstm',
                         help='model selection.')
+    
+    parser.add_argument('--train_mode', type=int, default=0,
+                        help='exp_mode selection. 0: normal, 1: contrastive learning, 2: ...')
     parser.add_argument('--seed', type=int, default=1,
                         help='seed selection.')
     parser.add_argument('--cross_channel_interaction_type', type=str, default='transformer',
                         help='cross_channel_interaction_type selection.')
-    parser.add_argument('--feature_extraction_type', type=str, default="fan",
+    parser.add_argument('--feature_extraction_type', type=str, default="conv",
                         help='kan.')
 
     ## config the mlphar
@@ -180,5 +187,5 @@ if __name__ == '__main__':
                         help=' "acc_mix", "imu_mix","full_mix"')
 
     args = parser.parse_args()
-    main(args.data_name, args.model, args.seed,args.cross_channel_interaction_type, args.embeding_type, args.mix_type, args.cls_type, args.token_type,args.feature_extraction_type,args.modality,args.dim)
+    main(args.train_mode, args.data_name, args.model, args.seed,args.cross_channel_interaction_type, args.embeding_type, args.mix_type, args.cls_type, args.token_type,args.feature_extraction_type,args.modality,args.dim)
     

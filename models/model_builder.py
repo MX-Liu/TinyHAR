@@ -227,15 +227,17 @@ class model_builder(nn.Module):
             print("Build the None model!")
 
 
-    def forward(self,x):
+    def forward(self,x, semantic=None, shared=False):
         #if self.first_conv ：
         #    x = self.pre_conv(x)
-
         if self.args.wavelet_filtering:
             x = self.wave_conv(x)
             if self.args.wavelet_filtering_regularization:
                 x = x * self.gamma
-        y = self.model(x)
+        if self.args.train_mode == 0:
+            y = self.model(x)
+        else:
+            y = self.model(x,semantic,shared)
         return y
 
 

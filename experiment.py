@@ -420,7 +420,7 @@ class Exp(object):
                         #    if self.args.output_attention:
                         #        outputs = self.model(batch_x1)[0]
                         #    else:
-                        outputs = self.model(batch_x1) #--
+                        outputs,_ = self.model(batch_x1) #--
 
                         #if self.args.mixup:
                         #    criterion = MixUpLoss(criterion)
@@ -666,7 +666,7 @@ class Exp(object):
                     if self.args.output_attention:
                         outputs = model(batch_x1)[0]
                     else:
-                        outputs = model(batch_x1)
+                        outputs = model(batch_x1)[0]
 
 
                 pred = outputs.detach()#.cpu()
@@ -696,3 +696,267 @@ class Exp(object):
         return total_loss,  acc, f_w,  f_macro, f_micro#, f_1
 
 
+    def get_sematic_features(self, labels, all_semantic_anchor_samples, NUM_SAMPLES_PER_ACTIVITY=100):
+
+        batch_size = labels.shape[0]
+        semantic_dim = all_semantic_anchor_samples.shape[2]
+        r_sem_list = []
+
+        for i in range(batch_size):
+            class_idx = labels[i].item() # Get the class index for the i-th sample
+
+            # Ensure class_idx is valid
+            if class_idx >= all_semantic_anchor_samples.shape[0]:
+                print(f"Warning: class_idx {class_idx} for sample {i} is out of bounds for semantic anchors. Using zero vector.")
+                # Handle error: e.g., use a zero vector, or skip sample (more complex)
+            else:
+                random_sample_idx = torch.randint(0, NUM_SAMPLES_PER_ACTIVITY, (1,)).item()
+                selected_anchor = all_semantic_anchor_samples[class_idx, random_sample_idx, :]
+            
+            r_sem_list.append(selected_anchor)
+
+        r_sem = torch.stack(r_sem_list) # Shape: (Batch_Size, Latent_Dim_Semantic)
+        return r_sem
+
+
+    def train_contrastive(self):
+
+
+        setting = self.get_setting_name()
+        
+        setting = setting + "_contrastive"
+
+        print("Setting name is : ", setting)
+        path = os.path.join(self.args.to_save_path,'logs/'+setting)
+        self.path = path
+        if not os.path.exists(path):
+            os.makedirs(path)
+
+        score_log_file_name = os.path.join(self.path, "score.txt")
+
+        torch.manual_seed(self.args.seed)
+        torch.cuda.manual_seed(self.args.seed)
+        torch.cuda.manual_seed_all(self.args.seed)
+        torch.backends.cudnn.deterministic = True 
+        random.seed(self.args.seed)
+        np.random.seed(self.args.seed)
+
+        # load the data
+        dataset = data_dict[self.args.data_name](self.args)
+
+
+        print("================ {} Mode ====================".format(dataset.exp_mode))
+        print("================ {} CV ======================".format(dataset.num_of_cv))
+
+
+        num_of_cv = dataset.num_of_cv
+
+        all_semantic_anchor_samples_fixed = torch.load(f"semantics/{self.args.data_name}/{self.args.data_name}_openai_semantic_anchors_detailed_samples.pt", map_location=self.device)
+
+        for iter in range(num_of_cv):
+
+            torch.manual_seed(self.args.seed)
+            torch.cuda.manual_seed(self.args.seed)
+            torch.cuda.manual_seed_all(self.args.seed)
+            torch.backends.cudnn.deterministic = True 
+            random.seed(self.args.seed)
+            np.random.seed(self.args.seed)
+            g = torch.Generator()
+            g.manual_seed(self.args.seed)                  
+            torch.backends.cudnn.benchmark = False
+            # os.environ["CUDA_LAUNCH_BLOCKING"] = "1"
+            os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":16:8"
+ 
+
+            print("================ the {} th CV Experiment ================ ".format(iter))
+	
+            dataset.update_train_val_test_keys()
+
+            cv_path = os.path.join(self.path,"cv_{}".format(iter))
+            # get the loader of train val test
+            print(cv_path)
+            train_loader = self._get_data(dataset, flag = 'train', weighted_sampler = self.args.weighted_sampler )
+            val_loader = self._get_data(dataset, flag = 'vali', weighted_sampler = self.args.weighted_sampler)
+            test_loader   = self._get_data(dataset, flag = 'test', weighted_sampler = self.args.weighted_sampler)
+            #class_weights=torch.tensor(dataset.act_weights,dtype=torch.double).to(self.device)
+            train_steps = len(train_loader)
+
+            # if not os.path.exists(cv_path):
+            #     os.makedirs(cv_path)
+            #     skip_train = False
+            #     skip_finetuning = False
+            # else:
+            #     file_in_folder = os.listdir(cv_path)
+            #     if 'final_best_vali.pth' in file_in_folder:
+            #         skip_train = True
+            #     else:
+            #         skip_train = False
+
+            #     if 'final_finetuned_best_vali.pth' in file_in_folder:
+            #         skip_finetuning = True
+            #     else:
+            #         skip_finetuning = False
+            os.makedirs(cv_path,exist_ok=True)
+            skip_train = False
+            skip_finetuning = False
+            epoch_log_file_name = os.path.join(cv_path, "epoch_log.txt")
+
+            if skip_train:
+                print("================Skip the {} CV Experiment================".format(iter))
+            else:
+
+                if os.path.exists(epoch_log_file_name):
+                    os.remove(epoch_log_file_name)
+
+
+                epoch_log = open(epoch_log_file_name, "a")
+                score_log = open(score_log_file_name, "a")
+
+
+                print("================ Build the model ================ ")	
+                if self.args.mixup:
+                     print(" Using Mixup Training")				
+                self.model  = self.build_model().to(self.device)
+
+
+                early_stopping        = EarlyStopping(patience=self.args.early_stop_patience, verbose=True)
+                learning_rate_adapter = adjust_learning_rate_class(self.args,True)
+                model_optim = self._select_optimizer()
+
+                #if self.args.weighted == True:
+                #    criterion =  nn.CrossEntropyLoss(reduction="mean",weight=class_weights).to(self.device)#self._select_criterion()
+                #else:
+                #    criterion =  nn.CrossEntropyLoss(reduction="mean").to(self.device)#self._select_criterion()
+                criterion =  nn.CrossEntropyLoss(reduction="mean").to(self.device)
+
+                switch_epoch = int(self.args.train_epochs * 0.7)
+
+                for epoch in range(self.args.train_epochs):
+
+
+                    train_loss = []
+                    self.model.train()
+                    epoch_time = time.time()
+
+                    for i, (batch_x1,batch_x2,batch_y) in enumerate(train_loader):
+
+                        batch_x1 = batch_x1.to(self.device) #--
+                        batch_y = batch_y.long().to(self.device) #--
+
+                        sem_feats = self.get_sematic_features(batch_y, all_semantic_anchor_samples_fixed)
+
+                        if epoch < switch_epoch:
+                            
+                            cls_sem, cls_imu, r_imu, r_sem2imu, semantic, r_imu2sem = self.model(
+                            batch_x1, sem_feats, True)
+                            loss = self.model.model.compute_Info_loss(r_imu, r_sem2imu, semantic, r_imu2sem)
+                            
+                        else:
+                            cls_sem, cls_imu, r_imu, r_sem2imu, semantic, r_imu2sem = self.model(
+                            batch_x1, sem_feats, True)
+                            loss = criterion(cls_sem, batch_y) + criterion(cls_imu, batch_y)
+
+                        loss = loss.mean()
+                        train_loss.append(loss.detach().item())
+
+                        model_optim.zero_grad()
+                        loss.backward()
+                        model_optim.step()
+
+                    print("Epoch: {} cost time: {}".format(epoch+1, time.time()-epoch_time))
+                    epoch_log.write("Epoch: {} cost time: {}".format(epoch+1, time.time()-epoch_time))
+                    epoch_log.write("\n")
+
+                    train_loss = np.average(train_loss)
+                    vali_loss , vali_acc, vali_f_w,  vali_f_macro,  vali_f_micro = self.validation_contrastive(self.model, val_loader, criterion)
+
+                    print("VALI: Epoch: {0}, Steps: {1} | Train Loss: {2:.7f}  Vali Loss: {3:.7f} Vali Accuracy: {4:.7f}  Vali weighted F1: {5:.7f}  Vali macro F1 {6:.7f} ".format(
+                        epoch + 1, train_steps, train_loss, vali_loss, vali_acc, vali_f_w, vali_f_macro))
+
+                    epoch_log.write("VALI: Epoch: {0}, Steps: {1} | Train Loss: {2:.7f}  Vali Loss: {3:.7f} Vali Accuracy: {4:.7f}  Vali weighted F1: {5:.7f}  Vali macro F1 {6:.7f} \n".format(
+                        epoch + 1, train_steps, train_loss, vali_loss, vali_acc, vali_f_w, vali_f_macro))
+
+                    if epoch >= switch_epoch:
+                        early_stopping(vali_loss, self.model, cv_path, vali_f_macro, vali_f_w, epoch_log)
+                        if early_stopping.early_stop:
+                            print("Early stopping")
+                            break
+                        epoch_log.write("----------------------------------------------------------------------------------------\n")
+                        epoch_log.flush()
+                        learning_rate_adapter(model_optim,vali_loss)
+
+
+			
+                # rename the best_vali to final_best_vali
+                os.rename(cv_path+'/'+'best_vali.pth', cv_path+'/'+'final_best_vali.pth')
+
+                print("Loading the best validation model!")
+                self.model.load_state_dict(torch.load(cv_path+'/'+'final_best_vali.pth'))
+                #model.eval()
+                test_loss , test_acc, test_f_w,  test_f_macro,  test_f_micro = self.validation_contrastive(self.model, test_loader, criterion, iter+1)
+                print("Final Test Performance : Test Accuracy: {0:.7f}  Test weighted F1: {1:.7f}  Test macro F1 {2:.7f} ".format (test_acc, test_f_w, test_f_macro))
+                epoch_log.write("Final Test Performance : Test weighted F1: {0:.7f}  Test macro F1 {1:.7f}\n\n\n\n\n\n\n\n".format(test_f_w, test_f_macro))
+                epoch_log.flush()
+
+                score_log.write("Test weighted F1: {0:.7f}  Test macro F1 {1:.7f}\n".format(test_f_w, test_f_macro))
+                score_log.flush()
+
+                epoch_log.close()
+                score_log.close()
+
+    def validation_contrastive(self, model, data_loader, criterion, index_of_cv=None, selected_index = None):
+        model.eval()
+        total_loss = []
+        preds = []
+        trues = []
+        with torch.no_grad():
+            for i, (batch_x1,batch_x2,batch_y) in enumerate(data_loader):
+
+                if "cross" in self.args.model_type:
+                    batch_x1 = batch_x1.to(self.device)
+                    batch_x2 = batch_x2.to(self.device)
+                    batch_y = batch_y.long().to(self.device)
+                    # model prediction
+                    if self.args.output_attention:
+                        outputs = model(batch_x1,batch_x2)[0]
+                    else:
+                        outputs = model(batch_x1,batch_x2)
+                else:
+                    if selected_index is None:
+                        batch_x1 = batch_x1.to(self.device)
+                    else:
+                        batch_x1 = batch_x1[:, selected_index.tolist(),:,:].to(self.device)
+                    batch_y = batch_y.long().to(self.device)
+
+                    # # model prediction
+                    # if self.args.output_attention:
+                    #     outputs = model(batch_x1)[0]
+                    # else:
+                    #     outputs = model(batch_x1)
+                    outputs,_ = model.model(batch_x1)
+
+                pred = outputs.detach()#.cpu()
+                true = batch_y.detach()#.cpu()
+
+                loss = criterion(pred, true) 
+                total_loss.append(loss.cpu())
+				
+                preds.extend(list(np.argmax(outputs.detach().cpu().numpy(),axis=1)))
+                trues.extend(list(batch_y.detach().cpu().numpy()))   
+				
+        total_loss = np.average(total_loss)
+        acc = accuracy_score(preds,trues)
+        #f_1 = f1_score(trues, preds)
+        f_w = f1_score(trues, preds, average='weighted')
+        f_macro = f1_score(trues, preds, average='macro')
+        f_micro = f1_score(trues, preds, average='micro')
+        if index_of_cv:
+            cf_matrix = confusion_matrix(trues, preds)
+            #with open("{}.npy".format(index_of_cv), 'wb') as f:
+            #    np.save(f, cf_matrix)
+            plt.figure()
+            sns.heatmap(cf_matrix, annot=True)
+            #plt.savefig("{}.png".format(index_of_cv))
+        model.train()
+
+        return total_loss,  acc, f_w,  f_macro, f_micro#, f_1

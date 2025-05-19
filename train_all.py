@@ -36,7 +36,8 @@ def hp_tuning(hp):
                 '--mix_type', hp['mix_type'],
                 '--cls_type', hp['cls_type'],
                 '--token_type', hp['token_type'],
-                '--dim', hp['dim']
+                '--dim', hp['dim'],
+                '--train_mode', hp['train_mode'],
                 ]
     
 
@@ -74,6 +75,8 @@ if __name__ == "__main__":
                         help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
     parser.add_argument('--modality', type=str, default="acc_mix", 
                         help=' "acc_mix", "imu_mix"')
+    parser.add_argument('--train_mode', type=str, default="0",
+                        help='train_mode selection. 0: normal, 1: contrastive learning, 2: ...')
     parser.add_argument('--dim', type=str, default="16", 
                         help='16' )
     args = parser.parse_args()
@@ -81,8 +84,9 @@ if __name__ == "__main__":
     
     hp = []
 
-    # data_name_list = ["dg", "uschad", "pamap2", "rw", "skodar", "dsads", "hapt", "oppo", "wisdm"]
-    data_name_list = ["dg", "uschad", "pamap2", "skodar", "dsads", "hapt", "oppo", "wisdm","motionsense", "mhealth"]
+    data_name_list = ["pamap2","dsads","wisdm"]
+    # data_name_list = ["dg", "uschad", "pamap2", "skodar", "dsads", "hapt", "oppo", "wisdm","motionsense", "mhealth"]
+
     # data_name_list = ["dsads", "mhealth"]
     # data_name_list =["wisdm", "oppo", "skodar", "rw","uschad"]
     # data_name_list = ["realworld_30hz_clean", "wisdm_30hz_clean","oppo_33hz_w10_o5","pamap_100hz_w10_o5"]
@@ -102,6 +106,7 @@ if __name__ == "__main__":
             "feature_extraction_type": args.feature_extraction_type,
             "modality": args.modality,
             "dim": args.dim,
+            "train_mode": args.train_mode
         }
         hp.append(hp_dic1)
             
