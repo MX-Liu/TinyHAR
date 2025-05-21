@@ -1129,47 +1129,81 @@
 # ./run.sh --modality full_mix --model deepconvgru --seed 5 --feature_extraction_type fan
 
 
-./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 1 --n_filter 32 
-./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 1 --n_filter 32
-./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 1 --n_filter 32
-./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 1 --n_filter 32
-./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 1 --n_filter 32
-./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 0 --n_filter 32
-./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 0 --n_filter 32
-./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 0 --n_filter 32
-./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 0 --n_filter 32
-./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 0 --n_filter 32
+# ./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 1 --n_filter 32 
+# ./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 1 --n_filter 32
+# ./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 1 --n_filter 32
+# ./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 1 --n_filter 32
+# ./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 1 --n_filter 32
+# ./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 0 --n_filter 32
+# ./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 0 --n_filter 32
+# ./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 0 --n_filter 32
+# ./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 0 --n_filter 32
+# ./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 0 --n_filter 32
 
 
-./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 1 --n_filter 64 
-./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 1 --n_filter 64
-./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 1 --n_filter 64
-./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 1 --n_filter 64
-./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 1 --n_filter 64
-./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 0 --n_filter 64
-./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 0 --n_filter 64
-./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 0 --n_filter 64
-./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 0 --n_filter 64
-./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 0 --n_filter 64
+# ./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 1 --n_filter 64 
+# ./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 1 --n_filter 64
+# ./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 1 --n_filter 64
+# ./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 1 --n_filter 64
+# ./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 1 --n_filter 64
+# ./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 0 --n_filter 64
+# ./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 0 --n_filter 64
+# ./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 0 --n_filter 64
+# ./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 0 --n_filter 64
+# ./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 0 --n_filter 64
 
-./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 1 --n_filter 128 
-./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 1 --n_filter 128
-./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 1 --n_filter 128
-./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 1 --n_filter 128
-./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 1 --n_filter 128
-./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 0 --n_filter 128
-./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 0 --n_filter 128
-./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 0 --n_filter 128
-./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 0 --n_filter 128
-./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 0 --n_filter 128
+# ./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 1 --n_filter 128 
+# ./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 1 --n_filter 128
+# ./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 1 --n_filter 128
+# ./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 1 --n_filter 128
+# ./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 1 --n_filter 128
+# ./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 0 --n_filter 128
+# ./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 0 --n_filter 128
+# ./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 0 --n_filter 128
+# ./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 0 --n_filter 128
+# ./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 0 --n_filter 128
 
-./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 1 --n_filter 256 
-./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 1 --n_filter 256
-./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 1 --n_filter 256
-./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 1 --n_filter 256
-./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 1 --n_filter 256
-./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 0 --n_filter 256
-./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 0 --n_filter 256
-./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 0 --n_filter 256
-./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 0 --n_filter 256
-./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 0 --n_filter 256
+# ./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 1 --n_filter 256 
+# ./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 1 --n_filter 256
+# ./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 1 --n_filter 256
+# ./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 1 --n_filter 256
+# ./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 1 --n_filter 256
+# ./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 0 --n_filter 256
+# ./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 0 --n_filter 256
+# ./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 0 --n_filter 256
+# ./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 0 --n_filter 256
+# ./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 0 --n_filter 256
+
+
+./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 1 --n_filter 16 
+./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 1 --n_filter 16
+./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 1 --n_filter 16
+./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 1 --n_filter 16
+./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 1 --n_filter 16
+./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 0 --n_filter 16
+./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 0 --n_filter 16
+./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 0 --n_filter 16
+./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 0 --n_filter 16
+./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 0 --n_filter 16
+
+./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 1 --n_filter 200 
+./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 1 --n_filter 200
+./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 1 --n_filter 200
+./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 1 --n_filter 200
+./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 1 --n_filter 200
+./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 0 --n_filter 200
+./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 0 --n_filter 200
+./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 0 --n_filter 200
+./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 0 --n_filter 200
+./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 0 --n_filter 200
+
+./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 1 --n_filter 400 
+./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 1 --n_filter 400
+./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 1 --n_filter 400
+./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 1 --n_filter 400
+./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 1 --n_filter 400
+./run.sh --modality full_mix --model deepconvlstm --seed 6  --train_mode 0 --n_filter 400
+./run.sh --modality full_mix --model deepconvlstm --seed 7  --train_mode 0 --n_filter 400
+./run.sh --modality full_mix --model deepconvlstm --seed 8  --train_mode 0 --n_filter 400
+./run.sh --modality full_mix --model deepconvlstm --seed 9  --train_mode 0 --n_filter 400
+./run.sh --modality full_mix --model deepconvlstm --seed 10 --train_mode 0 --n_filter 400
