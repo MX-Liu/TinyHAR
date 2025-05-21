@@ -101,6 +101,7 @@ class Exp(object):
         if self.args.model_type == "deepconvlstm":
             config_file = open('configs/model.yaml', mode='r')
             config = yaml.load(config_file, Loader=yaml.FullLoader)["deepconvlstm"]
+            config["nb_filters"] = self.args.n_filter
             setting = "{}_deepconvlstm_data_{}_seed_{}_windowsize_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_lstmfilter_{}_Regu_{}_wavelearnble_{}".format(
                                                                                                                                                         self.args.modality,
                                                                                                                                                         self.args.data_name,

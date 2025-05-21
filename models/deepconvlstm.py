@@ -191,8 +191,6 @@ class DeepConvLSTM(nn.Module):
         self.nb_layers_lstm = config["nb_layers_lstm"]
         self.drop_prob      = config["drop_prob"]
         self.nb_units_lstm  = int(filter_scaling_factor*config["nb_units_lstm"])
-        
-        
         self.nb_channels    = input_shape[3]
         self.nb_classes     = nb_classes
 

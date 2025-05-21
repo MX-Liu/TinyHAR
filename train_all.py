@@ -38,6 +38,7 @@ def hp_tuning(hp):
                 '--token_type', hp['token_type'],
                 '--dim', hp['dim'],
                 '--train_mode', hp['train_mode'],
+                '--n_filter', hp['n_filter'],
                 ]
     
 
@@ -78,13 +79,15 @@ if __name__ == "__main__":
     parser.add_argument('--train_mode', type=str, default="0",
                         help='train_mode selection. 0: normal, 1: contrastive learning, 2: ...')
     parser.add_argument('--dim', type=str, default="16", 
-                        help='16' )
+                        help='16' ),
+    parser.add_argument('--n_filter', type=str, default="64", 
+                        help='64' )
     args = parser.parse_args()
     
     
     hp = []
 
-    data_name_list = ["pamap2","dsads","wisdm"]
+    data_name_list = ["pamap2","dsads","wisdm","motionsense", "hapt"]
     # data_name_list = ["dg", "uschad", "pamap2", "skodar", "dsads", "hapt", "oppo", "wisdm","motionsense", "mhealth"]
 
     # data_name_list = ["dsads", "mhealth"]
@@ -106,7 +109,8 @@ if __name__ == "__main__":
             "feature_extraction_type": args.feature_extraction_type,
             "modality": args.modality,
             "dim": args.dim,
-            "train_mode": args.train_mode
+            "train_mode": args.train_mode,
+            "n_filter": args.n_filter,
         }
         hp.append(hp_dic1)
             

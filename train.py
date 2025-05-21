@@ -18,8 +18,8 @@ from ptflops import get_model_complexity_info
 
 
 
-def main(train_mode, ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_type,token_type,feature_extraction_type,modality,dim=16):
-    
+def main(train_mode, ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_type,token_type,feature_extraction_type,modality,dim=16, n_filter=64):
+       
     
     class dotdict(dict):
         """dot.notation access to dictionary attributes"""
@@ -120,6 +120,7 @@ def main(train_mode, ds, m, seed,cross_channel_interaction_type,embeding_type,mi
     else:
         args.f_in = 1
 
+    args.n_filter = n_filter
     if args.model_type in ['tinyhar','kanboost','kanboost_mcnn','kanboost_deepconvlstm','deepconvgru']:
         args.cross_channel_interaction_type = cross_channel_interaction_type
         args.cross_channel_aggregation_type = "FC"
@@ -154,7 +155,7 @@ if __name__ == '__main__':
     # models = ["tinyhar", "sahar", "deepconvlstm_attn", "mcnn",  "deepconvlstm", "attend"]
     # datasets = ["dg", "uschad", "pamap2", "rw", "skodar", "dsads", "hapt", "oppo", "wisdm"]
     parser = argparse.ArgumentParser(description='Reproduce of multiple continual learning algorthms.')
-    parser.add_argument('--data_name', type=str, default='wisdm',
+    parser.add_argument('--data_name', type=str, default='motionsense',
                         help='Json file of settings.')
     parser.add_argument('--model', type=str, default='deepconvlstm',
                         help='model selection.')
@@ -184,8 +185,11 @@ if __name__ == '__main__':
                         help=' "identity", "rope"' )
     
     parser.add_argument('--modality', type=str, default="full_mix", 
-                        help=' "acc_mix", "imu_mix","full_mix"')
-
+                        help=' "acc_mix", "imu_mix","full_mix"'),
+    
+    parser.add_argument('--n_filter', type=int, default=128,
+                        help='number of filter in deepconvlstm' )
+    
     args = parser.parse_args()
-    main(args.train_mode, args.data_name, args.model, args.seed,args.cross_channel_interaction_type, args.embeding_type, args.mix_type, args.cls_type, args.token_type,args.feature_extraction_type,args.modality,args.dim)
+    main(args.train_mode, args.data_name, args.model, args.seed,args.cross_channel_interaction_type, args.embeding_type, args.mix_type, args.cls_type, args.token_type,args.feature_extraction_type,args.modality,args.dim, args.n_filter)
     

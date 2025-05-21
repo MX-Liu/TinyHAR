@@ -217,6 +217,7 @@ class model_builder(nn.Module):
         elif self.args.model_type == "deepconvlstm":
             config_file = open('configs/model.yaml', mode='r')
             config = yaml.load(config_file, Loader=yaml.FullLoader)["deepconvlstm"]
+            config["nb_filters"] = self.args.n_filter
             self.model  = DeepConvLSTM((1,f_in, self.args.input_length, self.args.c_in ), 
                                        self.args.num_classes,
                                        self.args.filter_scaling_factor,

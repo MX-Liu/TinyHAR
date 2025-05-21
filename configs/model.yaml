@@ -1,5 +1,5 @@
 deepconvlstm:
-  nb_conv_blocks: 2
+  nb_conv_blocks: 4
   nb_filters: 64
   dilation: 1
   batch_norm: 0
