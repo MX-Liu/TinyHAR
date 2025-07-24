@@ -45,8 +45,8 @@ class RECGYM_HAR_DATA(BASE_DATA):
 
         # pos_filter ------- >  filter according to position
         # sensor_filter ----->  filter according to the sensor type
-        self.pos_filter         = None
-        self.sensor_filter      = None
+        self.pos_filter         = ["wrist"]
+        self.sensor_filter      = ["A_x", "A_y", "A_z", "G_x", "G_y", "G_z", "C_1"]
 
         # selected_cols will be updated according to user settings. User have to set -- args.pos_select, args.sensor_select---
         self.selected_cols      = None
@@ -57,7 +57,7 @@ class RECGYM_HAR_DATA(BASE_DATA):
             self.selected_cols  = self.Sensor_filter_acoording_to_pos_and_type(args.sensor_select, self.sensor_filter, self.col_names, "Sensor Type")
         else:
             self.selected_cols  = self.Sensor_filter_acoording_to_pos_and_type(args.sensor_select, self.sensor_filter, self.selected_cols, "Sensor Type")
-
+     
 
 
 

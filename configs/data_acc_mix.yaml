@@ -239,3 +239,56 @@ mhealth:
   window_seconds: 2.56
   T: 8
   Tau: 16
+
+emg:
+  filename: "EMG_Dataset"
+  sampling_freq: 200
+  num_classes: 7
+  # num_channels: 6
+  num_channels: 8
+  pos_select: ["rightarm"]
+  # sensor_select: ["acc","gyro"]
+  sensor_select: ["emg"]
+  window_seconds: 1
+  T: 10
+  Tau: 20
+
+mitbih:
+  filename: "MITBIH_Dataset"
+  sampling_freq: 360
+  num_classes: 2
+  # num_channels: 6
+  num_channels: 2
+  pos_select: ["rightarm"]
+  # sensor_select: ["acc","gyro"]
+  sensor_select: ["ecg"]
+  window_seconds: 3
+  T: 30
+  Tau: 36
+
+imp:
+  filename: "IMP_Dataset"
+  sampling_freq: 20
+  num_classes: 6
+  # num_channels: 6
+  num_channels: 8
+  pos_select: ["rightarm"]
+  # sensor_select: ["acc","gyro"]
+  sensor_select: ["imp"]
+  window_seconds: 3
+  T: 10
+  Tau: 6
+
+
+recgym:
+  filename: "RECGYM_Dataset"
+  sampling_freq: 20
+  num_classes: 12
+  # num_channels: 6
+  num_channels: 7
+  pos_select: ["wrist"]
+  # sensor_select: ["acc","gyro"]
+  sensor_select: []
+  window_seconds: 4
+  T: 10
+  Tau: 8
