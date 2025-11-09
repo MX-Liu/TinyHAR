@@ -428,7 +428,7 @@ class BASE_DATA():
                 displacement = int(0.5 * self.windowsize)
                 #drop_for_augmentation = int(0.2 * self.windowsize)
             elif flag == "test":
-                displacement = int(0.1 * self.windowsize)
+                displacement = int(0.5 * self.windowsize)
                 #drop_for_augmentation = 1
 
             window_index = []

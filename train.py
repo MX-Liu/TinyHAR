@@ -35,7 +35,7 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
     if 'SLURM_JOB_ID' in os.environ:
         args.root_path = '/ds/other/har/datasets/datasets'
     else:
-        args.root_path = '/Users/liu/Library/CloudStorage/OneDrive-dfki.de/work/01_Project/37_KANinHAR/KAN-in-Human-Activity-Recognition/datasets'
+        args.root_path = '/Users/liu/Library/CloudStorage/OneDrive_backup/work/01_Project/37_KANinHAR/KAN-in-Human-Activity-Recognition/datasets'
     
     args.to_save_path = "Run_logs"    
     args.drop_transition = False
@@ -144,31 +144,32 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
     # print('{:<30}  {:<8}'.format('Computational complexity: ', macs))
     # print('{:<30}  {:<8}'.format('Number of parameters: ', params))
     exp.train()
+    # exp.prediction_test()
 
 if __name__ == '__main__':
     # seeds = [1, 2, 3, 4, 5]
     # models = ["tinyhar", "sahar", "deepconvlstm_attn", "mcnn",  "deepconvlstm", "attend"]
     # datasets = ["dg", "uschad", "pamap2", "rw", "skodar", "dsads", "hapt", "oppo", "wisdm"]
     parser = argparse.ArgumentParser(description='Reproduce of multiple continual learning algorthms.')
-    parser.add_argument('--data_name', type=str, default='skodar',
+    parser.add_argument('--data_name', type=str, default='pamap2',
                         help='Json file of settings.')
-    parser.add_argument('--model', type=str, default='deepconvgru',
+    parser.add_argument('--model', type=str, default='mlphar',
                         help='model selection.')
-    parser.add_argument('--seed', type=int, default=1,
+    parser.add_argument('--seed', type=int, default=3,
                         help='seed selection.')
     parser.add_argument('--cross_channel_interaction_type', type=str, default='transformer',
                         help='cross_channel_interaction_type selection.')
-    parser.add_argument('--feature_extraction_type', type=str, default="fan",
+    parser.add_argument('--feature_extraction_type', type=str, default="efficientkan",
                         help='kan.')
 
     ## config the mlphar
-    parser.add_argument('--embeding_type', type=str, default="linear",
+    parser.add_argument('--embeding_type', type=str, default="efficientkan", 
                         help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
     
     parser.add_argument('--mix_type', type=str, default="linear",
                         help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
     
-    parser.add_argument('--cls_type', type=str, default="linear",
+    parser.add_argument('--cls_type', type=str, default="larctankan",
                         help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
     parser.add_argument('--dim', type=int, default=16,
                         help='16' )
@@ -176,7 +177,7 @@ if __name__ == '__main__':
     parser.add_argument('--token_type', type=str, default="identity",
                         help=' "identity", "rope"' )
     
-    parser.add_argument('--modality', type=str, default="full_mix", 
+    parser.add_argument('--modality', type=str, default="acc_mix", 
                         help=' "acc_mix", "imu_mix","full_mix"')
 
     args = parser.parse_args()

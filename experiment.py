@@ -597,15 +597,33 @@ class Exp(object):
 
 
     def prediction_test(self):
-        assert self.args.exp_mode == "Given"
+        # assert self.args.exp_mode == "Given"
         model = self.build_model().to(self.device)
-        model.load_state_dict(torch.load(os.path.join(self.path,'cv_0/best_vali.pth')))
+        setting = self.get_setting_name()
+        print("Setting name is : ", setting)
+        path = os.path.join(self.args.to_save_path,'logs/'+setting)
+        self.path = path
+        # model.load_state_dict(torch.load(os.path.join(self.path,'cv_0/final_best_vali.pth')))
+        model.load_state_dict(
+        torch.load(
+            os.path.join(self.path, 'cv_7/final_best_vali.pth'),
+            map_location=torch.device('cpu')
+        )
+        )
         model.eval()
         dataset = data_dict[self.args.data_name](self.args)
         dataset.update_train_val_test_keys()
-        test_loader   = self._get_data(dataset, flag = 'test')
+        test_loader   = self._get_data(dataset, flag = 'vali')
         preds = []
         trues = []
+        # List to collect latents
+        latents = []
+        
+
+        # Define a hook on the embedding (or whichever) layer:
+        # Adjust 'model.model.model_embeding' to point at your actual embedding layer.
+        
+
         for i, (batch_x1,batch_x2,batch_y) in enumerate(test_loader):
             if "cross" in self.args.model_type:
                 batch_x1 = batch_x1.to(self.device)
@@ -624,16 +642,38 @@ class Exp(object):
                 if self.args.output_attention:
                     outputs = self.model(batch_x1)[0]
                 else:
+                    # print(self.model.model.model_embeding(batch_x1).size())
+                    # exit()
                     outputs = self.model(batch_x1)
 
-            preds.extend(list(np.argmax(outputs.detach().cpu().numpy(),axis=1)))
-            trues.extend(list(batch_y.detach().cpu().numpy())) 
+                    latents.append(self.model.model.model_embeding(batch_x1).detach().cpu())
+                    trues.append(batch_y.detach().cpu())
+
+            # preds.extend(list(np.argmax(outputs.detach().cpu().numpy(),axis=1)))
+            preds.append(torch.from_numpy(np.argmax(outputs.detach().cpu().numpy(),axis=1)))
+        # trues.extend(list(batch_y.detach().cpu().numpy())) 
+        # trues.extend(list(batch_y.detach().cpu())) 
+
+            # Concatenate & save latents
+        print(batch_y)
+        latents_tensor = torch.cat(latents, dim=0)  # shape: [N, latent_dim]
+        trues_tensor = torch.cat(trues, dim=0)
+        predicts_tensor = torch.cat(preds, dim=0)
+        print(path)
+        torch.save(latents_tensor, os.path.join(path, 'cv_1', 'latents.pt'))
+        torch.save(trues_tensor, os.path.join(path, 'cv_1', 'trues.pt'))
+        torch.save(predicts_tensor, os.path.join(path, 'cv_1', 'predicts.pt'))
+        print(f"Saved latent representations to {os.path.join(path, 'cv_5', 'latents.pt')}")
+        print("================= Prediction Finished ===================")
+        print("accuracy_score: ", accuracy_score(predicts_tensor, trues_tensor))
+        exit()
+            
 		
         acc = accuracy_score(preds,trues)
         f_w = f1_score(trues, preds, average='weighted')
         f_macro = f1_score(trues, preds, average='macro')
         f_micro = f1_score(trues, preds, average='micro')
-
+        print("Test Performance : Test Accuracy: {0:.3f}  Test weighted F1: {1:.3f}  Test macro F1 {2:.3f} ".format (acc, f_w, f_macro))
         return preds,trues
 
 

@@ -51,7 +51,10 @@ data_dict = {"ucihar" : UCI_HAR_DATA,
              "synthetic_4" : SYNTHETIC_HAR_DATA,
              "unimib"   : UNIMIB_HAR_DATA,
              "hhar"     : HHAR_HAR_DATA,
-             "ward"     : WARD_HAR_DATA}
+             "ward"     : WARD_HAR_DATA,
+             "emg"      : emg_DATA,
+             "mithib"   : MITBIH_HAR_DATA,
+             "imp"     : imp_DATA}
 
 """
 from .dataloader_HAPT_har import HAPT_HAR_DATA
@@ -67,6 +70,9 @@ from .dataloader_WISDM_har import WISDM_HAR_DATA
 from .dataloader_motion_sense_har import MotionSense_HAR_DATA
 from .dataloader_mhealth_har import Mhealth_HAR_DATA
 from .dataloader_RECGYM_har import RECGYM_HAR_DATA
+from .dataloader_emg_har import emg_DATA
+from .dataloader_mitbih_har import MITBIH_HAR_DATA
+from .dataloader_imp_har import imp_DATA
 data_dict = {"hapt"  : HAPT_HAR_DATA,
              "ear"   : EAR_HAR_DATA,
              "oppo"  : Opportunity_HAR_DATA,
@@ -79,7 +85,10 @@ data_dict = {"hapt"  : HAPT_HAR_DATA,
              "wisdm" : WISDM_HAR_DATA,
              "motionsense" : MotionSense_HAR_DATA,
              "mhealth" : Mhealth_HAR_DATA,
-             "recgym" : RECGYM_HAR_DATA}
+             "recgym" : RECGYM_HAR_DATA,
+             "emg"      : emg_DATA,
+             "mitbih"   : MITBIH_HAR_DATA,
+             "imp"     : imp_DATA}
 
 class data_set(Dataset):
     def __init__(self, args, dataset, flag):
