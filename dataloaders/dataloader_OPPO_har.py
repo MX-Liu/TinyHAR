@@ -88,7 +88,8 @@ class Opportunity_HAR_DATA(BASE_DATA):
                        "drop", "drop","drop","drop","drop","drop","drop","drop","drop","drop","drop","drop","drop","drop","drop","drop","drop","drop","drop","drop",
                        "drop", "drop","drop","drop","drop","drop","drop","drop","drop",
                        # Label
-                       "Locomotion","HL_Activity","LL_Left_Arm","LL_Left_Arm_Object","LL_Right_Arm","ML_Both_Arms","activity_id"]
+                    #    "Locomotion","HL_Activity","LL_Left_Arm","LL_Left_Arm_Object","LL_Right_Arm","ML_Both_Arms","activity_id"]
+                    "activity_id","HL_Activity","LL_Left_Arm","LL_Left_Arm_Object","LL_Right_Arm","ML_Both_Arms","activity_id1"]
 
         self.used_cols = [#1,  2,   3, # Accelerometer RKN^ 
                           #4,  5,   6, # Accelerometer HIP
@@ -109,7 +110,8 @@ class Opportunity_HAR_DATA(BASE_DATA):
                           89, 90,  91, 92, 93, 94, 95, 96, 97,  # InertialMeasurementUnit LLA 45
                           102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, # InertialMeasurementUnit L-SHOE
                           118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, # InertialMeasurementUnit R-SHOE 32
-                          249  # Label
+                        #   249  # Label
+                        243
                          ]
 
 
@@ -119,7 +121,7 @@ class Opportunity_HAR_DATA(BASE_DATA):
         # These two variables represent whether all sensors can be filtered according to position and sensor type
         # pos_filter ------- >  filter according to position
         # sensor_filter ----->  filter according to the sensor type
-        self.pos_filter         = None
+        self.pos_filter         = ["IBack","IRUA","IRLA","ILUA","ILLA","LSHOE","RSHOE"]
         self.sensor_filter      = ["acc","gyro","magnetic","EU","AngVel"]
 
 
@@ -133,25 +135,32 @@ class Opportunity_HAR_DATA(BASE_DATA):
         else:
             self.selected_cols  = self.Sensor_filter_acoording_to_pos_and_type(args.sensor_select, self.sensor_filter, self.selected_cols, "Sensor Type")
 
-        self.label_map = [(0,      'Other'),
-                          (406516, 'Open Door 1'),
-                          (406517, 'Open Door 2'),
-                          (404516, 'Close Door 1'),
-                          (404517, 'Close Door 2'),
-                          (406520, 'Open Fridge'),
-                          (404520, 'Close Fridge'),
-                          (406505, 'Open Dishwasher'),
-                          (404505, 'Close Dishwasher'),
-                          (406519, 'Open Drawer 1'),
-                          (404519, 'Close Drawer 1'),
-                          (406511, 'Open Drawer 2'),
-                          (404511, 'Close Drawer 2'),
-                          (406508, 'Open Drawer 3'),
-                          (404508, 'Close Drawer 3'),
-                          (408512, 'Clean Table'),
-                          (407521, 'Drink from Cup'),
-                          (405506, 'Toggle Switch')]
+        # self.label_map = [(0,      'Other'),
+        #                   (406516, 'Open Door 1'),
+        #                   (406517, 'Open Door 2'),
+        #                   (404516, 'Close Door 1'),
+        #                   (404517, 'Close Door 2'),
+        #                   (406520, 'Open Fridge'),
+        #                   (404520, 'Close Fridge'),
+        #                   (406505, 'Open Dishwasher'),
+        #                   (404505, 'Close Dishwasher'),
+        #                   (406519, 'Open Drawer 1'),
+        #                   (404519, 'Close Drawer 1'),
+        #                   (406511, 'Open Drawer 2'),
+        #                   (404511, 'Close Drawer 2'),
+        #                   (406508, 'Open Drawer 3'),
+        #                   (404508, 'Close Drawer 3'),
+        #                   (408512, 'Clean Table'),
+        #                   (407521, 'Drink from Cup'),
+        #                   (405506, 'Toggle Switch')]
 
+        self.label_map = [(0, 'Other'),
+                          (1, 'Stand'),
+                          (2, 'Walk'),
+                          (4, 'Sit'),
+                          (5, 'Lie')
+                          ]
+        
 
         self.drop_activities = []
 
