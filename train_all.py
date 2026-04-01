@@ -31,9 +31,12 @@ def hp_tuning(hp):
                 '--seed', hp['seed'],
                 '--cross_channel_interaction_type', hp['cross_channel_interaction_type'],
                 '--embeding_type', hp['embeding_type'],
+                '--feature_extraction_type', hp['feature_extraction_type'],
+                '--modality', hp['modality'],
                 '--mix_type', hp['mix_type'],
                 '--cls_type', hp['cls_type'],
                 '--token_type', hp['token_type'],
+                '--dim', hp['dim']
                 ]
     
 
@@ -67,7 +70,12 @@ if __name__ == "__main__":
                         help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
     parser.add_argument('--token_type', type=str, default="identity",
                         help=' "identity", "rope", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
-    
+    parser.add_argument('--feature_extraction_type', type=str, default="conv",
+                        help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
+    parser.add_argument('--modality', type=str, default="acc_mix", 
+                        help=' "acc_mix", "imu_mix"')
+    parser.add_argument('--dim', type=str, default="16", 
+                        help='16' )
     args = parser.parse_args()
     
     
@@ -75,6 +83,7 @@ if __name__ == "__main__":
 
     # data_name_list = ["dg", "uschad", "pamap2", "rw", "skodar", "dsads", "hapt", "oppo", "wisdm"]
     data_name_list = ["dg", "uschad", "pamap2", "skodar", "dsads", "hapt", "oppo", "wisdm","motionsense", "mhealth"]
+    # data_name_list = ["dsads", "mhealth"]
     # data_name_list =["wisdm", "oppo", "skodar", "rw","uschad"]
     # data_name_list = ["realworld_30hz_clean", "wisdm_30hz_clean","oppo_33hz_w10_o5","pamap_100hz_w10_o5"]
     
@@ -90,6 +99,9 @@ if __name__ == "__main__":
             "mix_type": args.mix_type,
             "cls_type": args.cls_type,
             "token_type": args.token_type,
+            "feature_extraction_type": args.feature_extraction_type,
+            "modality": args.modality,
+            "dim": args.dim,
         }
         hp.append(hp_dic1)
             

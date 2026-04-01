@@ -54,3 +54,9 @@ mlphar:
   dropout_cls: 0.5
   activation: "ReLU"
   sa_div: 1
+
+deepconvgru:
+  nb_conv_blocks: 4
+  nb_filters: 64
+  drop_prob: 0.5
+  nb_units_gru: 128

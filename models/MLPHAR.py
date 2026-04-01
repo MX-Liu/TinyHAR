@@ -3,6 +3,15 @@ import torch.nn as nn
 from models.kan import *
 from models.convkan import KANFeatureModel
 
+
+class ParallelExperts(nn.Module):
+    def __init__(self, ch_in,ch_out, experts=9):
+        super().__init__()
+        self.experts = nn.ModuleList([nn.Linear(ch_in, ch_out) for _ in range(experts)])
+
+    def forward(self, x):
+        return sum(e(x) for e in self.experts) / len(self.experts)    # same shape, 9× params
+
 class linearkan(torch.nn.Module):
     def __init__(self, ch_in, ch_out, kan_type):
         super(linearkan,self).__init__()
@@ -10,6 +19,62 @@ class linearkan(torch.nn.Module):
         emb_dim = ch_out
         if kan_type == "kan":
             self.linear = KANLinear(ch_in,ch_out)
+        
+        elif kan_type == "kan13":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=1)
+        elif kan_type == "kan23":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=2)
+        elif kan_type == "kan33":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=3)
+        elif kan_type == "kan43":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=4)
+        elif kan_type == "kan53":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=5)
+        elif kan_type == "kan63":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=6)
+        elif kan_type == "kan73":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=7)
+        elif kan_type == "kan83":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=8)
+        elif kan_type == "kan93":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=9)
+        elif kan_type == "kan103":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=10)
+        elif kan_type == "kan153":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=15)
+        elif kan_type == "kan203":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=20)
+        elif kan_type == "kan253":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=25)
+
+
+        elif kan_type == "kan12":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=1,spline_order=2)
+        elif kan_type == "kan11":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=1,spline_order=1)
+
+        elif kan_type == "kan32":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=3,spline_order=2)
+        elif kan_type == "kan31":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=3,spline_order=1)
+
+        elif kan_type == "kan52":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=5,spline_order=2)
+        elif kan_type == "kan51":
+            self.linear = KANLinear(ch_in,ch_out,grid_size=5,spline_order=1)
+
+        
+
+        
+
+
+
+
+        elif kan_type == "cankan":
+            self.linear = CANKANLinear(ch_in,ch_out)
+        elif kan_type == "canskan":
+            self.linear = CANSKANLinear(ch_in,ch_out)
+
         elif kan_type == "lskan":
             self.linear = nn.Sequential(
                 KANLinear(in_features=ch_in,out_features=emb_dim,grid_size=10,spline_order=3),
@@ -74,6 +139,19 @@ class linearkan(torch.nn.Module):
                 nn.Sigmoid(),
                 nn.Linear(in_features=emb_dim,out_features=ch_out)
             )
+
+        ## scalar study:
+        elif kan_type == "pe12":
+            self.linear = ParallelExperts(ch_in, ch_out,12)
+        elif kan_type == "pe9":
+            self.linear = ParallelExperts(ch_in, ch_out,9)
+        elif kan_type == "pe6":
+            self.linear = ParallelExperts(ch_in, ch_out,6)
+        elif kan_type == "pe3":
+            self.linear = ParallelExperts(ch_in, ch_out,3)
+        elif kan_type == "pe1":
+            self.linear = ParallelExperts(ch_in, ch_out,1)
+
 
         elif kan_type == "efficientkan":
             self.linear = EfficientKANLinear(ch_in,ch_out)

@@ -101,7 +101,9 @@ class Exp(object):
         if self.args.model_type == "deepconvlstm":
             config_file = open('configs/model.yaml', mode='r')
             config = yaml.load(config_file, Loader=yaml.FullLoader)["deepconvlstm"]
-            setting = "deepconvlstm_data_{}_seed_{}_windowsize_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_lstmfilter_{}_Regu_{}_wavelearnble_{}".format(self.args.data_name,
+            setting = "{}_deepconvlstm_data_{}_seed_{}_windowsize_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_lstmfilter_{}_Regu_{}_wavelearnble_{}".format(
+                                                                                                                                                        self.args.modality,
+                                                                                                                                                        self.args.data_name,
                                                                                                                                                         self.args.seed,
                                                                                                                                                         self.args.windowsize,
                                                                                                                                                         self.args.wavelet_filtering,
@@ -111,11 +113,47 @@ class Exp(object):
                                                                                                                                                         self.args.wavelet_filtering_regularization,
                                                                                                                                                         self.args.wavelet_filtering_learnable )
             return setting
+  
+        if self.args.model_type == "kanboost_deepconvlstm":
+            config_file = open('configs/model.yaml', mode='r')
+            config = yaml.load(config_file, Loader=yaml.FullLoader)["deepconvlstm"]
+            setting = "{}_kanboost_deepconvlstm_data_{}_seed_{}_windowsize_{}_DE_{}_CLS_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_lstmfilter_{}_Regu_{}_wavelearnble_{}".format(
+                                                                                                                                                        self.args.modality,
+                                                                                                                                                        self.args.data_name,
+                                                                                                                                                        self.args.seed,
+                                                                                                                                                        self.args.windowsize,
+                                                                                                                                                        self.args.feature_extraction_type,
+                                                                                                                                                        self.args.cls_type,
+                                                                                                                                                        self.args.wavelet_filtering,
+                                                                                                                                                        self.args.filter_scaling_factor,
+                                                                                                                                                        config["nb_filters"],
+                                                                                                                                                        config["nb_units_lstm"],
+                                                                                                                                                        self.args.wavelet_filtering_regularization,
+                                                                                                                                                        self.args.wavelet_filtering_learnable )
+            return setting
+        if self.args.model_type == "deepconvgru":
+            config_file = open('configs/model.yaml', mode='r')
+            config = yaml.load(config_file, Loader=yaml.FullLoader)["deepconvgru"]
+            setting = "{}_deepconvgru_data_{}_seed_{}_windowsize_{}_DE_{}_CLS_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_lstmfilter_{}_Regu_{}_wavelearnble_{}".format(
+                                                                                                                                                        self.args.modality,
+                                                                                                                                                        self.args.data_name,
+                                                                                                                                                        self.args.seed,
+                                                                                                                                                        self.args.windowsize,
+                                                                                                                                                        self.args.feature_extraction_type,
+                                                                                                                                                        self.args.cls_type,
+                                                                                                                                                        self.args.wavelet_filtering,
+                                                                                                                                                        self.args.filter_scaling_factor,
+                                                                                                                                                        config["nb_filters"],
+                                                                                                                                                        config["nb_units_gru"],
+                                                                                                                                                        self.args.wavelet_filtering_regularization,
+                                                                                                                                                        self.args.wavelet_filtering_learnable )
+            return setting
 
         if self.args.model_type == "deepconvlstm_attn":
             config_file = open('configs/model.yaml', mode='r')
             config = yaml.load(config_file, Loader=yaml.FullLoader)["deepconvlstm_attn"]
-            setting = "deepconvlstm_attn_data_{}_seed_{}_windowsize_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_lstmfilter_{}_Regu_{}_wavelearnble_{}".format(self.args.data_name,
+            setting = "{}_deepconvlstm_attn_data_{}_seed_{}_windowsize_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_lstmfilter_{}_Regu_{}_wavelearnble_{}".format(self.args.modality,
+                                                                                                                                                              self.args.data_name,
                                                                                                                                                           self.args.seed,
                                                                                                                                                           self.args.windowsize,
                                                                                                                                                           self.args.wavelet_filtering,
@@ -130,7 +168,8 @@ class Exp(object):
         if self.args.model_type == "mcnn":
             config_file = open('configs/model.yaml', mode='r')
             config = yaml.load(config_file, Loader=yaml.FullLoader)["mcnn"]
-            setting = "mcnn_data_{}_seed_{}_windowsize_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_Regu_{}_wavelearnble_{}".format(self.args.data_name,
+            setting = "{}_mcnn_data_{}_seed_{}_windowsize_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_Regu_{}_wavelearnble_{}".format(self.args.modality,
+                                                                                                                                   self.args.data_name,
                                                                                                                                               self.args.seed,
                                                                                                                                               self.args.windowsize,
                                                                                                                                               self.args.wavelet_filtering,
@@ -140,10 +179,28 @@ class Exp(object):
                                                                                                                                               self.args.wavelet_filtering_learnable )
             return setting
 
+        if self.args.model_type == "kanboost_mcnn":
+            config_file = open('configs/model.yaml', mode='r')
+            config = yaml.load(config_file, Loader=yaml.FullLoader)["mcnn"]
+            setting = "{}_kanboost_mcnn_data_{}_seed_{}_windowsize_{}_DE_{}_CLS_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_Regu_{}_wavelearnble_{}".format(self.args.modality,
+                                                                                                                                                         self.args.data_name,
+                                                                                                                                              self.args.seed,
+                                                                                                                                              self.args.windowsize,
+                                                                                                                                              self.args.feature_extraction_type,
+                                                                                                                                              self.args.cls_type,
+                                                                                                                                              self.args.wavelet_filtering,
+                                                                                                                                              self.args.filter_scaling_factor,
+                                                                                                                                              config["nb_filters"],
+                                                                                                                                              self.args.wavelet_filtering_regularization,
+                                                                                                                                              self.args.wavelet_filtering_learnable )
+            return setting
+
+
         elif self.args.model_type == "attend":
             config_file = open('configs/model.yaml', mode='r')
             config = yaml.load(config_file, Loader=yaml.FullLoader)["attend"]
-            setting = "attend_data_{}_seed_{}_windowsize_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_grufilter_{}_Regu_{}_wavelearnble_{}".format(self.args.data_name,
+            setting = "{}_attend_data_{}_seed_{}_windowsize_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_grufilter_{}_Regu_{}_wavelearnble_{}".format(self.args.modality,
+                                                                                                                                                  self.args.data_name,
                                                                                                                                                self.args.seed,
                                                                                                                                                self.args.windowsize,
                                                                                                                                                self.args.wavelet_filtering,
@@ -156,7 +213,8 @@ class Exp(object):
         elif self.args.model_type == "sahar":
             config_file = open('configs/model.yaml', mode='r')
             config = yaml.load(config_file, Loader=yaml.FullLoader)["sahar"]
-            setting = "sahar_data_{}_seed_{}_windowsize_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_grufilter_{}_Regu_{}_wavelearnble_{}".format(self.args.data_name,
+            setting = "{}_sahar_data_{}_seed_{}_windowsize_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_grufilter_{}_Regu_{}_wavelearnble_{}".format(self.args.modality,
+                                                                                                                                                 self.args.data_name,
                                                                                                                                               self.args.seed,
                                                                                                                                               self.args.windowsize,
                                                                                                                                               self.args.wavelet_filtering,
@@ -169,7 +227,8 @@ class Exp(object):
         elif self.args.model_type == "tinyhar":
             config_file = open('configs/model.yaml', mode='r')
             config = yaml.load(config_file, Loader=yaml.FullLoader)["tinyhar"]
-            setting = "tinyhar_data_{}_seed_{}_windowsize_{}_cvfilter_{}_CI_{}_CA_{}_TI_{}_TA_{}".format(self.args.data_name,
+            setting = "{}_tinyhar_data_{}_seed_{}_windowsize_{}_cvfilter_{}_CI_{}_CA_{}_TI_{}_TA_{}".format(self.args.modality,
+                                                                                                            self.args.data_name,
                                                                                                         self.args.seed,
                                                                                                         self.args.windowsize,
                                                                                                         config["filter_num"],
@@ -179,13 +238,31 @@ class Exp(object):
                                                                                                         self.args.temporal_info_aggregation_type )
             return setting
         
-        elif self.args.model_type == "mlphar":
+        elif self.args.model_type == "kanboost":
             config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["mlphar"]
-            setting = "mlphar_data_{}_seed_{}_windowsize_{}_cvfilter_{}_DE_{}_MX_{}_CLS_{}_PE_{}".format(self.args.data_name,
+            config = yaml.load(config_file, Loader=yaml.FullLoader)["tinyhar"]
+            setting = "{}_kanboost_data_{}_seed_{}_windowsize_{}_cvfilter_{}_DE_{}_CI_{}_CA_{}_TI_{}_TA_{}_CLS_{}".format(self.args.modality,
+                                                                                                                          self.args.data_name,
                                                                                                         self.args.seed,
                                                                                                         self.args.windowsize,
                                                                                                         config["filter_num"],
+                                                                                                        self.args.feature_extraction_type,
+                                                                                                        self.args.cross_channel_interaction_type,
+                                                                                                        self.args.cross_channel_aggregation_type,
+                                                                                                        self.args.temporal_info_interaction_type,
+                                                                                                        self.args.temporal_info_aggregation_type,
+                                                                                                        self.args.cls_type)
+            return setting
+        
+        
+        elif self.args.model_type == "mlphar":
+            config_file = open('configs/model.yaml', mode='r')
+            config = yaml.load(config_file, Loader=yaml.FullLoader)["mlphar"]
+            setting = "{}_mlphar_data_{}_seed_{}_windowsize_{}_hidendim_{}_DE_{}_MX_{}_CLS_{}_PE_{}".format(self.args.modality,
+                                                                                                            self.args.data_name,
+                                                                                                        self.args.seed,
+                                                                                                        self.args.windowsize,
+                                                                                                        self.args.dim,
                                                                                                         self.args.embeding_type,
                                                                                                         self.args.mix_type,
                                                                                                         self.args.cls_type,
@@ -254,7 +331,7 @@ class Exp(object):
 
             cv_path = os.path.join(self.path,"cv_{}".format(iter))
             # get the loader of train val test
-
+            print(cv_path)
             train_loader = self._get_data(dataset, flag = 'train', weighted_sampler = self.args.weighted_sampler )
             val_loader = self._get_data(dataset, flag = 'vali', weighted_sampler = self.args.weighted_sampler)
             test_loader   = self._get_data(dataset, flag = 'test', weighted_sampler = self.args.weighted_sampler)
@@ -520,15 +597,33 @@ class Exp(object):
 
 
     def prediction_test(self):
-        assert self.args.exp_mode == "Given"
+        # assert self.args.exp_mode == "Given"
         model = self.build_model().to(self.device)
-        model.load_state_dict(torch.load(os.path.join(self.path,'cv_0/best_vali.pth')))
+        setting = self.get_setting_name()
+        print("Setting name is : ", setting)
+        path = os.path.join(self.args.to_save_path,'logs/'+setting)
+        self.path = path
+        # model.load_state_dict(torch.load(os.path.join(self.path,'cv_0/final_best_vali.pth')))
+        model.load_state_dict(
+        torch.load(
+            os.path.join(self.path, 'cv_7/final_best_vali.pth'),
+            map_location=torch.device('cpu')
+        )
+        )
         model.eval()
         dataset = data_dict[self.args.data_name](self.args)
         dataset.update_train_val_test_keys()
-        test_loader   = self._get_data(dataset, flag = 'test')
+        test_loader   = self._get_data(dataset, flag = 'vali')
         preds = []
         trues = []
+        # List to collect latents
+        latents = []
+        
+
+        # Define a hook on the embedding (or whichever) layer:
+        # Adjust 'model.model.model_embeding' to point at your actual embedding layer.
+        
+
         for i, (batch_x1,batch_x2,batch_y) in enumerate(test_loader):
             if "cross" in self.args.model_type:
                 batch_x1 = batch_x1.to(self.device)
@@ -547,16 +642,38 @@ class Exp(object):
                 if self.args.output_attention:
                     outputs = self.model(batch_x1)[0]
                 else:
+                    # print(self.model.model.model_embeding(batch_x1).size())
+                    # exit()
                     outputs = self.model(batch_x1)
 
-            preds.extend(list(np.argmax(outputs.detach().cpu().numpy(),axis=1)))
-            trues.extend(list(batch_y.detach().cpu().numpy())) 
+                    latents.append(self.model.model.model_embeding(batch_x1).detach().cpu())
+                    trues.append(batch_y.detach().cpu())
+
+            # preds.extend(list(np.argmax(outputs.detach().cpu().numpy(),axis=1)))
+            preds.append(torch.from_numpy(np.argmax(outputs.detach().cpu().numpy(),axis=1)))
+        # trues.extend(list(batch_y.detach().cpu().numpy())) 
+        # trues.extend(list(batch_y.detach().cpu())) 
+
+            # Concatenate & save latents
+        print(batch_y)
+        latents_tensor = torch.cat(latents, dim=0)  # shape: [N, latent_dim]
+        trues_tensor = torch.cat(trues, dim=0)
+        predicts_tensor = torch.cat(preds, dim=0)
+        print(path)
+        torch.save(latents_tensor, os.path.join(path, 'cv_1', 'latents.pt'))
+        torch.save(trues_tensor, os.path.join(path, 'cv_1', 'trues.pt'))
+        torch.save(predicts_tensor, os.path.join(path, 'cv_1', 'predicts.pt'))
+        print(f"Saved latent representations to {os.path.join(path, 'cv_5', 'latents.pt')}")
+        print("================= Prediction Finished ===================")
+        print("accuracy_score: ", accuracy_score(predicts_tensor, trues_tensor))
+        exit()
+            
 		
         acc = accuracy_score(preds,trues)
         f_w = f1_score(trues, preds, average='weighted')
         f_macro = f1_score(trues, preds, average='macro')
         f_micro = f1_score(trues, preds, average='micro')
-
+        print("Test Performance : Test Accuracy: {0:.3f}  Test weighted F1: {1:.3f}  Test macro F1 {2:.3f} ".format (acc, f_w, f_macro))
         return preds,trues
 
 

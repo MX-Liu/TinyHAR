@@ -1,6 +1,6 @@
 #!/bin/bash
 
-for j in `seq 1697133 1697148` ; do
+for j in `seq 1810892 1810973` ; do
     scancel $j
     echo $j
 done

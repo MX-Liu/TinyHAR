@@ -1,0 +1,242 @@
+# hapt:
+#   filename: "HAPThar_Dataset/RawData"
+#   sampling_freq: 50
+#   num_classes: 12
+#   num_channels: 6
+#   window_seconds: 2.56
+#   T: 8
+#   Tau: 16
+
+hapt:
+  filename: "HAPThar_Dataset/RawData"
+  sampling_freq: 50
+  num_classes: 12
+  num_channels: 6
+  # num_channels: 3
+  window_seconds: 2.56
+  pos_select: null
+  sensor_select: ["acc","gyro"]
+  # sensor_select: ["acc"]
+  T: 8
+  Tau: 16
+
+# oppo:
+#   filename: "Opportunity_Dataset/dataset"
+#   sampling_freq: 30
+#   num_classes: 18
+#   num_channels: 77
+#   window_seconds: 1
+#   T: 3
+#   Tau: 10
+
+oppo:
+  filename: "Opportunity_Dataset/dataset"
+  sampling_freq: 30
+  num_classes: 18
+  num_channels: 9
+  # num_channels: 3
+  sensor_select: ["acc","gyro","magnetic"]
+  # sensor_select: ["acc"]
+  pos_select: ["IRLA"]
+  window_seconds: 1
+  T: 3
+  Tau: 10
+
+
+# wisdm:
+#   filename: "WISDM_Dataset"
+#   sampling_freq: 20
+#   num_classes: 6
+#   num_channels: 3
+#   window_seconds: 5
+#   T: 5
+#   Tau: 20
+
+wisdm:
+  filename: "WISDM_Dataset"
+  sampling_freq: 20
+  num_classes: 6
+  num_channels: 3
+  pos_select: null
+  sensor_select: null
+  window_seconds: 5
+  T: 5
+  Tau: 20
+
+# dg:
+#   filename: "Daphnet_Dataset/dataset"
+#   sampling_freq: 64
+#   num_classes: 2
+#   num_channels: 9
+#   window_seconds: 1
+#   T: 4
+#   Tau: 16
+
+dg:
+  filename: "Daphnet_Dataset/dataset"
+  sampling_freq: 64
+  num_classes: 2
+  num_channels: 3
+  window_seconds: 1
+  pos_select: ["leg"]
+  sensor_select: ["acc"]
+  T: 4
+  Tau: 16
+
+# uschad:
+#   filename: "USC_HAD_Dataset"
+#   sampling_freq: 100
+#   num_classes: 12
+#   num_channels: 6
+#   window_seconds: 1
+#   T: 5
+#   Tau: 20
+
+uschad:
+  filename: "USC_HAD_Dataset"
+  sampling_freq: 100
+  num_classes: 12
+  num_channels: 6
+  # num_channels: 3
+  pos_select: null
+  sensor_select: ["acc","gyro"]
+  # sensor_select: ["acc"]
+  window_seconds: 1
+  T: 5
+  Tau: 20
+
+
+# pamap2:
+#   filename: "PAMAP2_Dataset/Protocol"
+#   sampling_freq: 33
+#   num_classes: 12
+#   num_channels: 18
+#   # window_seconds: 5.12
+#   window_seconds: 3
+#   T: 9
+#   Tau: 11
+
+pamap2:
+  filename: "PAMAP2_Dataset/Protocol"
+  sampling_freq: 33
+  num_classes: 12
+  num_channels: 6
+  # num_channels: 3
+  pos_select: ["hand"]
+  sensor_select: ["acc","gyro"]
+  # sensor_select: ["acc"]
+  window_seconds: 3
+  T: 9
+  Tau: 11
+
+
+# rw:
+#   filename: "RWhar_Dataset"
+#   sampling_freq: 50
+#   num_classes: 8
+#   num_channels: 21
+#   window_seconds: 3
+#   T: 5
+#   Tau: 30
+
+rw:
+  filename: "RWhar_Dataset"
+  sampling_freq: 50
+  num_classes: 8
+  num_channels: 3
+  pos_select: ["waist"]
+  sensor_select: ["acc"]
+  window_seconds: 3
+  T: 5
+  Tau: 30
+
+# skodar:
+#   filename: "Skoda HAR Dataset"
+#   # sampling_freq: 33
+#   # num_classes: 10
+#   # num_channels: 30
+#   # window_seconds: 2.56
+#   sampling_freq: 30
+#   num_classes: 10
+#   num_channels: 30
+#   window_seconds: 3
+#   T: 5
+#   Tau: 18
+
+skodar:
+  filename: "Skoda HAR Dataset"
+  sampling_freq: 30
+  num_classes: 10
+  num_channels: 3
+  pos_select: ["2"]
+  sensor_select: ["acc"]
+  window_seconds: 3
+  T: 5
+  Tau: 18
+
+# dsads:
+#   filename: "DSADS_Dataset"
+#   sampling_freq: 25
+#   num_classes: 19
+#   num_channels: 45
+#   window_seconds: 5
+#   T: 5
+#   Tau: 25
+
+dsads:
+  filename: "DSADS_Dataset"
+  sampling_freq: 25
+  num_classes: 19
+  num_channels: 9
+  # num_channels: 3
+  pos_select: ["RA"]
+  sensor_select: ["acc","gyro","mag"]
+  # sensor_select: ["acc"]
+  window_seconds: 5
+  T: 5
+  Tau: 25
+
+
+# motionsense:
+#   filename: "Motionsense_Dataset"
+#   sampling_freq: 50
+#   num_classes: 6
+#   num_channels: 12
+#   window_seconds: 2.56
+#   T: 8
+#   Tau: 16
+
+motionsense:
+  filename: "Motionsense_Dataset"
+  sampling_freq: 50
+  num_classes: 6
+  num_channels: 6
+  # num_channels: 3
+  pos_select: ["rightarm"]
+  sensor_select: ["acc","gyro"]
+  # sensor_select: ["acc"]
+  window_seconds: 2.56
+  T: 8
+  Tau: 16
+
+# mhealth:
+#   filename: "Mhealth_Dataset"
+#   sampling_freq: 50
+#   num_classes: 13
+#   num_channels: 12
+#   window_seconds: 2.56
+#   T: 8
+#   Tau: 16
+
+mhealth:
+  filename: "Mhealth_Dataset"
+  sampling_freq: 50
+  num_classes: 13
+  num_channels: 6
+  # num_channels: 3
+  pos_select: ["rightarm"]
+  sensor_select: ["acc","gyro"]
+  # sensor_select: ["acc"]
+  window_seconds: 2.56
+  T: 8
+  Tau: 16

@@ -18,7 +18,8 @@ from ptflops import get_model_complexity_info
 
 
 
-def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_type,token_type):
+def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_type,token_type,feature_extraction_type,modality,dim=16):
+    
     
     class dotdict(dict):
         """dot.notation access to dictionary attributes"""
@@ -34,7 +35,7 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
     if 'SLURM_JOB_ID' in os.environ:
         args.root_path = '/ds/other/har/datasets/datasets'
     else:
-        args.root_path = '/Users/liu/Library/CloudStorage/OneDrive-dfki.de/work/01_Project/37_KANinHAR/KAN-in-Human-Activity-Recognition/datasets'
+        args.root_path = '/Users/liu/Library/CloudStorage/OneDrive_backup/work/01_Project/37_KANinHAR/KAN-in-Human-Activity-Recognition/datasets'
     
     args.to_save_path = "Run_logs"    
     args.drop_transition = False
@@ -81,9 +82,19 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
     args.exp_mode = "LOCV"
     if args.data_name == "skodar":
         args.exp_mode = "SOCV"
-    config_file = open('configs/data.yaml', mode='r')
+
+    args.modality = modality
+    config_file = open(f'configs/data_{modality}.yaml', mode='r')
+   
+
+    
     data_config = yaml.load(config_file, Loader=yaml.FullLoader)
     config = data_config[args.data_name]
+    if modality != "full_mix":
+        args.sensor_select = config["sensor_select"]
+        args.pos_select = config["pos_select"]
+    elif modality == "full_mix" and args.data_name in ["motionsense","mhealth"]:
+        args.sensor_select = config["sensor_select"]
 
     args.root_path = os.path.join(args.root_path, config["filename"])
     args.sampling_freq = config["sampling_freq"]
@@ -93,7 +104,7 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
     args.input_length = args.windowsize
     # input information
     args.c_in = config["num_channels"]
-
+    args.filter_scaling_factor=0.5
     if args.difference:
         args.c_in = args.c_in * 2
 
@@ -108,17 +119,20 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
     else:
         args.f_in = 1
 
-    if args.model_type == 'tinyhar':
+    if args.model_type in ['tinyhar','kanboost','kanboost_mcnn','kanboost_deepconvlstm','deepconvgru']:
         args.cross_channel_interaction_type = cross_channel_interaction_type
         args.cross_channel_aggregation_type = "FC"
         args.temporal_info_interaction_type = "lstm"
         args.temporal_info_aggregation_type = "tnaive"
+        args.feature_extraction_type = feature_extraction_type
+        args.cls_type = cls_type
 
     if args.model_type == 'mlphar':
         args.embeding_type = embeding_type
         args.mix_type = mix_type
         args.cls_type = cls_type
         args.token_type = token_type
+        args.dim = dim
         args.T = config["T"]
         args.tau = config["Tau"]
         args.num_channels = config["num_channels"]
@@ -130,22 +144,26 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
     # print('{:<30}  {:<8}'.format('Computational complexity: ', macs))
     # print('{:<30}  {:<8}'.format('Number of parameters: ', params))
     exp.train()
+    # exp.prediction_test()
 
 if __name__ == '__main__':
     # seeds = [1, 2, 3, 4, 5]
     # models = ["tinyhar", "sahar", "deepconvlstm_attn", "mcnn",  "deepconvlstm", "attend"]
     # datasets = ["dg", "uschad", "pamap2", "rw", "skodar", "dsads", "hapt", "oppo", "wisdm"]
     parser = argparse.ArgumentParser(description='Reproduce of multiple continual learning algorthms.')
-    parser.add_argument('--data_name', type=str, default='skodar',
+    parser.add_argument('--data_name', type=str, default='recgym',
                         help='Json file of settings.')
     parser.add_argument('--model', type=str, default='mlphar',
                         help='model selection.')
-    parser.add_argument('--seed', type=int, default=1,
+    parser.add_argument('--seed', type=int, default=3,
                         help='seed selection.')
-    parser.add_argument('--cross_channel_interaction_type', type=str, default='transformer_fan',
+    parser.add_argument('--cross_channel_interaction_type', type=str, default='transformer',
                         help='cross_channel_interaction_type selection.')
+    parser.add_argument('--feature_extraction_type', type=str, default="efficientkan",
+                        help='kan.')
+
     ## config the mlphar
-    parser.add_argument('--embeding_type', type=str, default="linear",
+    parser.add_argument('--embeding_type', type=str, default="linear", 
                         help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
     
     parser.add_argument('--mix_type', type=str, default="linear",
@@ -153,11 +171,15 @@ if __name__ == '__main__':
     
     parser.add_argument('--cls_type', type=str, default="linear",
                         help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
+    parser.add_argument('--dim', type=int, default=16,
+                        help='16' )
     
     parser.add_argument('--token_type', type=str, default="identity",
                         help=' "identity", "rope"' )
     
+    parser.add_argument('--modality', type=str, default="acc_mix", 
+                        help=' "acc_mix", "imu_mix","full_mix"')
 
     args = parser.parse_args()
-    main(args.data_name, args.model, args.seed,args.cross_channel_interaction_type, args.embeding_type, args.mix_type, args.cls_type, args.token_type)
+    main(args.data_name, args.model, args.seed,args.cross_channel_interaction_type, args.embeding_type, args.mix_type, args.cls_type, args.token_type,args.feature_extraction_type,args.modality,args.dim)
     

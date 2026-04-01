@@ -273,8 +273,11 @@ class KANConv2D(nn.Module):
 
         emb_dim = patch_size//2
         if kan_type == "kan":
-            self.linear = KANLinear(patch_size,out_channels)
-        
+            self.linear = KANLinear(patch_size,out_channels,base_activation=torch.nn.Identity,spline_order=2)
+        elif kan_type == "cankan":
+            self.linear = CANKANLinear(patch_size,out_channels)
+        elif kan_type == "canskan":
+            self.linear = CANSKANLinear(patch_size,out_channels)
         elif kan_type == "lskan":
 
             print("kan_type")
@@ -460,7 +463,7 @@ class KANConv2D(nn.Module):
 
 class feature_extractor(nn.Module):
 
-    def __init__(self,n_filter,filter_size=10,kan_type="kan",n_sensor=1,sensor_wise=False):
+    def __init__(self,n_filter,filter_size=5,kan_type="kan",n_sensor=1,sensor_wise=True):
         super(feature_extractor,self).__init__()
         self.sensor_wise = sensor_wise
         self.feature_layer1 = nn.Sequential(
@@ -500,6 +503,7 @@ class feature_extractor(nn.Module):
         self.kanfeature_layer = []
 
         if kan_type == "conv":
+
             if sensor_wise:
                 for _ in range(n_sensor):
                     self.kanfeature_layer.append(
@@ -524,6 +528,7 @@ class feature_extractor(nn.Module):
                     self.kanfeature_layer.append(
                         nn.Sequential(
                         KANConv2D(1,n_filter,kernel_size=(filter_size,1),stride=(1,1),kan_type=kan_type), 
+                        nn.ReLU(),
                         nn.BatchNorm2d(n_filter),
                         
                         )
@@ -533,6 +538,7 @@ class feature_extractor(nn.Module):
                     self.kanfeature_layer.append(
                         nn.Sequential(
                         KANConv2D(1,n_filter,kernel_size=(filter_size,1),stride=(1,1),kan_type=kan_type), 
+                        nn.ReLU(),
                         nn.BatchNorm2d(n_filter),
                         )
                     )
