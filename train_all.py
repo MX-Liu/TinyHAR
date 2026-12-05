@@ -36,6 +36,9 @@ def run_dataset(dataset, args, manuscript_run=None):
         if "efficiency" in manuscript_run.studies:
             command.append("--profile-model")
         run_dir = Path(os.environ["TINYHAR_RUN_DIR"])
+        if args.group_datasets:
+            run_dir /= dataset
+            env = {**os.environ, "TINYHAR_RUN_DIR": str(run_dir)}
         run_dir = script.parent / run_dir
         run_dir.mkdir(parents=True, exist_ok=True)
         metadata = asdict(manuscript_run)
@@ -91,7 +94,7 @@ if __name__ == "__main__":
                         help="Dataset IDs to run sequentially on the allocated GPU.")
     parser.add_argument("--sweep", action="store_true", help="Run one dataset/seed/feature combination per array task.")
     parser.add_argument("--array-size", action="store_true", help=argparse.SUPPRESS)
-    from manuscript import DATASETS as PAPER_DATASETS, MULTI_MODAL, STUDIES, plan
+    from manuscript import DATASETS as PAPER_DATASETS, MULTI_MODAL, STUDIES, group_by_configuration, plan
     parser.add_argument("--study", nargs="+", choices=("all", *STUDIES),
                         help="Run the manuscript replication matrix or selected studies.")
     parser.add_argument("--manuscript-profile", choices=("acc", "imu", "multi", "imu5", "imu10"),
@@ -99,12 +102,16 @@ if __name__ == "__main__":
     parser.add_argument("--epochs", type=int, default=200, help="Maximum training epochs per fold.")
     parser.add_argument("--list-cases", action="store_true", help="Print manuscript tasks as JSON and exit.")
     parser.add_argument("--case-index", type=int, help="Run only the given zero-based case from a manuscript study plan.")
+    parser.add_argument("--group-datasets", action="store_true",
+                        help="Run matching manuscript configurations across datasets on one GPU per array task.")
     parser.add_argument("--array-offset", type=int, default=0, help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.epochs < 1:
         parser.error("--epochs must be positive.")
     if args.case_index is not None and not args.study:
         parser.error("--case-index requires --study.")
+    if args.group_datasets and not args.study:
+        parser.error("--group-datasets requires --study.")
     profile_datasets = MULTI_MODAL if args.manuscript_profile == "multi" else PAPER_DATASETS
     default_datasets = profile_datasets if args.study or args.manuscript_profile else DEFAULT_DATASETS
     args.datasets = tuple(dict.fromkeys(args.datasets or default_datasets))
@@ -114,7 +121,7 @@ if __name__ == "__main__":
         if unknown := set(args.datasets) - set(profile_datasets):
             parser.error(f"Datasets unsupported by the {args.manuscript_profile} profile: {', '.join(sorted(unknown))}")
         args.dataset_source = "whar"
-    manuscript_run = None
+    manuscript_task = None
     if args.study:
         unknown = set(args.datasets) - set(PAPER_DATASETS)
         if unknown or args.dataset_source == "legacy":
@@ -131,19 +138,19 @@ if __name__ == "__main__":
         if args.list_cases:
             print(json.dumps([asdict(run) for run in runs], indent=2))
             sys.exit(0)
+        tasks = group_by_configuration(runs) if args.group_datasets else [[run] for run in runs]
         if args.array_size:
-            print(len(runs))
+            print(len(tasks))
             sys.exit(0)
         try:
             local_index = int(os.environ["SLURM_ARRAY_TASK_ID"])
             index = args.array_offset + local_index
             if min(args.array_offset, local_index) < 0:
                 raise ValueError
-            manuscript_run = runs[index]
+            manuscript_task = tasks[index]
         except (KeyError, ValueError, IndexError):
             parser.error("Submit manuscript runs through run_manuscript.sh.")
-        case = manuscript_run.case
-        args.datasets = (case.dataset,)
+        case = manuscript_task[0].case
         args.model, args.seed, args.dim = case.model, case.seed, case.dim
         args.embeding_type, args.mix_type, args.cls_type = case.embedding, case.mixer, case.classifier
         args.feature_extraction_type, args.token_type = case.features, "identity"
@@ -173,8 +180,12 @@ if __name__ == "__main__":
         args.seed = args.seed if args.seed is not None else 1
         args.feature_extraction_type = args.feature_extraction_type or "conv"
 
+    cases = (
+        ((run.case.dataset, run) for run in manuscript_task) if manuscript_task is not None
+        else ((dataset, None) for dataset in args.datasets)
+    )
     failed = []
-    for dataset in args.datasets:
+    for dataset, manuscript_run in cases:
         print(
             f"Starting {dataset} (model={args.model}, seed={args.seed}, "
             f"features={args.feature_extraction_type})", flush=True,

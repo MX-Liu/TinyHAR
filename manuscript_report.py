@@ -13,7 +13,7 @@ def summarize(roots):
     incomplete = []
     protocols = {}
     for root in roots:
-        for case_path in sorted(root.glob("*/case.json")):
+        for case_path in sorted((*root.glob("*/case.json"), *root.glob("*/*/case.json"))):
             metadata = json.loads(case_path.read_text())
             directory = case_path.parent
             metrics_path = directory / "replication_metrics.json"

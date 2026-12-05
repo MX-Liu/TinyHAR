@@ -1,5 +1,5 @@
 """Model matrix and sensor protocol for a WHAR-based manuscript replication."""
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import product
 
 
@@ -85,6 +85,15 @@ def plan(datasets, seeds, studies):
                 modules = HYBRID if grid == 5 else (f"efficientkan_grid{grid}", "linear", "larctankan")
                 add(study, DATASETS, modules, profile="imu")
     return list(runs.values())
+
+
+def group_by_configuration(runs):
+    """Group the planned cases that differ only by dataset into one GPU task."""
+    groups = {}
+    for run in runs:
+        configuration = replace(run.case, dataset="")
+        groups.setdefault(configuration, []).append(run)
+    return list(groups.values())
 
 
 def _axes(*stems, separator="_"):
