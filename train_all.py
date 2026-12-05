@@ -90,10 +90,13 @@ if __name__ == "__main__":
                         help="Run the manuscript replication matrix or selected studies.")
     parser.add_argument("--epochs", type=int, default=200, help="Maximum training epochs per fold.")
     parser.add_argument("--list-cases", action="store_true", help="Print manuscript tasks as JSON and exit.")
+    parser.add_argument("--case-index", type=int, help="Run only the given zero-based case from a manuscript study plan.")
     parser.add_argument("--array-offset", type=int, default=0, help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.epochs < 1:
         parser.error("--epochs must be positive.")
+    if args.case_index is not None and not args.study:
+        parser.error("--case-index requires --study.")
     default_datasets = PAPER_DATASETS if args.study else DEFAULT_DATASETS
     args.datasets = tuple(dict.fromkeys(args.datasets or default_datasets))
     manuscript_run = None
@@ -106,6 +109,10 @@ if __name__ == "__main__":
         runs = plan(args.datasets, seeds, studies)
         if not runs:
             parser.error("No manuscript cases match these datasets and studies.")
+        if args.case_index is not None:
+            if not 0 <= args.case_index < len(runs):
+                parser.error(f"--case-index must be between 0 and {len(runs) - 1}.")
+            runs = [runs[args.case_index]]
         if args.list_cases:
             print(json.dumps([asdict(run) for run in runs], indent=2))
             sys.exit(0)

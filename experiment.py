@@ -220,6 +220,20 @@ class Exp(object):
         if not getattr(self.args, "wandb", False):
             return self._train(setting)
 
+        # Load the local credential inside the training process, including on Slurm.
+        if not os.getenv("WANDB_API_KEY") and os.getenv("WANDB_MODE") not in {
+            "offline", "dryrun", "disabled",
+        }:
+            key_file = Path(__file__).with_name("wandbkey.txt")
+            try:
+                key = key_file.read_bytes().strip()
+            except FileNotFoundError:
+                pass  # W&B can use credentials saved by wandb login.
+            else:
+                if not key or any(not 33 <= byte <= 126 for byte in key):
+                    raise ValueError("wandbkey.txt must contain a single W&B API key.")
+                os.environ["WANDB_API_KEY"] = key.decode("ascii")
+
         try:
             import wandb
         except ModuleNotFoundError as error:

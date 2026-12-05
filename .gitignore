@@ -149,6 +149,7 @@ celerybeat.pid
 
 # Environments
 .env
+/wandbkey.txt
 .venv
 env/
 venv/
