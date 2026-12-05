@@ -29,6 +29,7 @@ def run_dataset(dataset, args, manuscript_run=None):
         value = getattr(args, key)
         if value is not None:
             command.extend(["--" + key.replace("_", "-"), value])
+    env = None
     if manuscript_run is not None:
         case = manuscript_run.case
         command.extend(["--manuscript-profile", case.profile])
@@ -45,7 +46,12 @@ def run_dataset(dataset, args, manuscript_run=None):
                 raise ValueError(f"{case_path}: task directory already belongs to a different case")
         else:
             case_path.write_text(json.dumps(metadata, indent=2) + "\n")
-    return subprocess.run(command, cwd=script.parent, check=False).returncode
+    elif args.manuscript_profile is not None:
+        command.extend(["--manuscript-profile", args.manuscript_profile])
+        job_id = os.environ.get("SLURM_JOB_ID", "local")
+        run_root = Path(os.environ.get("TINYHAR_RUN_DIR") or Path("Run_logs/jobs") / job_id)
+        env = {**os.environ, "TINYHAR_RUN_DIR": str(run_root / dataset)}
+    return subprocess.run(command, cwd=script.parent, env=env, check=False).returncode
 
 
 if __name__ == "__main__":
@@ -85,9 +91,11 @@ if __name__ == "__main__":
                         help="Dataset IDs to run sequentially on the allocated GPU.")
     parser.add_argument("--sweep", action="store_true", help="Run one dataset/seed/feature combination per array task.")
     parser.add_argument("--array-size", action="store_true", help=argparse.SUPPRESS)
-    from manuscript import DATASETS as PAPER_DATASETS, STUDIES, plan
+    from manuscript import DATASETS as PAPER_DATASETS, MULTI_MODAL, STUDIES, plan
     parser.add_argument("--study", nargs="+", choices=("all", *STUDIES),
                         help="Run the manuscript replication matrix or selected studies.")
+    parser.add_argument("--manuscript-profile", choices=("acc", "imu", "multi", "imu5", "imu10"),
+                        help="Run one model sequentially using a manuscript sensor profile.")
     parser.add_argument("--epochs", type=int, default=200, help="Maximum training epochs per fold.")
     parser.add_argument("--list-cases", action="store_true", help="Print manuscript tasks as JSON and exit.")
     parser.add_argument("--case-index", type=int, help="Run only the given zero-based case from a manuscript study plan.")
@@ -97,8 +105,15 @@ if __name__ == "__main__":
         parser.error("--epochs must be positive.")
     if args.case_index is not None and not args.study:
         parser.error("--case-index requires --study.")
-    default_datasets = PAPER_DATASETS if args.study else DEFAULT_DATASETS
+    profile_datasets = MULTI_MODAL if args.manuscript_profile == "multi" else PAPER_DATASETS
+    default_datasets = profile_datasets if args.study or args.manuscript_profile else DEFAULT_DATASETS
     args.datasets = tuple(dict.fromkeys(args.datasets or default_datasets))
+    if args.manuscript_profile is not None:
+        if args.study or args.sweep or args.dataset_source == "legacy":
+            parser.error("--manuscript-profile requires a sequential WHAR run without --study or --sweep.")
+        if unknown := set(args.datasets) - set(profile_datasets):
+            parser.error(f"Datasets unsupported by the {args.manuscript_profile} profile: {', '.join(sorted(unknown))}")
+        args.dataset_source = "whar"
     manuscript_run = None
     if args.study:
         unknown = set(args.datasets) - set(PAPER_DATASETS)
