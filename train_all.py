@@ -1,50 +1,46 @@
-from future.moves import sys
-from torch.multiprocessing import Pool
-import subprocess
-import shlex
-import os
 import argparse
-import torch
-import random
-import numpy as np
+from dataclasses import asdict
+import json
+from itertools import product
+import os
+from pathlib import Path
+import subprocess
+import sys
 
 
-def run_command(command):
-    #print (command)
-    process = subprocess.Popen(shlex.split(command), shell=False, stdout=subprocess.PIPE)
-    while True:
-        output = process.stdout.readline()
-        if process.poll() is not None:
-            break
-        if output:
-            print (output.strip())
-    rc = process.poll()
-    return rc
+DEFAULT_DATASETS = (
+    "dg", "uschad", "pamap2", "skodar", "dsads",
+    "hapt", "oppo", "wisdm", "motionsense", "mhealth",
+)
 
-def hp_tuning(hp):
 
-    # TODO REPLACE BY YOUR HYPERPARAMETERS
-
-    command = ['python train.py',
-                '--model', hp['model'],
-                '--data_name', hp['data_name'],
-                '--seed', hp['seed'],
-                '--cross_channel_interaction_type', hp['cross_channel_interaction_type'],
-                '--embeding_type', hp['embeding_type'],
-                '--feature_extraction_type', hp['feature_extraction_type'],
-                '--modality', hp['modality'],
-                '--mix_type', hp['mix_type'],
-                '--cls_type', hp['cls_type'],
-                '--token_type', hp['token_type'],
-                '--dim', hp['dim']
-                ]
-    
-
-    command = ' '.join(command)
-    run_command(command)
-
-    # log_path = os.path.join('logs', str(hp_sample) + '.json')
-    # rs.write_params(log_path)
+def run_dataset(dataset, args, manuscript_run=None):
+    script = Path(__file__).with_name("train.py").resolve()
+    command = [sys.executable, "-u", str(script), "--data_name", dataset]
+    for key in (
+        "model", "seed", "cross_channel_interaction_type", "embeding_type",
+        "feature_extraction_type", "modality", "mix_type", "cls_type",
+        "token_type", "dim", "epochs",
+    ):
+        command.extend([f"--{key}", str(getattr(args, key))])
+    if args.wandb:
+        command.append("--wandb")
+    for key in ("wandb_project", "dataset_source", "datasets_dir"):
+        value = getattr(args, key)
+        if value is not None:
+            command.extend(["--" + key.replace("_", "-"), value])
+    if manuscript_run is not None:
+        case = manuscript_run.case
+        command.extend(["--manuscript-profile", case.profile])
+        if "efficiency" in manuscript_run.studies:
+            command.append("--profile-model")
+        run_dir = Path(os.environ["TINYHAR_RUN_DIR"])
+        run_dir = script.parent / run_dir
+        run_dir.mkdir(parents=True, exist_ok=True)
+        metadata = asdict(manuscript_run)
+        metadata["epochs"] = args.epochs
+        (run_dir / "case.json").write_text(json.dumps(metadata, indent=2) + "\n")
+    return subprocess.run(command, cwd=script.parent, check=False).returncode
 
 
 if __name__ == "__main__":
@@ -55,7 +51,7 @@ if __name__ == "__main__":
     
     parser.add_argument('--model', type=str, default='tinyhar',
                         help='model selection.')
-    parser.add_argument('--seed', type=str, default="1",
+    parser.add_argument('--seed', type=int,
                         help='seed selection.')
     parser.add_argument('--cross_channel_interaction_type', type=str, default='transformer',
                         help='cross_channel_interaction_type selection.')
@@ -70,43 +66,93 @@ if __name__ == "__main__":
                         help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
     parser.add_argument('--token_type', type=str, default="identity",
                         help=' "identity", "rope", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
-    parser.add_argument('--feature_extraction_type', type=str, default="conv",
+    parser.add_argument('--feature_extraction_type',
                         help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
     parser.add_argument('--modality', type=str, default="acc_mix", 
                         help=' "acc_mix", "imu_mix"')
     parser.add_argument('--dim', type=str, default="16", 
                         help='16' )
+    parser.add_argument("--wandb", action="store_true", help="Log experiments to Weights & Biases.")
+    parser.add_argument("--wandb-project", help="Enable W&B and override WANDB_PROJECT (default: tinyhar).")
+    parser.add_argument("--dataset-source", choices=("auto", "whar", "legacy"), default="auto")
+    parser.add_argument("--datasets-dir", help="WHAR download and cache directory (default: ./datasets).")
+    parser.add_argument("--datasets", nargs="+",
+                        help="Dataset IDs to run sequentially on the allocated GPU.")
+    parser.add_argument("--sweep", action="store_true", help="Run one dataset/seed/feature combination per array task.")
+    parser.add_argument("--array-size", action="store_true", help=argparse.SUPPRESS)
+    from manuscript import DATASETS as PAPER_DATASETS, STUDIES, plan
+    parser.add_argument("--study", nargs="+", choices=("all", *STUDIES),
+                        help="Run the manuscript replication matrix or selected studies.")
+    parser.add_argument("--epochs", type=int, default=200, help="Maximum training epochs per fold.")
+    parser.add_argument("--list-cases", action="store_true", help="Print manuscript tasks as JSON and exit.")
+    parser.add_argument("--array-offset", type=int, default=0, help=argparse.SUPPRESS)
     args = parser.parse_args()
-    
-    
-    hp = []
+    if args.epochs < 1:
+        parser.error("--epochs must be positive.")
+    default_datasets = PAPER_DATASETS if args.study else DEFAULT_DATASETS
+    args.datasets = tuple(dict.fromkeys(args.datasets or default_datasets))
+    manuscript_run = None
+    if args.study:
+        unknown = set(args.datasets) - set(PAPER_DATASETS)
+        if unknown or args.dataset_source == "legacy":
+            parser.error("Manuscript studies require WHAR and one or more manuscript dataset IDs.")
+        studies = STUDIES if "all" in args.study else args.study
+        seeds = (args.seed,) if args.seed is not None else range(1, 6)
+        runs = plan(args.datasets, seeds, studies)
+        if not runs:
+            parser.error("No manuscript cases match these datasets and studies.")
+        if args.list_cases:
+            print(json.dumps([asdict(run) for run in runs], indent=2))
+            sys.exit(0)
+        if args.array_size:
+            print(len(runs))
+            sys.exit(0)
+        try:
+            local_index = int(os.environ["SLURM_ARRAY_TASK_ID"])
+            index = args.array_offset + local_index
+            if min(args.array_offset, local_index) < 0:
+                raise ValueError
+            manuscript_run = runs[index]
+        except (KeyError, ValueError, IndexError):
+            parser.error("Submit manuscript runs through run_manuscript.sh.")
+        case = manuscript_run.case
+        args.datasets = (case.dataset,)
+        args.model, args.seed, args.dim = case.model, case.seed, case.dim
+        args.embeding_type, args.mix_type, args.cls_type = case.embedding, case.mixer, case.classifier
+        args.feature_extraction_type, args.token_type = case.features, "identity"
+        args.dataset_source = "whar"
+        if not os.environ.get("TINYHAR_RUN_DIR"):
+            parser.error("The manuscript launcher must supply TINYHAR_RUN_DIR.")
+    elif args.list_cases:
+        parser.error("--list-cases requires --study")
+    elif args.sweep:
+        seeds = (args.seed,) if args.seed is not None else range(1, 6)
+        features = (args.feature_extraction_type,) if args.feature_extraction_type else ("conv", "linear", "fan")
+        cases = list(product(features, seeds, args.datasets))
+        if args.array_size:
+            print(len(cases))
+            sys.exit(0)
+        try:
+            index = int(os.environ["SLURM_ARRAY_TASK_ID"])
+            if min(index, args.array_offset) < 0:
+                raise ValueError
+            args.feature_extraction_type, args.seed, dataset = cases[args.array_offset + index]
+        except (KeyError, ValueError, IndexError):
+            parser.error("Expected SLURM_ARRAY_TASK_ID between 0 and " + str(len(cases) - 1))
+        args.datasets = (dataset,)
+    else:
+        if args.array_size:
+            parser.error("--array-size requires --sweep")
+        args.seed = args.seed if args.seed is not None else 1
+        args.feature_extraction_type = args.feature_extraction_type or "conv"
 
-    # data_name_list = ["dg", "uschad", "pamap2", "rw", "skodar", "dsads", "hapt", "oppo", "wisdm"]
-    data_name_list = ["dg", "uschad", "pamap2", "skodar", "dsads", "hapt", "oppo", "wisdm","motionsense", "mhealth"]
-    # data_name_list = ["dsads", "mhealth"]
-    # data_name_list =["wisdm", "oppo", "skodar", "rw","uschad"]
-    # data_name_list = ["realworld_30hz_clean", "wisdm_30hz_clean","oppo_33hz_w10_o5","pamap_100hz_w10_o5"]
-    
-    JOBS_PER_GPU = len(data_name_list)
-    
-    for i in range(JOBS_PER_GPU):
-        hp_dic1 = {
-            'data_name': data_name_list[i],
-            "seed": args.seed,
-            "model": args.model,
-            "cross_channel_interaction_type": args.cross_channel_interaction_type,
-            "embeding_type": args.embeding_type,
-            "mix_type": args.mix_type,
-            "cls_type": args.cls_type,
-            "token_type": args.token_type,
-            "feature_extraction_type": args.feature_extraction_type,
-            "modality": args.modality,
-            "dim": args.dim,
-        }
-        hp.append(hp_dic1)
-            
-    pool = Pool(processes=JOBS_PER_GPU)
-    pool.map(hp_tuning, hp, chunksize=1)
-    pool.close()
-    pool.join()
-
+    failed = []
+    for dataset in args.datasets:
+        print(
+            f"Starting {dataset} (model={args.model}, seed={args.seed}, "
+            f"features={args.feature_extraction_type})", flush=True,
+        )
+        if run_dataset(dataset, args, manuscript_run) != 0:
+            failed.append(dataset)
+    if failed:
+        parser.exit(1, "Failed datasets: " + ", ".join(failed) + "\n")

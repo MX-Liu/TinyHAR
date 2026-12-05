@@ -1,20 +1,15 @@
 #!/bin/bash
+set -euo pipefail
 
-# make sure only first task per node installs stuff, others wait
-DONEFILE="/tmp/install_done_${SLURM_JOBID}"
-if [[ $SLURM_LOCALID == 0 ]]; then
-  
-  # put your install commands here:
-  apt update
-  apt clean
-  pip3 install -r requirements.txt
-  nvidia-smi
-  # Tell other tasks we are done installing
-  touch "${DONEFILE}"
-else
-  # Wait until packages are installed
-  while [[ ! -f "${DONEFILE}" ]]; do sleep 1; done
+python3 -c 'import sys; sys.exit("WHAR requires Python 3.11 or newer." if sys.version_info < (3, 11) else 0)'
+job_dir="$(mktemp -d "${SLURM_TMPDIR:-${TMPDIR:-/tmp}}/tinyhar.${SLURM_JOB_ID:-local}.XXXXXX")"
+trap 'rm -rf -- "$job_dir"' EXIT
+python3 -m venv --system-site-packages "$job_dir/venv"
+python="$job_dir/venv/bin/python"
+"$python" -m pip install -r requirements-whar.txt
+"$python" -c 'import torch; assert torch.cuda.is_available(), "No CUDA GPU is visible to PyTorch"'
+export OMP_NUM_THREADS="${OMP_NUM_THREADS:-${SLURM_CPUS_PER_TASK:-1}}"
+if [[ -n "${SLURM_ARRAY_TASK_ID:-}" ]]; then
+    export TINYHAR_RUN_DIR="Run_logs/arrays/${SLURM_ARRAY_JOB_ID}/${SLURM_ARRAY_TASK_ID}"
 fi
-
-# This runs your wrapped command
-"$@"
+"$python" -u train_all.py "$@"

@@ -1,6 +1,5 @@
 # ---- import models ---------------
 from models.Attend import AttendDiscriminate
-from models.SA_HAR import SA_HAR
 from models.deepconvlstm import DeepConvLSTM
 from models.deepconvlstm_attn import DeepConvLSTM_ATTN
 from models.crossatten.model import Cross_TS,TSTransformer_Basic
@@ -17,9 +16,7 @@ from dataloaders.utils import PrepareWavelets,FiltersExtention
 # ------- import other packages ----------------
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 import yaml
-import numpy as np
 
 class Identity(nn.Module):
 
@@ -33,15 +30,10 @@ class Wavelet_learnable_filter(nn.Module):
     def __init__(self, args, f_in):
         super(Wavelet_learnable_filter, self).__init__()
         self.args = args
-        if args.windowsize%2==1:
-            self.Filter_ReplicationPad2d = nn.ReflectionPad2d((int((args.windowsize-1)/2),int((args.windowsize-1)/2),0,0))
-            raw_filter = np.zeros((1,1,1,args.windowsize))
-            raw_filter[0,0,0,int((args.windowsize-1)/2)] = 1
-        else:
-            self.Filter_ReplicationPad2d = nn.ReflectionPad2d((int(args.windowsize/2),int(args.windowsize/2),0,0))
-            raw_filter = np.zeros((1,1,1,args.windowsize))
-            raw_filter[0,0,0,int(args.windowsize/2)] = 1
-        raw_filter = torch.tensor(raw_filter)
+        center = args.windowsize // 2
+        self.Filter_ReplicationPad2d = nn.ReflectionPad2d((center, center, 0, 0))
+        raw_filter = torch.zeros((1, 1, 1, args.windowsize), dtype=torch.float64)
+        raw_filter[0, 0, 0, center] = 1
         SelectedWavelet = PrepareWavelets(K=args.number_wavelet_filtering, length=args.windowsize, seed=self.args.seed)
         ScaledFilter = FiltersExtention(SelectedWavelet)
         ScaledFilter = torch.cat((raw_filter,ScaledFilter),0)
@@ -73,255 +65,107 @@ class Wavelet_learnable_filter(nn.Module):
         x = x.permute(0,1,3,2)
         return x
 
+_MODEL_CONFIG_ALIASES = {
+    "kanboost": "tinyhar",
+    "kanboost_mcnn": "mcnn",
+    "kanboost_deepconvlstm": "deepconvlstm",
+}
+
+_CONFIGURED_MODELS = {
+    "attend": (AttendDiscriminate, "AttendDiscriminate"),
+    "mcnn": (MCNN, "Milti-Branch CNN"),
+    "deepconvlstm_attn": (DeepConvLSTM_ATTN, "deepconvlstm_attn"),
+    "sahar": (SA_HAR, "sahar"),
+    "deepconvlstm": (DeepConvLSTM, "DeepConvLSTM"),
+    "deepconvgru": (DeepConvGRU, "DeepConvGRU"),
+}
+
+_KANBOOST_MODELS = {
+    "kanboost_mcnn": KanBoostMCNN,
+    "kanboost_deepconvlstm": KanBoostDeepConvLSTM,
+}
+
+
+def load_model_config(model_type):
+    config_name = _MODEL_CONFIG_ALIASES.get(model_type, model_type)
+    with open("configs/model.yaml") as config_file:
+        return yaml.load(config_file, Loader=yaml.FullLoader)[config_name]
+
+
 class model_builder(nn.Module):
-    """
-    
-    """
-    def __init__(self, args, input_f_channel = None):
-        super(model_builder, self).__init__()
-
+    def __init__(self, args, input_f_channel=None):
+        super().__init__()
         self.args = args
-        if input_f_channel is None:
-            f_in  = self.args.f_in
-        else:
-            f_in  = input_f_channel
+        f_in = args.f_in if input_f_channel is None else input_f_channel
 
-
-
-
-        if self.args.wavelet_filtering:
+        if args.wavelet_filtering:
             self.wave_conv = Wavelet_learnable_filter(args, f_in)
-
-
-            if self.args.wavelet_filtering_regularization:
+            if args.wavelet_filtering_regularization:
                 print("Wavelet Filtering Regularization")
-                shape      = (1, f_in, 1, 1)
-                p          = torch.zeros(shape)
-                p[0,0,0,0] = 1
-                self.register_parameter('gamma' , nn.Parameter(p))
-                # self.gamma = nn.Parameter(torch.ones(shape))
-                #self.register_buff
-		
+                gamma = torch.zeros((1, f_in, 1, 1))
+                gamma[0, 0, 0, 0] = 1
+                self.gamma = nn.Parameter(gamma)
 
+        model_type = args.model_type
+        if model_type in _CONFIGURED_MODELS or model_type == "tinyhar":
+            input_shape = (1, f_in, args.input_length, args.c_in)
 
-
-
-        if self.args.model_type == "tinyhar":
-            config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["tinyhar"]
-            self.model  = TinyHAR_Model((1,f_in, self.args.input_length, self.args.c_in ), 
-                                         self.args.num_classes,
-                                         filter_num = config["filter_num"],
-                                         cross_channel_interaction_type = self.args.cross_channel_interaction_type,    # attn  transformer  identity
-                                         cross_channel_aggregation_type = self.args.cross_channel_aggregation_type,  # filter  naive  FC
-                                         temporal_info_interaction_type = self.args.temporal_info_interaction_type,     # gru  lstm  attn  transformer  identity
-                                         temporal_info_aggregation_type = self.args.temporal_info_aggregation_type)    # naive  filter  FC )
-            print("Build the TinyHAR model!")
-        
-        elif self.args.model_type == "deepconvgru":
-            config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["deepconvgru"]
-            self.model  = DeepConvGRU((1,f_in, self.args.input_length, self.args.c_in ), 
-                                      self.args.num_classes,
-                                      self.args.filter_scaling_factor,
-                                      config,
-                                      feature_extraction_type=self.args.feature_extraction_type,)
-            print("Build the DeepConvGRU model!")
-
-        elif self.args.model_type == "kanboost":
-
-            config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["tinyhar"]
-            self.model  = KanBoost_Model((1,args.f_in, args.input_length, args.c_in ), 
-                                        args.num_classes,
-                                        filter_num = config["filter_num"],
-                                        torken_type= "identity",
-                                        grid = 5,
-                                        feature_extraction_type=args.feature_extraction_type,
-                                        cross_channel_interaction_type = args.cross_channel_interaction_type,    # attn  transformer  identity
-                                        cross_channel_aggregation_type = args.cross_channel_aggregation_type,  # filter  naive  FC
-                                        temporal_info_interaction_type = args.temporal_info_interaction_type,     # gru  lstm  attn  transformer  identity
-                                        temporal_info_aggregation_type = args.temporal_info_aggregation_type,
-                                        classifier_type=args.cls_type)    # naive  filter  FC )
-        
-        elif self.args.model_type == "kanboost_mcnn":
-            config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["mcnn"]
-            self.model  = KanBoostMCNN( 
-                    input_shape = (1,args.f_in, args.input_length, args.c_in ) ,
-                    number_class = args.num_classes, 
-                    filter_num = config["nb_filters"],
-                    feature_extraction_type  = args.feature_extraction_type,
-                    classifier_type=args.cls_type
-                    )
-        
-        elif self.args.model_type  == "kanboost_deepconvlstm":
-            config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["deepconvlstm"]
-            self.model = KanBoostDeepConvLSTM( 
-                    input_shape = (1,args.f_in, args.input_length, args.c_in ) ,
-                    number_class = args.num_classes, 
-                    filter_num = config["nb_filters"],
-                    feature_extraction_type  = args.feature_extraction_type,
-                    classifier_type=args.cls_type
-                    )
-        
-        elif self.args.model_type == "mlphar":
-            self.model  = mlphar_model(
-                ch_in=self.args.num_channels, 
-                T=args.T, 
-                tau=args.tau, 
-                d=args.dim, 
-                class_n=self.args.num_classes,
-                embeding_type=self.args.embeding_type,
-                mix_type=self.args.mix_type,
-                cls_type=self.args.cls_type,
-                torken_type= self.args.token_type
+        if model_type in _CONFIGURED_MODELS:
+            constructor, display_name = _CONFIGURED_MODELS[model_type]
+            options = {}
+            if model_type == "deepconvgru":
+                options["feature_extraction_type"] = args.feature_extraction_type
+            self.model = constructor(
+                input_shape, args.num_classes, args.filter_scaling_factor,
+                load_model_config(model_type), **options,
             )
-            print("Build the MLP_HAR model!")    
+            print(f"Build the {display_name} model!")
 
-        elif self.args.model_type == "attend":
-            config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["attend"]
-            self.model  = AttendDiscriminate((1,f_in, self.args.input_length, self.args.c_in ), 
-                                             self.args.num_classes,
-                                             self.args.filter_scaling_factor,
-                                             config)
-            print("Build the AttendDiscriminate model!")
-        elif self.args.model_type == "mcnn":
-            config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["mcnn"]
-            self.model  = MCNN((1,f_in, self.args.input_length, self.args.c_in ), 
-                                self.args.num_classes,
-                                self.args.filter_scaling_factor,
-                                config)
-            print("Build the Milti-Branch CNN model!")
-        elif self.args.model_type == "deepconvlstm_attn":
-            config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["deepconvlstm_attn"]
-            self.model  = DeepConvLSTM_ATTN((1,f_in, self.args.input_length, self.args.c_in ), 
-                                            self.args.num_classes,
-                                            self.args.filter_scaling_factor,
-                                            config)
-            print("Build the deepconvlstm_attn model!")
+        elif model_type in ("tinyhar", "kanboost"):
+            config = load_model_config(model_type)
+            options = dict(
+                filter_num=config["filter_num"],
+                cross_channel_interaction_type=args.cross_channel_interaction_type,
+                cross_channel_aggregation_type=args.cross_channel_aggregation_type,
+                temporal_info_interaction_type=args.temporal_info_interaction_type,
+                temporal_info_aggregation_type=args.temporal_info_aggregation_type,
+            )
+            if model_type == "tinyhar":
+                self.model = TinyHAR_Model(input_shape, args.num_classes, **options)
+                print("Build the TinyHAR model!")
+            else:
+                self.model = KanBoost_Model(
+                    (1, args.f_in, args.input_length, args.c_in), args.num_classes,
+                    torken_type="identity", grid=5,
+                    feature_extraction_type=args.feature_extraction_type,
+                    classifier_type=args.cls_type, **options,
+                )
 
-        elif self.args.model_type == "sahar":
-            config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["sahar"]
-            self.model  = SA_HAR((1,f_in, self.args.input_length, self.args.c_in ), 
-                                            self.args.num_classes,
-                                            self.args.filter_scaling_factor,
-                                            config)
-            print("Build the sahar model!")
+        elif model_type in _KANBOOST_MODELS:
+            config = load_model_config(model_type)
+            self.model = _KANBOOST_MODELS[model_type](
+                input_shape=(1, args.f_in, args.input_length, args.c_in),
+                number_class=args.num_classes,
+                filter_num=config["nb_filters"],
+                feature_extraction_type=args.feature_extraction_type,
+                classifier_type=args.cls_type,
+            )
 
-        elif self.args.model_type == "deepconvlstm":
-            config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["deepconvlstm"]
-            self.model  = DeepConvLSTM((1,f_in, self.args.input_length, self.args.c_in ), 
-                                       self.args.num_classes,
-                                       self.args.filter_scaling_factor,
-                                       config)
-            print("Build the DeepConvLSTM model!")
+        elif model_type == "mlphar":
+            self.model = mlphar_model(
+                ch_in=args.num_channels, T=args.T, tau=args.tau, d=args.dim,
+                class_n=args.num_classes, embeding_type=args.embeding_type,
+                mix_type=args.mix_type, cls_type=args.cls_type, torken_type=args.token_type,
+            )
+            print("Build the MLP_HAR model!")
+
         else:
             self.model = Identity()
             print("Build the None model!")
 
-
-    def forward(self,x):
-        #if self.first_conv ：
-        #    x = self.pre_conv(x)
-
+    def forward(self, x):
         if self.args.wavelet_filtering:
             x = self.wave_conv(x)
             if self.args.wavelet_filtering_regularization:
                 x = x * self.gamma
-        y = self.model(x)
-        return y
-
-
-
-
-
-
-
-
-
-"""
-from models.crossatten.model import Cross_TS,TSTransformer_Basic
-from models.deepconvlstm import DeepConvLSTM
-from models.SA_HAR import SA_HAR
-from models.deepconvlstm_attn import DeepConvLSTM_ATTN
-from models.Attend import AttendDiscriminate
-from models.Attend_new import AttendDiscriminate_new
-from models.CNN_freq import CNN_Freq_Model
-from models.CNN_LSTM_FREQ import CNN_LSTM_FREQ_Model
-from models.CNN_LSTM_TIME import CNN_LSTM_TIME_Model
-from models.CNN_LSTM_TIME_FREQ import CNN_LSTM_CROSS_Model
-from models.CFC import CFC_Model
-from models.CFC_V1 import CFC_V1_Model
-from models.CFC_V2 import CFC_V2_Model
-from models.CFC_V3 import CFC_V3_Model
-from models.CFC_V4 import CFC_V4_Model
-from models.TinyHAR import TinyHAR_Model
-        if self.args.model_type in ["time","freq","cross"]:
-            model  = Cross_TS(self.args)
-            print("Build the conv_TS model!")
-        elif self.args.model_type == "basic":
-            model  = TSTransformer_Basic(self.args)
-            print("Build the basic TS model!")
-        elif self.args.model_type == "deepconvlstm":
-            model  = DeepConvLSTM(self.args.c_in, self.args.num_classes)
-            print("Build the DeepConvLSTM model!")
-        elif self.args.model_type == "sahar":
-            model  = SA_HAR(self.args.c_in, self.args.input_length, self.args.num_classes)
-            print("Build the SA_HAR model!")
-        elif self.args.model_type == "deepconvlstm_attn":
-            model  = DeepConvLSTM_ATTN(self.args.c_in, self.args.num_classes)
-            print("Build the deepconvlstm_attn model!")
-        elif self.args.model_type == "attend":
-            model  = AttendDiscriminate(self.args.c_in, self.args.num_classes)
-            print("Build the AttendDiscriminate model!")
-        elif self.args.model_type == "attend_new":
-            model  = AttendDiscriminate_new(self.args.c_in, self.args.num_classes)
-            print("Build the AttendDiscriminate_new model!")
-        elif self.args.model_type == "cnn_freq":
-            model  = CNN_Freq_Model((1,self.args.c_in, self.args.sampling_freq, self.args.input_length ), self.args.num_classes)
-            print("Build the CNN_Freq_Model model!")		
-        elif self.args.model_type == "cnn_lstm_freq":
-            model  = CNN_LSTM_FREQ_Model((self.args.input_length,self.args.sampling_freq ), self.args.num_classes)
-            print("Build the CNN_LSTM_FREQ_Model model!")					
-        elif self.args.model_type == "cnn_lstm_time":
-            model  = CNN_LSTM_TIME_Model((self.args.input_length, self.args.c_in ), self.args.num_classes)
-            print("Build the CNN_LSTM_TIME_Model model!")		
-        elif self.args.model_type == "cnn_lstm_cross":
-            model  = CNN_LSTM_CROSS_Model((self.args.input_length, self.args.c_in ),(self.args.input_length,self.args.sampling_freq ), self.args.num_classes)
-            print("Build the CNN_LSTM_CROSS_Model model!")
-        elif self.args.model_type == "cfc":
-            model  = CFC_Model((1,self.args.f_in, self.args.input_length, self.args.c_in ), self.args.num_classes)
-            print("Build the CFC model!")
-        elif self.args.model_type == "cfcv1":
-            model  = CFC_V1_Model((1,self.args.f_in, self.args.input_length, self.args.c_in ), self.args.num_classes)
-            print("Build the CFC_V1_Model model!")
-        elif self.args.model_type == "cfcv2":
-            model  = CFC_V2_Model((1,self.args.f_in, self.args.input_length, self.args.c_in ), self.args.num_classes)
-            print("Build the CFC_V2_Model model!")		
-        elif self.args.model_type == "cfcv3":
-            model  = CFC_V3_Model((1,self.args.f_in, self.args.input_length, self.args.c_in ), self.args.num_classes)
-            print("Build the CFC_V3_Model model!")
-        elif self.args.model_type == "cfcv4":
-            model  = CFC_V4_Model((1,self.args.f_in, self.args.input_length, self.args.c_in ), self.args.num_classes)
-            print("Build the CFC_V4_Model model!")
-
-
-        elif self.args.model_type == "tinyhar":
-            model  = TinyHAR_Model((1,self.args.f_in, self.args.input_length, self.args.c_in ), 
-                                   self.args.num_classes,
-                                   cross_channel_interaction_type = self.args.cross_channel_interaction_type,    # attn  transformer  identity
-                                   cross_channel_aggregation_type = self.args.cross_channel_aggregation_type,  # filter  naive  FC
-                                   temporal_info_interaction_type = self.args.temporal_info_interaction_type,     # gru  lstm  attn  transformer  identity
-                                   temporal_info_aggregation_type = self.args.temporal_info_aggregation_type)    # naive  filter  FC )
-            print("Build the TinyHAR_Model model!")	
-			
-        else:
-            raise NotImplementedError
-"""
+        return self.model(x)

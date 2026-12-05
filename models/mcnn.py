@@ -1,40 +1,7 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-
-class ConvBlock(nn.Module):
-    """
-    Normal convolution block
-    """
-    def __init__(self, filter_width, input_filters, nb_filters, dilation, batch_norm):
-        super(ConvBlock, self).__init__()
-        self.filter_width = filter_width
-        self.input_filters = input_filters
-        self.nb_filters = nb_filters
-        self.dilation = dilation
-        self.batch_norm = batch_norm
-
-        self.conv1 = nn.Conv2d(self.input_filters, self.nb_filters, (self.filter_width, 1), dilation=(self.dilation, 1))
-        self.relu = nn.ReLU(inplace=True)
-        self.conv2 = nn.Conv2d(self.nb_filters, self.nb_filters, (self.filter_width, 1), dilation=(self.dilation, 1), stride=(2,1))
-        if self.batch_norm:
-            self.norm1 = nn.BatchNorm2d(self.nb_filters)
-            self.norm2 = nn.BatchNorm2d(self.nb_filters)
-
-    def forward(self, x):
-        out = self.conv1(x)
-        out = self.relu(out)
-        if self.batch_norm:
-            out = self.norm1(out)
-
-        out = self.conv2(out)
-        out = self.relu(out)
-        if self.batch_norm:
-            out = self.norm2(out)
-
-        return out
-
-
+from models.deepconvlstm import ConvBlock
 
 
 class MCNN(nn.Module):
@@ -63,8 +30,7 @@ class MCNN(nn.Module):
         self.filter_width   = config["filter_width"]
         self.drop_prob      = config["drop_prob"]
 
-        
-        
+
         self.nb_channels = input_shape[3]
         self.nb_classes = nb_classes
 

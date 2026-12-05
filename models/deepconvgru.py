@@ -1,48 +1,8 @@
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
+from models.fan import FANLayer
 
-class FANLayer(nn.Module):
-    
-    def __init__(self, input_dim, output_dim, p_ratio=0.25, activation="gelu", use_p_bias=True):
-        super(FANLayer, self).__init__()
-        
-        # Ensure the p_ratio is within a valid range
-        assert 0 <= p_ratio <= 0.5, "p_ratio must be between 0 and 0.5"
-        
-        self.p_ratio = p_ratio
-        p_output_dim = int(output_dim * self.p_ratio)
-        g_output_dim = output_dim - p_output_dim * 2  # Account for cosine and sine terms
-        
 
-        self.input_linear = nn.Linear(input_dim, p_output_dim+g_output_dim, bias=use_p_bias)
-        
-        self.fused_dims = (p_output_dim, g_output_dim)
-        
-        # Set the activation function
-        if isinstance(activation, str):
-            self.activation = getattr(F, activation)
-        else:
-            self.activation = activation if activation else lambda x: x
-
-    def forward(self, x):
-        """
-        Args:
-            x (Tensor): Input tensor of shape (batch_size, input_dim).
-        
-        Returns:
-            Tensor: Output tensor of shape (batch_size, output_dim), after applying the FAN layer.
-        """
-        pg = self.input_linear(x)
-        
-        p, g = pg.split(self.fused_dims, dim=-1)
-        
-        # Concatenate cos(p), sin(p), and activated g along the last dimension
-        output = torch.cat((torch.cos(p), torch.sin(p), self.activation(g)), dim=-1)
-        
-        return output
-
-### Following code is DeepConvGRU (TinyHAR++), now comment out (line 6 to line 255) for an ablation study. 
 class DepthwiseSeparableConv(nn.Module):
     def __init__(self, in_channels, out_channels, kernel_size, dilation=1):
         super(DepthwiseSeparableConv, self).__init__()

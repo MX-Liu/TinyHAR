@@ -115,18 +115,31 @@ uschad:
 #   T: 9
 #   Tau: 11
 
+# pamap2:
+#   filename: "PAMAP2_Dataset/Protocol"
+#   sampling_freq: 33
+#   num_classes: 12
+#   # num_channels: 6
+#   num_channels: 3
+#   pos_select: ["hand"]
+#   # sensor_select: ["acc","gyro"]
+#   sensor_select: ["acc"]
+#   window_seconds: 3
+#   T: 9
+#   Tau: 11
+
 pamap2:
   filename: "PAMAP2_Dataset/Protocol"
-  sampling_freq: 33
+  sampling_freq: 50
   num_classes: 12
   # num_channels: 6
   num_channels: 3
   pos_select: ["hand"]
   # sensor_select: ["acc","gyro"]
   sensor_select: ["acc"]
-  window_seconds: 3
-  T: 9
-  Tau: 11
+  window_seconds: 2.56
+  T: 8
+  Tau: 16
 
 
 # rw:
@@ -282,12 +295,10 @@ imp:
 recgym:
   filename: "RecGym_Dataset"
   sampling_freq: 20
-  num_classes: 6
-  # num_channels: 6
+  num_classes: 12
   num_channels: 3
-  pos_select: ["rightarm"]
-  # sensor_select: ["acc","gyro"]
+  pos_select: ["wrist"]
   sensor_select: ["acc"]
-  window_seconds: 2.56
-  T: 8
-  Tau: 16
+  window_seconds: 2.55
+  T: 3
+  Tau: 17

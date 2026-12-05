@@ -1,94 +1,33 @@
-from torch.utils.data import Dataset
-import torch
-import numpy as np
 import os
 import pickle
-from tqdm import tqdm
-#from dataloaders.utils import PrepareWavelets,FiltersExtention
-# ----------------- har -----------------
-"""
-from .dataloader_uci_har import UCI_HAR_DATA
-from .dataloader_daphnet_har import Daphnet_HAR_DATA
-from .dataloader_pamap2_har import PAMAP2_HAR_DATA
-from .dataloader_opportunity_har import Opportunity_HAR_DATA
-from .dataloader_wisdm_har import WISDM_HAR_DATA
-from .dataloader_dsads_har import DSADS_HAR_DATA
-from .dataloader_sho_har import SHO_HAR_DATA
-from .dataloader_complexHA_har import ComplexHA_HAR_DATA
-from .dataloader_mhealth_har import Mhealth_HAR_DATA
-from .dataloader_motion_sense_har import MotionSense_HAR_DATA
-from .dataloader_usc_had_har import USC_HAD_HAR_DATA
-from .dataloader_skoda_r_har import SkodaR_HAR_DATA
-from .dataloader_skoda_l_har import SkodaL_HAR_DATA
-from .dataloader_single_chest_har import Single_Chest_HAR_DATA
-from .dataloader_HuGaDBV2_har import HuGaDBV2_HAR_DATA
-from .dataloader_utd_mhad_w_har import UTD_MHAD_W_HAR_DATA
-from .dataloader_utd_mhad_t_har import UTD_MHAD_T_HAR_DATA
-from .dataloader_synthetic_har import SYNTHETIC_HAR_DATA
-from .dataloader_unimib_har import UNIMIB_HAR_DATA
-from .dataloader_hhar_har import HHAR_HAR_DATA
-from .dataloader_ward_har import WARD_HAR_DATA
-data_dict = {"ucihar" : UCI_HAR_DATA,
-             "daphnet" : Daphnet_HAR_DATA,
-             "pamap2" : PAMAP2_HAR_DATA,
-             "oppo"  : Opportunity_HAR_DATA,
-             "wisdm" : WISDM_HAR_DATA,
-             "dsads" : DSADS_HAR_DATA,
-             "sho" : SHO_HAR_DATA,
-             "complexha" : ComplexHA_HAR_DATA,
-             "mhealth" : Mhealth_HAR_DATA,
-             "motionsense" : MotionSense_HAR_DATA,
-             "uschad" : USC_HAD_HAR_DATA,
-             "skodar" : SkodaR_HAR_DATA,
-             "skodal" : SkodaL_HAR_DATA,
-             "singlechest" : Single_Chest_HAR_DATA,
-             "hugadbv2" : HuGaDBV2_HAR_DATA,
-             "utdmhadw" : UTD_MHAD_W_HAR_DATA,
-             "utdmhadt" : UTD_MHAD_T_HAR_DATA,
-             "synthetic_1" : SYNTHETIC_HAR_DATA,
-             "synthetic_2" : SYNTHETIC_HAR_DATA,
-             "synthetic_3" : SYNTHETIC_HAR_DATA,
-             "synthetic_4" : SYNTHETIC_HAR_DATA,
-             "unimib"   : UNIMIB_HAR_DATA,
-             "hhar"     : HHAR_HAR_DATA,
-             "ward"     : WARD_HAR_DATA,
-             "emg"      : emg_DATA,
-             "mithib"   : MITBIH_HAR_DATA,
-             "imp"     : imp_DATA}
 
-"""
-from .dataloader_HAPT_har import HAPT_HAR_DATA
-from .dataloader_EAR_har  import EAR_HAR_DATA
-from .dataloader_RW_har import REAL_WORLD_HAR_DATA
-from .dataloader_OPPO_har import Opportunity_HAR_DATA
-from .dataloader_PAMAP_har import PAMAP2_HAR_DATA
-from .dataloader_SKODAR_har import SkodaR_HAR_DATA
-from .dataloader_DSADS_har import DSADS_HAR_DATA
-from .dataloader_DG_har import Daphnet_HAR_DATA
-from .dataloader_USCHAD_har import USC_HAD_HAR_DATA
-from .dataloader_WISDM_har import WISDM_HAR_DATA
-from .dataloader_motion_sense_har import MotionSense_HAR_DATA
-from .dataloader_mhealth_har import Mhealth_HAR_DATA
+import numpy as np
+import torch
+from torch.utils.data import Dataset
+
 from .dataloader_RECGYM_har import RECGYM_HAR_DATA
+from .dataloader_RW_har import REAL_WORLD_HAR_DATA
 from .dataloader_emg_har import emg_DATA
-from .dataloader_mitbih_har import MITBIH_HAR_DATA
 from .dataloader_imp_har import imp_DATA
-data_dict = {"hapt"  : HAPT_HAR_DATA,
-             "ear"   : EAR_HAR_DATA,
-             "oppo"  : Opportunity_HAR_DATA,
-             "rw"    : REAL_WORLD_HAR_DATA,
-             "pamap2": PAMAP2_HAR_DATA,
-             "skodar": SkodaR_HAR_DATA,
-             "dsads" : DSADS_HAR_DATA,
-             "dg"    : Daphnet_HAR_DATA,
-             "uschad": USC_HAD_HAR_DATA,
-             "wisdm" : WISDM_HAR_DATA,
-             "motionsense" : MotionSense_HAR_DATA,
-             "mhealth" : Mhealth_HAR_DATA,
-             "recgym" : RECGYM_HAR_DATA,
-             "emg"      : emg_DATA,
-             "mitbih"   : MITBIH_HAR_DATA,
-             "imp"     : imp_DATA}
+from .dataloader_mitbih_har import MITBIH_HAR_DATA
+
+
+data_dict = {
+    "rw": REAL_WORLD_HAR_DATA,
+    "recgym": RECGYM_HAR_DATA,
+    "emg": emg_DATA,
+    "mitbih": MITBIH_HAR_DATA,
+    "imp": imp_DATA,
+}
+
+
+def resolve_dataset_source(name, source="auto"):
+    if source == "auto":
+        return "legacy" if name in data_dict else "whar"
+    if source == "legacy" and name not in data_dict:
+        raise ValueError(f"{name!r} has no legacy loader. Use --dataset-source whar or auto.")
+    return source
+
 
 class data_set(Dataset):
     def __init__(self, args, dataset, flag):
@@ -168,57 +107,31 @@ class data_set(Dataset):
 
 
     def __getitem__(self, index):
-        #print(index)
         index = self.window_index[index]
-        start_index = self.slidingwindows[index][1]
-        end_index = self.slidingwindows[index][2]
+        _, start, end = self.slidingwindows[index]
+        label = self.class_transform[self.data_y.iloc[start:end].mode().loc[0]]
+        representation = self.args.representation_type
 
-        if self.args.representation_type == "time":
+        if representation != "freq":
+            sensor_data = self.data_x.iloc[start:end, 1:-1]
+            if self.args.sample_wise == True:
+                sensor_data = sensor_data.apply(
+                    lambda x: (x - np.mean(x)) / (np.max(x) - np.min(x))
+                )
+            sample_time = sensor_data.to_numpy()
+            if representation == "time":
+                return torch.from_numpy(sample_time[None, ...]).to(torch.float32), label, label
 
-            if self.args.sample_wise ==True:
-                sample_x = np.array(self.data_x.iloc[start_index:end_index, 1:-1].apply(lambda x: (x - np.mean(x)) / (np.max(x) - np.min(x))))
-            else:
-                sample_x = self.data_x.iloc[start_index:end_index, 1:-1].values
-
-            sample_y = self.class_transform[self.data_y.iloc[start_index:end_index].mode().loc[0]]
-            #print(sample_x.shape)
-
-
-            sample_x = np.expand_dims(sample_x,0)
-            #print(sample_x.shape)
-            sample_x = torch.from_numpy(sample_x).to(torch.float32)
-            return sample_x, sample_y,sample_y
-
-        elif self.args.representation_type == "freq":
-
-            if self.load_all:
-                    sample_x = self.data_freq[self.freq_file_name[index]]
-            else:
-                with open(os.path.join(self.freq_path,"{}.pickle".format(self.freq_file_name[index])), 'rb') as handle:
-                    sample_x = pickle.load(handle)
-
-            sample_y = self.class_transform[self.data_y.iloc[start_index:end_index].mode().loc[0]]
-
-            return sample_x, sample_y,sample_y
-
+        filename = self.freq_file_name[index]
+        if self.load_all:
+            sample_freq = self.data_freq[filename]
         else:
+            with open(os.path.join(self.freq_path, f"{filename}.pickle"), "rb") as handle:
+                sample_freq = pickle.load(handle)
 
-            if self.args.sample_wise ==True:
-                sample_ts_x = np.array(self.data_x.iloc[start_index:end_index, 1:-1].apply(lambda x: (x - np.mean(x)) / (np.max(x) - np.min(x))))
-            else:
-                sample_ts_x = self.data_x.iloc[start_index:end_index, 1:-1].values
-
-
-            if self.load_all:
-                    sample_fq_x = self.data_freq[self.freq_file_name[index]]
-            else:
-                with open(os.path.join(self.freq_path,"{}.pickle".format(self.freq_file_name[index])), 'rb') as handle:
-                    sample_fq_x = pickle.load(handle)
-
-            sample_y = self.class_transform[self.data_y.iloc[start_index:end_index].mode().loc[0]]
-
-
-            return sample_ts_x, sample_fq_x , sample_y
+        if representation == "freq":
+            return sample_freq, label, label
+        return sample_time, sample_freq, label
 
     def __len__(self):
         return len(self.window_index)

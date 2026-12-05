@@ -16,3 +16,4 @@ timm
 transforms3d
 torchsummary
 future
+wandb>=0.19

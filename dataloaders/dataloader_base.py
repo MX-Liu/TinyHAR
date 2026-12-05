@@ -1,12 +1,11 @@
 import pandas as pd
 import numpy as np
 import os
-import random
 import pywt
 import pickle
+from tempfile import NamedTemporaryFile
 from tqdm import tqdm
 import torch
-from random import sample
 from dataloaders.utils import Normalizer,components_selection_one_signal,mag_3_signals,PrepareWavelets,FiltersExtention
 from sklearn.utils import class_weight
 from skimage.transform import resize
@@ -53,10 +52,11 @@ class BASE_DATA():
         self.window_save_path       = args.window_save_path
         self.data_name              = args.data_name
 
-        window_save_path = os.path.join(self.window_save_path,self.data_name)
-        if not os.path.exists(window_save_path):
-            os.mkdir(window_save_path)
-        self.window_save_path       = window_save_path
+        self.cache_name = self.data_name
+        if self.data_name == "recgym":
+            self.cache_name = "recgym_" + "_".join(sorted(self.positions))
+        self.window_save_path = os.path.join(self.window_save_path, self.cache_name)
+        os.makedirs(self.window_save_path, exist_ok=True)
         self.representation_type    = args.representation_type
         #assert self.data_name in []
         self.freq                   = args.sampling_freq  
@@ -117,7 +117,7 @@ class BASE_DATA():
         # ======================= Generate the Sliding window for Train/Test =================================
         # train/test is different by the sliding step.
         self.train_slidingwindows = self.get_the_sliding_index(self.data_x.copy(), self.data_y.copy(), "train")
-        if self.exp_mode not in ["SOCV","FOCV"]:
+        if self.exp_mode not in ["SOCV", "FOCV"] or self.representation_type in ["freq", "time_freq"]:
             self.test_slidingwindows  = self.get_the_sliding_index(self.data_x.copy(), self.data_y.copy(), "test")
 
 
@@ -142,14 +142,6 @@ class BASE_DATA():
         if self.exp_mode in ["SOCV","FOCV"]:
             self.num_of_cv = 5
             self.index_of_cv = 0
-            self.step = int(len(self.train_slidingwindows)/self.num_of_cv)
-            self.window_index_list = list(np.arange(len(self.train_slidingwindows)))
-            random.shuffle(self.window_index_list)
-            if self.datanorm_type is not None:
-                self.normalized_data_x = self.normalization(self.data_x.copy())
-            else:
-                self.normalized_data_x = self.data_x.copy()
-
         elif self.exp_mode == "LOCV":
             self.num_of_cv = len(self.LOCV_keys)
             self.index_of_cv = 0
@@ -158,122 +150,105 @@ class BASE_DATA():
             self.num_of_cv = 1
 
     def update_train_val_test_keys(self):
-        """
-        It should be called at the begin of each iteration
-        it will update:
-        1. train_window_index
-        2. vali_window_index
-        3. test_window_index
-        it will also:
-        normalize the data , because each iteration uses different training data
-        calculate the weights of each class
-        """
+        """Assign raw sample blocks to a split before selecting complete windows."""
         if self.exp_mode in ["Given", "LOCV"]:
             if self.exp_mode == "LOCV":
-                print("Leave one Out Experiment : The {} Part as the test".format(self.index_of_cv+1))
-
-                self.test_keys =  self.LOCV_keys[self.index_of_cv]
+                self.test_keys = self.LOCV_keys[self.index_of_cv]
                 self.train_keys = [key for key in self.all_keys if key not in self.test_keys]
-                # update the index_of_cv for the next iteration
-                self.index_of_cv = self.index_of_cv + 1
+                self.index_of_cv += 1
 
-            # Normalization the data
-            if self.datanorm_type is not None:
-                train_vali_x = pd.DataFrame()
-                for sub in self.train_keys:
-                    temp = self.data_x[self.data_x[self.split_tag]==sub]
-                    train_vali_x = pd.concat([train_vali_x,temp])
+            split_keys = self.data_x[self.split_tag]
+            test_rows = split_keys.isin(self.test_keys).to_numpy()
+            available_keys = set(split_keys.unique())
+            development_keys = [
+                key for key in self.train_keys if key in available_keys and key not in self.test_keys
+            ]
+            validation_keys = []
+            if self.exp_mode == "Given":
+                validation_keys = [
+                    key for key in self.vali_keys if key in available_keys and key not in self.test_keys
+                ]
+            if not validation_keys and len(development_keys) > 1:
+                count = max(1, round(len(development_keys) * (1 - self.train_vali_quote)))
+                count = min(count, len(development_keys) - 1)
+                offset = 0
+                if self.exp_mode == "LOCV":
+                    offset = (self.index_of_cv - 1) % len(development_keys)
+                rotated_keys = development_keys[offset:] + development_keys[:offset]
+                validation_keys = rotated_keys[:count]
 
-                test_x = pd.DataFrame()
-                for sub in self.test_keys:
-                    temp = self.data_x[self.data_x[self.split_tag]==sub]
-                    test_x = pd.concat([test_x,temp])
+            development_rows = split_keys.isin(development_keys).to_numpy()
+            split = np.full(len(self.data_x), -1, dtype=np.int8)
+            split[development_rows] = 0
+            split[split_keys.isin(validation_keys).to_numpy()] = 1
+            split[test_rows] = 2
+            if not validation_keys:
+                # A single development split key needs a chronological validation block.
+                recording_ids = self.data_x["sub_id"].to_numpy()
+                changes = np.flatnonzero(recording_ids[1:] != recording_ids[:-1]) + 1
+                boundaries = np.r_[0, changes, len(split)]
+                for start, end in zip(boundaries[:-1], boundaries[1:]):
+                    if split[start] == 0:
+                        self._split_development_block(split, start, end)
+            test_windows = self.test_slidingwindows
 
-            
-                train_vali_x, test_x = self.normalization(train_vali_x, test_x)
-
-                self.normalized_data_x = pd.concat([train_vali_x,test_x])
-                self.normalized_data_x.sort_index(inplace=True)
-            else:
-                self.normalized_data_x = self.data_x.copy()
-
-
-            # 根据test的keys  筛选出 window的第一个element有哪些
-            all_test_keys = []
-            if self.split_tag == "sub":
-                for sub in self.test_keys:
-                    all_test_keys.extend(self.sub_ids_of_each_sub[sub])
-            else:
-                all_test_keys = self.test_keys.copy()
-
-
-
-
-            # -----------------test_window_index---------------------
-            test_file_name = os.path.join(self.window_save_path,
-                                          "{}_droptrans_{}_windowsize_{}_{}_test_ID_{}.pickle".format(self.data_name, 
-                                                                                                      self.drop_transition,
-                                                                                                      self.exp_mode,
-                                                                                                      self.windowsize, 
-                                                                                                      self.index_of_cv-1))
-            if os.path.exists(test_file_name):
-                with open(test_file_name, 'rb') as handle:
-                    self.test_window_index = pickle.load(handle)
-            else:
-                self.test_window_index = []
-                for index, window in enumerate(self.test_slidingwindows):
-                    sub_id = window[0]
-                    if sub_id in all_test_keys:
-                        self.test_window_index.append(index)
-                with open(test_file_name, 'wb') as handle:
-                    pickle.dump(self.test_window_index, handle, protocol=pickle.HIGHEST_PROTOCOL)
-
-            # -----------------train_vali_window_index---------------------
-
-            train_file_name = os.path.join(self.window_save_path,
-                                           "{}_droptrans_{}_windowsize_{}_{}_train_ID_{}.pickle".format(self.data_name, 
-                                                                                                        self.drop_transition,
-                                                                                                        self.exp_mode,
-                                                                                                        self.windowsize, 
-                                                                                                        self.index_of_cv-1))
-            if os.path.exists(train_file_name):
-                with open(train_file_name, 'rb') as handle:
-                    train_vali_window_index = pickle.load(handle)
-            else:
-                train_vali_window_index = []
-                for index, window in enumerate(self.train_slidingwindows):
-                    sub_id = window[0]
-                    if sub_id not in all_test_keys:
-                        train_vali_window_index.append(index)
-                with open(train_file_name, 'wb') as handle:
-                    pickle.dump(train_vali_window_index, handle, protocol=pickle.HIGHEST_PROTOCOL)
-
-            random.shuffle(train_vali_window_index)
-            self.train_window_index = train_vali_window_index[:int(self.train_vali_quote*len(train_vali_window_index))]
-            self.vali_window_index = train_vali_window_index[int(self.train_vali_quote*len(train_vali_window_index)):]
-
-        elif self.exp_mode in ["SOCV","FOCV"]:
-            print("Overlapping random Experiment : The {} Part as the test".format(self.index_of_cv+1))
-            start = self.index_of_cv * self.step
-            if self.index_of_cv < self.num_of_cv-1:
-                end = (self.index_of_cv+1) * self.step
-            else:
-                end = len(self.train_slidingwindows)
-
-            train_vali_index = self.window_index_list[0:start] + self.window_index_list[end:len(self.window_index_list)]
-            self.test_window_index = self.window_index_list[start:end] 
-            # copy shuffle
-            self.train_window_index = train_vali_index[:int(self.train_vali_quote*len(train_vali_index))]
-            self.vali_window_index = train_vali_index[int(self.train_vali_quote*len(train_vali_index)):]
-
-            self.index_of_cv = self.index_of_cv + 1
-
-
+        elif self.exp_mode in ["SOCV", "FOCV"]:
+            # SkodaR has one recording. Hold out a contiguous block in each fold.
+            boundaries = np.linspace(0, len(self.data_x), self.num_of_cv + 1, dtype=int)
+            start, end = boundaries[self.index_of_cv:self.index_of_cv + 2]
+            self.index_of_cv += 1
+            split = np.full(len(self.data_x), 2, dtype=np.int8)
+            self._split_development_block(split, 0, start)
+            self._split_development_block(split, end, len(split))
+            test_windows = self.train_slidingwindows
         else:
-            raise NotImplementedError
+            raise NotImplementedError(self.exp_mode)
 
+        # A window must start and end in the same contiguous split block.
+        recording_ids = self.data_x["sub_id"].to_numpy()
+        blocks = np.r_[0, np.cumsum(
+            (split[1:] != split[:-1]) | (recording_ids[1:] != recording_ids[:-1])
+        )]
+        self.train_window_index = []
+        self.vali_window_index = []
+        for index, (_, start, end) in enumerate(self.train_slidingwindows):
+            if blocks[start] == blocks[end - 1]:
+                if split[start] == 0:
+                    self.train_window_index.append(index)
+                elif split[start] == 1:
+                    self.vali_window_index.append(index)
+        self.test_window_index = [
+            index for index, (_, start, end) in enumerate(test_windows)
+            if split[start] == 2 and blocks[start] == blocks[end - 1]
+        ]
+        for name, indices in (
+            ("training", self.train_window_index),
+            ("validation", self.vali_window_index),
+            ("test", self.test_window_index),
+        ):
+            if not indices:
+                raise ValueError(f"{self.data_name}: no complete {name} windows in this fold")
+
+        self.normalized_data_x = self.data_x.copy()
+        if self.datanorm_type is not None:
+            train_rows = split == 0
+            train_x, held_out_x = self.normalization(
+                self.data_x.loc[train_rows], self.data_x.loc[~train_rows]
+            )
+            self.normalized_data_x = pd.concat([train_x, held_out_x]).sort_index()
         self.act_weights = self.update_classes_weight()
 
+    def _split_development_block(self, split, start, end):
+        length = end - start
+        # Allow for the sliding-window stride when reserving a validation tail.
+        min_block = self.windowsize + max(1, self.windowsize // 2) - 1
+        if length < 2 * min_block:
+            split[start:end] = 0
+            return
+        train_length = int(length * self.train_vali_quote)
+        boundary = start + min(max(train_length, min_block), length - min_block)
+        split[start:boundary] = 0
+        split[boundary:end] = 1
 
     def update_classes_weight(self):
         class_transform = {x: i for i, x in enumerate(self.no_drop_activites)}
@@ -289,9 +264,10 @@ class BASE_DATA():
         y_of_all_windows = np.array(y_of_all_windows)
 
 
-        target_count = np.array([np.sum(y_of_all_windows == label) for label in set(y_of_all_windows)])
-        weight_target = 1.0 / target_count
-        weight_samples = np.array([weight_target[t] for t in y_of_all_windows])
+        target_count = np.bincount(y_of_all_windows, minlength=len(class_transform))
+        weight_target = np.zeros(len(target_count), dtype=float)
+        np.divide(1.0, target_count, out=weight_target, where=target_count > 0)
+        weight_samples = weight_target[y_of_all_windows]
         weight_samples = torch.from_numpy(weight_samples)
         weight_samples = weight_samples.double()
 
@@ -398,17 +374,13 @@ class BASE_DATA():
         Each window consists of three parts: sub_ID , start_index , end_index
         The sub_ID ist used for train test split, if the subject train test split is applied
         """
-        if os.path.exists(os.path.join(self.window_save_path,
-                                       "{}_{}_drop_trans_{}_windowsize{}.pickle".format(self.data_name, 
-                                                                                        flag, 
-                                                                                        self.drop_transition,
-                                                                                        self.windowsize))):
+        cache_path = os.path.join(
+            self.window_save_path,
+            f"{self.data_name}_{flag}_drop_trans_{self.drop_transition}_windowsize{self.windowsize}.pickle",
+        )
+        if os.path.exists(cache_path):
             print("-----------------------Sliding file are generated -----------------------")
-            with open(os.path.join(self.window_save_path,
-                                   "{}_{}_drop_trans_{}_windowsize{}.pickle".format(self.data_name, 
-                                                                                    flag, 
-                                                                                    self.drop_transition,
-                                                                                    self.windowsize)), 'rb') as handle:
+            with open(cache_path, "rb") as handle:
                 window_index = pickle.load(handle)
         else:
             print("----------------------- Get the Sliding Window -------------------")
@@ -425,10 +397,10 @@ class BASE_DATA():
             windowsize   = self.windowsize
 
             if flag == "train":
-                displacement = int(0.5 * self.windowsize)
+                displacement = max(1, self.windowsize // 2)
                 #drop_for_augmentation = int(0.2 * self.windowsize)
             elif flag == "test":
-                displacement = int(0.5 * self.windowsize)
+                displacement = max(1, self.windowsize // 2)
                 #drop_for_augmentation = 1
 
             window_index = []
@@ -448,19 +420,26 @@ class BASE_DATA():
                     start = start + displacement
                     end   = start + windowsize
 
-            with open(os.path.join(self.window_save_path,"{}_{}_drop_trans_{}_windowsize{}.pickle".format(self.data_name, flag, self.drop_transition,windowsize)), 'wb') as handle:
-                pickle.dump(window_index, handle, protocol=pickle.HIGHEST_PROTOCOL)
+            with NamedTemporaryFile(dir=self.window_save_path, delete=False) as handle:
+                temp_path = handle.name
+                try:
+                    pickle.dump(window_index, handle, protocol=pickle.HIGHEST_PROTOCOL)
+                    handle.close()
+                    os.replace(temp_path, cache_path)
+                finally:
+                    if os.path.exists(temp_path):
+                        os.unlink(temp_path)
 
         return window_index
 
 
     def genarate_spectrogram(self, flag="train"):
-        save_path = os.path.join(self.freq_save_path,self.data_name)
+        save_path = os.path.join(self.freq_save_path, self.cache_name)
         if not os.path.exists(save_path):
             os.mkdir(save_path)
 
         if flag == "train":
-            displacement = int(0.5 * self.windowsize)
+            displacement = max(1, self.windowsize // 2)
             slidingwindows = self.train_slidingwindows
             self.train_freq_path = os.path.join(save_path,"diff_{}_window_{}_step_{}_drop_trans_{}".format(self.difference, self.windowsize,displacement, self.drop_transition))
             freq_path = self.train_freq_path

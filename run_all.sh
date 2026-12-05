@@ -1,3 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+
 # #experiment on 3 layer kan
 
 # #proposed
@@ -1110,20 +1114,4 @@
 # ./run.sh --modality imu_mix --model mlphar --seed 5 --embeding_type fan --mix_type linear --cls_type larctankan
 
 
-./run.sh --modality full_mix --model deepconvgru --seed 1 --feature_extraction_type conv
-./run.sh --modality full_mix --model deepconvgru --seed 2 --feature_extraction_type conv
-./run.sh --modality full_mix --model deepconvgru --seed 3 --feature_extraction_type conv
-./run.sh --modality full_mix --model deepconvgru --seed 4 --feature_extraction_type conv
-./run.sh --modality full_mix --model deepconvgru --seed 5 --feature_extraction_type conv
-
-./run.sh --modality full_mix --model deepconvgru --seed 1 --feature_extraction_type linear
-./run.sh --modality full_mix --model deepconvgru --seed 2 --feature_extraction_type linear
-./run.sh --modality full_mix --model deepconvgru --seed 3 --feature_extraction_type linear
-./run.sh --modality full_mix --model deepconvgru --seed 4 --feature_extraction_type linear
-./run.sh --modality full_mix --model deepconvgru --seed 5 --feature_extraction_type linear
-
-./run.sh --modality full_mix --model deepconvgru --seed 1 --feature_extraction_type fan
-./run.sh --modality full_mix --model deepconvgru --seed 2 --feature_extraction_type fan
-./run.sh --modality full_mix --model deepconvgru --seed 3 --feature_extraction_type fan
-./run.sh --modality full_mix --model deepconvgru --seed 4 --feature_extraction_type fan
-./run.sh --modality full_mix --model deepconvgru --seed 5 --feature_extraction_type fan
+exec ./run.sh --sweep --modality full_mix --model deepconvgru "$@"

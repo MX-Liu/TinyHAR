@@ -8,9 +8,7 @@ import numpy as np
 import time
 from dataloaders import data_dict,data_set
 from sklearn.metrics import confusion_matrix
-import yaml
-# import models
-from models.model_builder import model_builder
+from models.model_builder import load_model_config, model_builder
 
 from torch.utils.data.sampler import WeightedRandomSampler
 from sklearn.metrics import accuracy_score
@@ -25,8 +23,9 @@ import os
 
 
 class Exp(object):
-    def __init__(self, args):
+    def __init__(self, args, dataset=None):
         self.args = args
+        self.dataset = dataset
 
         # set the device
         self.device = self.acquire_device()
@@ -44,7 +43,6 @@ class Exp(object):
 
     def acquire_device(self):
         if self.args.use_gpu:
-            os.environ["CUDA_VISIBLE_DEVICES"] = str(self.args.gpu) if not self.args.use_multi_gpu else self.args.devices
             device = torch.device('cuda:{}'.format(self.args.gpu))
             print('Use GPU: cuda:{}'.format(self.args.gpu))
         else:
@@ -70,209 +68,57 @@ class Exp(object):
         return criterion
 
     def _get_data(self, data, flag="train", weighted_sampler = False):
-        if flag == 'train':
-            shuffle_flag = True 
-        else:
-            shuffle_flag = False
-
-        data  = data_set(self.args,data,flag)
-        if weighted_sampler and flag == 'train':
-
-            sampler = WeightedRandomSampler(
-                data.act_weights, len(data.act_weights)
-            )
-
-            data_loader = DataLoader(data, 
-                                     batch_size   =  self.args.batch_size,
-                                     #shuffle      =  shuffle_flag,
-                                     num_workers  =  0,
-                                     sampler=sampler,
-                                     drop_last    =  False)
-        else:
-            data_loader = DataLoader(data, 
-                                     batch_size   =  self.args.batch_size,
-                                     shuffle      =  shuffle_flag,
-                                     num_workers  =  0,
-                                     drop_last    =  False)
-        return data_loader
-
+        dataset = data.torch_dataset(flag) if self.dataset is not None else data_set(self.args, data, flag)
+        is_training = flag == "train"
+        sampler = None
+        if weighted_sampler and is_training:
+            sampler = WeightedRandomSampler(dataset.act_weights, len(dataset.act_weights))
+        return DataLoader(
+            dataset, batch_size=self.args.batch_size, shuffle=is_training and sampler is None,
+            sampler=sampler, num_workers=0, drop_last=False,
+        )
 
     def get_setting_name(self):
-        if self.args.model_type == "deepconvlstm":
-            config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["deepconvlstm"]
-            setting = "{}_deepconvlstm_data_{}_seed_{}_windowsize_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_lstmfilter_{}_Regu_{}_wavelearnble_{}".format(
-                                                                                                                                                        self.args.modality,
-                                                                                                                                                        self.args.data_name,
-                                                                                                                                                        self.args.seed,
-                                                                                                                                                        self.args.windowsize,
-                                                                                                                                                        self.args.wavelet_filtering,
-                                                                                                                                                        self.args.filter_scaling_factor,
-                                                                                                                                                        config["nb_filters"],
-                                                                                                                                                        config["nb_units_lstm"],
-                                                                                                                                                        self.args.wavelet_filtering_regularization,
-                                                                                                                                                        self.args.wavelet_filtering_learnable )
-            return setting
-  
-        if self.args.model_type == "kanboost_deepconvlstm":
-            config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["deepconvlstm"]
-            setting = "{}_kanboost_deepconvlstm_data_{}_seed_{}_windowsize_{}_DE_{}_CLS_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_lstmfilter_{}_Regu_{}_wavelearnble_{}".format(
-                                                                                                                                                        self.args.modality,
-                                                                                                                                                        self.args.data_name,
-                                                                                                                                                        self.args.seed,
-                                                                                                                                                        self.args.windowsize,
-                                                                                                                                                        self.args.feature_extraction_type,
-                                                                                                                                                        self.args.cls_type,
-                                                                                                                                                        self.args.wavelet_filtering,
-                                                                                                                                                        self.args.filter_scaling_factor,
-                                                                                                                                                        config["nb_filters"],
-                                                                                                                                                        config["nb_units_lstm"],
-                                                                                                                                                        self.args.wavelet_filtering_regularization,
-                                                                                                                                                        self.args.wavelet_filtering_learnable )
-            return setting
-        if self.args.model_type == "deepconvgru":
-            config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["deepconvgru"]
-            setting = "{}_deepconvgru_data_{}_seed_{}_windowsize_{}_DE_{}_CLS_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_lstmfilter_{}_Regu_{}_wavelearnble_{}".format(
-                                                                                                                                                        self.args.modality,
-                                                                                                                                                        self.args.data_name,
-                                                                                                                                                        self.args.seed,
-                                                                                                                                                        self.args.windowsize,
-                                                                                                                                                        self.args.feature_extraction_type,
-                                                                                                                                                        self.args.cls_type,
-                                                                                                                                                        self.args.wavelet_filtering,
-                                                                                                                                                        self.args.filter_scaling_factor,
-                                                                                                                                                        config["nb_filters"],
-                                                                                                                                                        config["nb_units_gru"],
-                                                                                                                                                        self.args.wavelet_filtering_regularization,
-                                                                                                                                                        self.args.wavelet_filtering_learnable )
-            return setting
+        args = self.args
+        model_type = args.model_type
+        prefix = f"{args.modality}_{model_type}_data_{args.data_name}_seed_{args.seed}_windowsize_{args.windowsize}"
+        if model_type == "mlphar":
+            return (
+                f"{prefix}_hidendim_{args.dim}_DE_{args.embeding_type}"
+                f"_MX_{args.mix_type}_CLS_{args.cls_type}_PE_{args.token_type}"
+            )
 
-        if self.args.model_type == "deepconvlstm_attn":
-            config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["deepconvlstm_attn"]
-            setting = "{}_deepconvlstm_attn_data_{}_seed_{}_windowsize_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_lstmfilter_{}_Regu_{}_wavelearnble_{}".format(self.args.modality,
-                                                                                                                                                              self.args.data_name,
-                                                                                                                                                          self.args.seed,
-                                                                                                                                                          self.args.windowsize,
-                                                                                                                                                          self.args.wavelet_filtering,
-                                                                                                                                                          self.args.filter_scaling_factor,
-                                                                                                                                                          config["nb_filters"],
-                                                                                                                                                          config["nb_units_lstm"],
-                                                                                                                                                          self.args.wavelet_filtering_regularization,
-                                                                                                                                                          self.args.wavelet_filtering_learnable )
-            return setting
+        if model_type in ("tinyhar", "kanboost"):
+            config = load_model_config(model_type)
+            prefix += f"_cvfilter_{config['filter_num']}"
+            if model_type == "kanboost":
+                prefix += f"_DE_{args.feature_extraction_type}"
+            setting = (
+                f"{prefix}_CI_{args.cross_channel_interaction_type}_CA_{args.cross_channel_aggregation_type}"
+                f"_TI_{args.temporal_info_interaction_type}_TA_{args.temporal_info_aggregation_type}"
+            )
+            return f"{setting}_CLS_{args.cls_type}" if model_type == "kanboost" else setting
 
-
-        if self.args.model_type == "mcnn":
-            config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["mcnn"]
-            setting = "{}_mcnn_data_{}_seed_{}_windowsize_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_Regu_{}_wavelearnble_{}".format(self.args.modality,
-                                                                                                                                   self.args.data_name,
-                                                                                                                                              self.args.seed,
-                                                                                                                                              self.args.windowsize,
-                                                                                                                                              self.args.wavelet_filtering,
-                                                                                                                                              self.args.filter_scaling_factor,
-                                                                                                                                              config["nb_filters"],
-                                                                                                                                              self.args.wavelet_filtering_regularization,
-                                                                                                                                              self.args.wavelet_filtering_learnable )
-            return setting
-
-        if self.args.model_type == "kanboost_mcnn":
-            config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["mcnn"]
-            setting = "{}_kanboost_mcnn_data_{}_seed_{}_windowsize_{}_DE_{}_CLS_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_Regu_{}_wavelearnble_{}".format(self.args.modality,
-                                                                                                                                                         self.args.data_name,
-                                                                                                                                              self.args.seed,
-                                                                                                                                              self.args.windowsize,
-                                                                                                                                              self.args.feature_extraction_type,
-                                                                                                                                              self.args.cls_type,
-                                                                                                                                              self.args.wavelet_filtering,
-                                                                                                                                              self.args.filter_scaling_factor,
-                                                                                                                                              config["nb_filters"],
-                                                                                                                                              self.args.wavelet_filtering_regularization,
-                                                                                                                                              self.args.wavelet_filtering_learnable )
-            return setting
-
-
-        elif self.args.model_type == "attend":
-            config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["attend"]
-            setting = "{}_attend_data_{}_seed_{}_windowsize_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_grufilter_{}_Regu_{}_wavelearnble_{}".format(self.args.modality,
-                                                                                                                                                  self.args.data_name,
-                                                                                                                                               self.args.seed,
-                                                                                                                                               self.args.windowsize,
-                                                                                                                                               self.args.wavelet_filtering,
-                                                                                                                                               self.args.filter_scaling_factor,
-                                                                                                                                               config["filter_num"],
-                                                                                                                                               config["hidden_dim"],
-                                                                                                                                               self.args.wavelet_filtering_regularization,
-                                                                                                                                               self.args.wavelet_filtering_learnable)
-            return setting
-        elif self.args.model_type == "sahar":
-            config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["sahar"]
-            setting = "{}_sahar_data_{}_seed_{}_windowsize_{}_waveFilter_{}_Fscaling_{}_cvfilter_{}_grufilter_{}_Regu_{}_wavelearnble_{}".format(self.args.modality,
-                                                                                                                                                 self.args.data_name,
-                                                                                                                                              self.args.seed,
-                                                                                                                                              self.args.windowsize,
-                                                                                                                                              self.args.wavelet_filtering,
-                                                                                                                                              self.args.filter_scaling_factor,
-                                                                                                                                              config["nb_filters"],
-                                                                                                                                              None,
-                                                                                                                                              self.args.wavelet_filtering_regularization,
-                                                                                                                                              self.args.wavelet_filtering_learnable)
-            return setting
-        elif self.args.model_type == "tinyhar":
-            config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["tinyhar"]
-            setting = "{}_tinyhar_data_{}_seed_{}_windowsize_{}_cvfilter_{}_CI_{}_CA_{}_TI_{}_TA_{}".format(self.args.modality,
-                                                                                                            self.args.data_name,
-                                                                                                        self.args.seed,
-                                                                                                        self.args.windowsize,
-                                                                                                        config["filter_num"],
-                                                                                                        self.args.cross_channel_interaction_type,
-                                                                                                        self.args.cross_channel_aggregation_type,
-                                                                                                        self.args.temporal_info_interaction_type,
-                                                                                                        self.args.temporal_info_aggregation_type )
-            return setting
-        
-        elif self.args.model_type == "kanboost":
-            config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["tinyhar"]
-            setting = "{}_kanboost_data_{}_seed_{}_windowsize_{}_cvfilter_{}_DE_{}_CI_{}_CA_{}_TI_{}_TA_{}_CLS_{}".format(self.args.modality,
-                                                                                                                          self.args.data_name,
-                                                                                                        self.args.seed,
-                                                                                                        self.args.windowsize,
-                                                                                                        config["filter_num"],
-                                                                                                        self.args.feature_extraction_type,
-                                                                                                        self.args.cross_channel_interaction_type,
-                                                                                                        self.args.cross_channel_aggregation_type,
-                                                                                                        self.args.temporal_info_interaction_type,
-                                                                                                        self.args.temporal_info_aggregation_type,
-                                                                                                        self.args.cls_type)
-            return setting
-        
-        
-        elif self.args.model_type == "mlphar":
-            config_file = open('configs/model.yaml', mode='r')
-            config = yaml.load(config_file, Loader=yaml.FullLoader)["mlphar"]
-            setting = "{}_mlphar_data_{}_seed_{}_windowsize_{}_hidendim_{}_DE_{}_MX_{}_CLS_{}_PE_{}".format(self.args.modality,
-                                                                                                            self.args.data_name,
-                                                                                                        self.args.seed,
-                                                                                                        self.args.windowsize,
-                                                                                                        self.args.dim,
-                                                                                                        self.args.embeding_type,
-                                                                                                        self.args.mix_type,
-                                                                                                        self.args.cls_type,
-                                                                                                        self.args.token_type)
-            return setting
-
-        else:
+        recurrent_filters = {
+            "deepconvlstm": ("lstmfilter", "nb_units_lstm"),
+            "kanboost_deepconvlstm": ("lstmfilter", "nb_units_lstm"),
+            "deepconvlstm_attn": ("lstmfilter", "nb_units_lstm"),
+            "deepconvgru": ("lstmfilter", "nb_units_gru"),
+            "attend": ("grufilter", "hidden_dim"),
+            "sahar": ("grufilter", None),
+        }
+        if model_type not in recurrent_filters and model_type not in ("mcnn", "kanboost_mcnn"):
             raise NotImplementedError
-
-
+        config = load_model_config(model_type)
+        if model_type in ("kanboost_mcnn", "kanboost_deepconvlstm", "deepconvgru"):
+            prefix += f"_DE_{args.feature_extraction_type}_CLS_{args.cls_type}"
+        filters = config["filter_num" if model_type == "attend" else "nb_filters"]
+        setting = f"{prefix}_waveFilter_{args.wavelet_filtering}_Fscaling_{args.filter_scaling_factor}_cvfilter_{filters}"
+        if model_type in recurrent_filters:
+            label, key = recurrent_filters[model_type]
+            value = config[key] if key is not None else None
+            setting += f"_{label}_{value}"
+        return f"{setting}_Regu_{args.wavelet_filtering_regularization}_wavelearnble_{args.wavelet_filtering_learnable}"
 
     def update_gamma(self ):
         for n, parameter in self.model.named_parameters():
@@ -280,10 +126,102 @@ class Exp(object):
                 parameter.grad.data.add_(self.args.regulatization_tradeoff*torch.sign(parameter.data))  # L1
 
 
+    def _fit(self, model, train_loader, val_loader, criterion, optimizer, cv_path,
+             epoch_log, patience, *, regularize=False, prefix="", run=None, scope=""):
+        early_stopping = EarlyStopping(patience=patience, verbose=True)
+        adapt_learning_rate = adjust_learning_rate_class(self.args, True)
+        train_steps = len(train_loader)
+        if run is not None:
+            run.define_metric(f"{scope}/*", step_metric=f"{scope}/epoch")
+
+        for epoch in range(1, self.args.train_epochs + 1):
+            losses = []
+            model.train()
+            epoch_start = time.time()
+            for inputs, _, targets in train_loader:
+                inputs = inputs.to(self.device)
+                targets = targets.long().to(self.device)
+                loss = criterion(model(inputs), targets)
+                if regularize:
+                    penalty = sum(parameter.abs().sum() for name, parameter in model.named_parameters()
+                                  if "gamma" in name)
+                    loss = loss + self.args.regulatization_tradeoff * penalty
+                losses.append(loss.item())
+                optimizer.zero_grad()
+                loss.backward()
+                optimizer.step()
+
+            timing = f"{prefix}Epoch: {epoch} cost time: {time.time() - epoch_start}"
+            print(timing)
+            epoch_log.write(timing + "\n")
+            train_loss = np.average(losses)
+            val_loss, val_acc, weighted_f1, macro_f1, micro_f1 = self.validation(model, val_loader, criterion)
+            metrics = (
+                f"{prefix}VALI: Epoch: {epoch}, Steps: {train_steps} | "
+                f"Train Loss: {train_loss:.7f}  Vali Loss: {val_loss:.7f} "
+                f"Vali Accuracy: {val_acc:.7f}  Vali weighted F1: {weighted_f1:.7f}  "
+                f"Vali macro F1 {macro_f1:.7f} "
+            )
+            print(metrics)
+            epoch_log.write(metrics + "\n")
+            if run is not None:
+                run.log({
+                    f"{scope}/epoch": epoch,
+                    f"{scope}/training/loss": float(train_loss),
+                    f"{scope}/training/learning_rate": optimizer.param_groups[0]["lr"],
+                    f"{scope}/validation/loss": float(val_loss),
+                    f"{scope}/validation/accuracy": float(val_acc),
+                    f"{scope}/validation/f1_weighted": float(weighted_f1),
+                    f"{scope}/validation/f1_macro": float(macro_f1),
+                    f"{scope}/validation/f1_micro": float(micro_f1),
+                })
+            early_stopping(val_loss, model, cv_path, macro_f1, weighted_f1, epoch_log)
+            if early_stopping.early_stop:
+                print("Early stopping")
+                break
+            epoch_log.write("-" * 88 + "\n")
+            epoch_log.flush()
+            adapt_learning_rate(optimizer, val_loss)
+
     def train(self):
-
-
         setting = self.get_setting_name()
+        if not getattr(self.args, "wandb", False):
+            return self._train(setting)
+
+        try:
+            import wandb
+        except ModuleNotFoundError as error:
+            if error.name != "wandb":
+                raise
+            raise RuntimeError("W&B logging requires the wandb package. Install it with pip install wandb.") from error
+
+        args = self.args if isinstance(self.args, dict) else vars(self.args)
+        config = {
+            key: value for key, value in args.items()
+            if key not in {"wandb", "wandb_project"} and not key.endswith("_path")
+        }
+        config["parameters"] = int(self.model_size)
+        project = getattr(self.args, "wandb_project", None) or os.getenv("WANDB_PROJECT") or "tinyhar"
+        os.makedirs(self.args.to_save_path, exist_ok=True)
+        with wandb.init(
+            project=project,
+            name=setting,
+            job_type="train",
+            config=config,
+            dir=self.args.to_save_path,
+            save_code=False,
+            settings=wandb.Settings(console="off", disable_git=True),
+        ) as run:
+            return self._train(setting, run)
+
+    @staticmethod
+    def _log_test_results(run, fold, phase, results, checkpoint):
+        scope = f"cv_{fold}/{phase}/test"
+        names = ("loss", "accuracy", "f1_weighted", "f1_macro", "f1_micro")
+        run.log({f"{scope}/{name}": float(value) for name, value in zip(names, results)})
+        run.log_model(checkpoint, name=f"model-{run.id}-cv_{fold}-{phase}")
+
+    def _train(self, setting, run=None):
         print("Setting name is : ", setting)
         path = os.path.join(self.args.to_save_path,'logs/'+setting)
         self.path = path
@@ -300,7 +238,7 @@ class Exp(object):
         np.random.seed(self.args.seed)
 
         # load the data
-        dataset = data_dict[self.args.data_name](self.args)
+        dataset = self.dataset if self.dataset is not None else data_dict[self.args.data_name](self.args)
 
 
         print("================ {} Mode ====================".format(dataset.exp_mode))
@@ -308,6 +246,7 @@ class Exp(object):
 
 
         num_of_cv = dataset.num_of_cv
+        test_results = {"fit": [], "finetune": []}
 
 
         for iter in range(num_of_cv):
@@ -318,8 +257,6 @@ class Exp(object):
             torch.backends.cudnn.deterministic = True 
             random.seed(self.args.seed)
             np.random.seed(self.args.seed)
-            g = torch.Generator()
-            g.manual_seed(self.args.seed)                  
             torch.backends.cudnn.benchmark = False
             # os.environ["CUDA_LAUNCH_BLOCKING"] = "1"
             os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":16:8"
@@ -336,23 +273,7 @@ class Exp(object):
             val_loader = self._get_data(dataset, flag = 'vali', weighted_sampler = self.args.weighted_sampler)
             test_loader   = self._get_data(dataset, flag = 'test', weighted_sampler = self.args.weighted_sampler)
             #class_weights=torch.tensor(dataset.act_weights,dtype=torch.double).to(self.device)
-            train_steps = len(train_loader)
 
-            # if not os.path.exists(cv_path):
-            #     os.makedirs(cv_path)
-            #     skip_train = False
-            #     skip_finetuning = False
-            # else:
-            #     file_in_folder = os.listdir(cv_path)
-            #     if 'final_best_vali.pth' in file_in_folder:
-            #         skip_train = True
-            #     else:
-            #         skip_train = False
-
-            #     if 'final_finetuned_best_vali.pth' in file_in_folder:
-            #         skip_finetuning = True
-            #     else:
-            #         skip_finetuning = False
             os.makedirs(cv_path,exist_ok=True)
             skip_train = False
             skip_finetuning = False
@@ -379,101 +300,26 @@ class Exp(object):
 
 
 
-                early_stopping        = EarlyStopping(patience=self.args.early_stop_patience, verbose=True)
-                learning_rate_adapter = adjust_learning_rate_class(self.args,True)
                 model_optim = self._select_optimizer()
+                criterion = nn.CrossEntropyLoss().to(self.device)
+                self._fit(
+                    self.model, train_loader, val_loader, criterion, model_optim,
+                    cv_path, epoch_log, self.args.early_stop_patience,
+                    regularize=self.args.wavelet_filtering and self.args.wavelet_filtering_regularization,
+                    run=run, scope=f"cv_{iter}/fit",
+                )
 
-                #if self.args.weighted == True:
-                #    criterion =  nn.CrossEntropyLoss(reduction="mean",weight=class_weights).to(self.device)#self._select_criterion()
-                #else:
-                #    criterion =  nn.CrossEntropyLoss(reduction="mean").to(self.device)#self._select_criterion()
-                criterion =  nn.CrossEntropyLoss(reduction="mean").to(self.device)
-
-
-
-                for epoch in range(self.args.train_epochs):
-
-
-                    train_loss = []
-                    self.model.train()
-                    epoch_time = time.time()
-
-                    for i, (batch_x1,batch_x2,batch_y) in enumerate(train_loader):
-
-                        #if "cross" in self.args.model_type:
-                        #    batch_x1 = batch_x1.double().to(self.device)
-                        #    batch_x2 = batch_x2.double().to(self.device)
-                        #    batch_y = batch_y.long().to(self.device)
-                        #    # model prediction
-                        #    if self.args.output_attention:
-                        #        outputs = self.model(batch_x1,batch_x2)[0]
-                        #    else:
-                        #        outputs = self.model(batch_x1,batch_x2)
-                        #else:
-                        batch_x1 = batch_x1.to(self.device) #--
-                        batch_y = batch_y.long().to(self.device) #--
-
-                        #    if self.args.mixup:
-                        #        batch_x1, batch_y = mixup_data(batch_x1, batch_y, self.args.alpha)
-
-                        #    # model prediction
-                        #    if self.args.output_attention:
-                        #        outputs = self.model(batch_x1)[0]
-                        #    else:
-                        outputs = self.model(batch_x1) #--
-
-                        #if self.args.mixup:
-                        #    criterion = MixUpLoss(criterion)
-                        #    loss = criterion(outputs, batch_y)
-                        #else:
-                        loss = criterion(outputs, batch_y)  #--
-
-                        if self.args.wavelet_filtering and self.args.wavelet_filtering_regularization:
-                            reg_loss = 0
-                            for name,parameter in self.model.named_parameters():
-                                if "gamma" in name:
-                                    reg_loss += torch.sum(torch.abs(parameter))
-
-                            loss = loss + self.args.regulatization_tradeoff*reg_loss
-
-
-                        train_loss.append(loss.item())
-
-                        model_optim.zero_grad()
-                        loss.backward()
-                        model_optim.step()
-
-                    print("Epoch: {} cost time: {}".format(epoch+1, time.time()-epoch_time))
-                    epoch_log.write("Epoch: {} cost time: {}".format(epoch+1, time.time()-epoch_time))
-                    epoch_log.write("\n")
-
-                    train_loss = np.average(train_loss)
-                    vali_loss , vali_acc, vali_f_w,  vali_f_macro,  vali_f_micro = self.validation(self.model, val_loader, criterion)
-
-                    print("VALI: Epoch: {0}, Steps: {1} | Train Loss: {2:.7f}  Vali Loss: {3:.7f} Vali Accuracy: {4:.7f}  Vali weighted F1: {5:.7f}  Vali macro F1 {6:.7f} ".format(
-                        epoch + 1, train_steps, train_loss, vali_loss, vali_acc, vali_f_w, vali_f_macro))
-
-                    epoch_log.write("VALI: Epoch: {0}, Steps: {1} | Train Loss: {2:.7f}  Vali Loss: {3:.7f} Vali Accuracy: {4:.7f}  Vali weighted F1: {5:.7f}  Vali macro F1 {6:.7f} \n".format(
-                        epoch + 1, train_steps, train_loss, vali_loss, vali_acc, vali_f_w, vali_f_macro))
-
-
-                    early_stopping(vali_loss, self.model, cv_path, vali_f_macro, vali_f_w, epoch_log)
-                    if early_stopping.early_stop:
-                        print("Early stopping")
-                        break
-                    epoch_log.write("----------------------------------------------------------------------------------------\n")
-                    epoch_log.flush()
-                    learning_rate_adapter(model_optim,vali_loss)
-
-
-			
                 # rename the best_vali to final_best_vali
-                os.rename(cv_path+'/'+'best_vali.pth', cv_path+'/'+'final_best_vali.pth')
+                checkpoint = os.path.join(cv_path, "final_best_vali.pth")
+                os.rename(os.path.join(cv_path, "best_vali.pth"), checkpoint)
 
                 print("Loading the best validation model!")
-                self.model.load_state_dict(torch.load(cv_path+'/'+'final_best_vali.pth'))
-                #model.eval()
-                test_loss , test_acc, test_f_w,  test_f_macro,  test_f_micro = self.validation(self.model, test_loader, criterion, iter+1)
+                self.model.load_state_dict(torch.load(checkpoint))
+                results = self.validation(self.model, test_loader, criterion, iter + 1)
+                _, test_acc, test_f_w, test_f_macro, _ = results
+                test_results["fit"].append(results)
+                if run is not None:
+                    self._log_test_results(run, iter, "fit", results, checkpoint)
                 print("Final Test Performance : Test Accuracy: {0:.7f}  Test weighted F1: {1:.7f}  Test macro F1 {2:.7f} ".format (test_acc, test_f_w, test_f_macro))
                 epoch_log.write("Final Test Performance : Test weighted F1: {0:.7f}  Test macro F1 {1:.7f}\n\n\n\n\n\n\n\n".format(test_f_w, test_f_macro))
                 epoch_log.flush()
@@ -529,57 +375,24 @@ class Exp(object):
                         else:
                             p.data = self.model.state_dict()[n].data.clone()
 
-                    early_stopping        = EarlyStopping(patience=15, verbose=True)
-                    learning_rate_adapter = adjust_learning_rate_class(self.args,True)
-                    model_optim           = optim.Adam(new_model.parameters(), lr=0.0001)
-                    criterion             = nn.CrossEntropyLoss(reduction="mean").to(self.device)
-                    for epoch in range(self.args.train_epochs):
-                        train_loss = []
-                        new_model.train()
-                        epoch_time = time.time()
-
-                        for i, (batch_x1,batch_x2,batch_y) in enumerate(train_loader):
-                            batch_x1 = batch_x1.to(self.device)
-
-                            batch_y = batch_y.long().to(self.device)
-                            outputs = new_model(batch_x1)
-
-                            loss = criterion(outputs, batch_y)
-
-                            train_loss.append(loss.item())
-
-                            model_optim.zero_grad()
-                            loss.backward()
-                            model_optim.step()
-
-                        print("Fine Tuning Epoch: {} cost time: {}".format(epoch+1, time.time()-epoch_time))
-                        epoch_log.write("Fine Tuning Epoch: {} cost time: {}".format(epoch+1, time.time()-epoch_time))
-                        epoch_log.write("\n")
-
-                        train_loss = np.average(train_loss)
-                        vali_loss , vali_acc, vali_f_w,  vali_f_macro,  vali_f_micro = self.validation(new_model, val_loader, criterion)
-
-                        print("Fine Tuning VALI: Epoch: {0}, Steps: {1} | Train Loss: {2:.7f}  Vali Loss: {3:.7f} Vali Accuracy: {4:.7f}  Vali weighted F1: {5:.7f}  Vali macro F1 {6:.7f} ".format(
-                            epoch + 1, train_steps, train_loss, vali_loss, vali_acc, vali_f_w, vali_f_macro))
-
-                        epoch_log.write("Fine Tuning VALI: Epoch: {0}, Steps: {1} | Train Loss: {2:.7f}  Vali Loss: {3:.7f} Vali Accuracy: {4:.7f}  Vali weighted F1: {5:.7f}  Vali macro F1 {6:.7f} \n".format(
-                            epoch + 1, train_steps, train_loss, vali_loss, vali_acc, vali_f_w, vali_f_macro))
-
-
-                        early_stopping(vali_loss, new_model, cv_path, vali_f_macro, vali_f_w, epoch_log)
-                        if early_stopping.early_stop:
-                            print("Early stopping")
-                            break
-                        epoch_log.write("----------------------------------------------------------------------------------------\n")
-                        epoch_log.flush()
-                        learning_rate_adapter(model_optim,vali_loss)
+                    model_optim = optim.Adam(new_model.parameters(), lr=0.0001)
+                    criterion = nn.CrossEntropyLoss().to(self.device)
+                    self._fit(
+                        new_model, train_loader, val_loader, criterion, model_optim,
+                        cv_path, epoch_log, patience=15, prefix="Fine Tuning ",
+                        run=run, scope=f"cv_{iter}/finetune",
+                    )
                     # rename the best_vali to final_best_vali
-                    os.rename(cv_path+'/'+'best_vali.pth', cv_path+'/'+'final_finetuned_best_vali.pth')
+                    checkpoint = os.path.join(cv_path, "final_finetuned_best_vali.pth")
+                    os.rename(os.path.join(cv_path, "best_vali.pth"), checkpoint)
 
                     print("Loading the best finetuned validation model!")
-                    new_model.load_state_dict(torch.load(cv_path+'/'+'final_finetuned_best_vali.pth'))
-
-                    test_loss , test_acc, test_f_w,  test_f_macro,  test_f_micro = self.validation(new_model, test_loader, criterion)
+                    new_model.load_state_dict(torch.load(checkpoint))
+                    results = self.validation(new_model, test_loader, criterion)
+                    _, test_acc, test_f_w, test_f_macro, _ = results
+                    test_results["finetune"].append(results)
+                    if run is not None:
+                        self._log_test_results(run, iter, "finetune", results, checkpoint)
                     print("Fine Tuning Final Test Performance : Test Accuracy: {0:.7f}  Test weighted F1: {1:.7f}  Test macro F1 {2:.7f} ".format (test_acc, test_f_w, test_f_macro))
                     epoch_log.write("Final Test Performance : Test weighted F1: {0:.7f}  Test macro F1 {1:.7f}\n\n\n\n\n\n\n\n".format(test_f_w, test_f_macro))
                     epoch_log.flush()
@@ -590,11 +403,35 @@ class Exp(object):
                     epoch_log.close()
                     finetuned_score_log.close()
 
+        if getattr(self.args, "manuscript_profile", None):
+            import json
 
+            names = ("loss", "accuracy", "f1_weighted", "f1_macro", "f1_micro")
+            scores = [
+                {"split": split.identifier, **dict(zip(names, map(float, metrics)))}
+                for split, metrics in zip(dataset.splits, test_results["fit"])
+            ]
+            protocol = {
+                "channels": self.args.whar_channels,
+                "classes": self.args.whar_activity_names,
+                "sampling_hz": self.args.sampling_freq,
+                "window_samples": self.args.windowsize,
+                "evaluation": dataset.exp_mode,
+                "folds": scores,
+            }
+            with open(os.path.join(self.args.to_save_path, "replication_metrics.json"), "w") as file:
+                json.dump(protocol, file, indent=2)
+                file.write("\n")
 
-
-
-
+        if run is not None:
+            for phase, results in test_results.items():
+                if results:
+                    run.summary[f"{phase}/folds"] = len(results)
+                    for name, values in zip(
+                        ("loss", "accuracy", "f1_weighted", "f1_macro", "f1_micro"), zip(*results)
+                    ):
+                        run.summary[f"{phase}/test/{name}_mean"] = float(np.mean(values))
+                        run.summary[f"{phase}/test/{name}_std"] = float(np.std(values))
 
     def prediction_test(self):
         # assert self.args.exp_mode == "Given"
@@ -611,7 +448,7 @@ class Exp(object):
         )
         )
         model.eval()
-        dataset = data_dict[self.args.data_name](self.args)
+        dataset = self.dataset if self.dataset is not None else data_dict[self.args.data_name](self.args)
         dataset.update_train_val_test_keys()
         test_loader   = self._get_data(dataset, flag = 'vali')
         preds = []

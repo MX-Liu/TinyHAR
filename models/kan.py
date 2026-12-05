@@ -938,7 +938,10 @@ class WavKANLinear(nn.Module):
         base_output = F.linear(x, self.weight1)
         combined_output =  wavelet_output #+ base_output 
 
-        # Apply batch normalization
+        # A singleton batch cannot estimate variance. Use the running statistics.
+        if self.bn.training and combined_output.size(0) == 1:
+            return F.batch_norm(combined_output, self.bn.running_mean, self.bn.running_var,
+                                self.bn.weight, self.bn.bias, training=False, eps=self.bn.eps)
         return self.bn(combined_output)
 
 class WavKAN(nn.Module):

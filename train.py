@@ -1,24 +1,19 @@
-import warnings
 import argparse
-warnings.filterwarnings("ignore")
+import os
+import warnings
 
-import sys
-
-from experiment import Exp
-
-from dataloaders import data_set, data_dict
 import torch
 import yaml
-import os
 
-import torch
-from ptflops import get_model_complexity_info
+from dataloaders import resolve_dataset_source
+from experiment import Exp
 
-
-
+warnings.filterwarnings("ignore")
 
 
-def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_type,token_type,feature_extraction_type,modality,dim=16):
+def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_type,token_type,feature_extraction_type,modality,dim=16, *, wandb=False, wandb_project=None,
+         dataset_source="auto", datasets_dir=None, whar_channels=None,
+         manuscript_profile=None, profile_model=False, epochs=200):
     
     
     class dotdict(dict):
@@ -29,15 +24,16 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
 
 
     args = dotdict()
-    args.to_save_path = "Run_logs"
+    dataset_source = resolve_dataset_source(ds, dataset_source)
+    args.dataset_source = dataset_source
+    args.manuscript_profile = manuscript_profile
+    if manuscript_profile is not None and (dataset_source != "whar" or whar_channels):
+        raise ValueError("Manuscript profiles require the WHAR loader and its specified sensor channels.")
+    args.wandb = wandb or wandb_project is not None
+    args.wandb_project = wandb_project
+    args.to_save_path = os.path.join("Run_logs", "disjoint_splits")
     args.freq_save_path = "Freq_data"
     args.window_save_path = "Sliding_window"
-    if 'SLURM_JOB_ID' in os.environ:
-        args.root_path = '/ds/other/har/datasets/datasets'
-    else:
-        args.root_path = '/Users/liu/Library/CloudStorage/OneDrive_backup/work/01_Project/37_KANinHAR/KAN-in-Human-Activity-Recognition/datasets'
-    
-    args.to_save_path = "Run_logs"    
     args.drop_transition = False
     args.datanorm_type = "standardization"  # None ,"standardization", "minmax"
 
@@ -47,13 +43,15 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
     args.train_vali_quote = 0.90
 
     # training setting
-    args.train_epochs = 200
+    if epochs < 1:
+        raise ValueError("Training requires at least one epoch.")
+    args.train_epochs = epochs
 
     args.learning_rate = 0.001
     args.learning_rate_patience = 7
     args.learning_rate_factor = 0.1
 
-    args.early_stop_patience = 15
+    args.early_stop_patience = 7 if manuscript_profile is not None else 15
 
     args.use_gpu = True if torch.cuda.is_available() else False
     args.gpu = 0
@@ -80,30 +78,41 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
     args.sensor_select = None
     args.representation_type = "time"
     args.exp_mode = "LOCV"
-    if args.data_name == "skodar":
-        args.exp_mode = "SOCV"
 
-    args.modality = modality
-    config_file = open(f'configs/data_{modality}.yaml', mode='r')
-   
+    dataset = None
+    if dataset_source == "whar":
+        from dataloaders.whar import WHARData
 
-    
-    data_config = yaml.load(config_file, Loader=yaml.FullLoader)
-    config = data_config[args.data_name]
-    if modality != "full_mix":
-        args.sensor_select = config["sensor_select"]
-        args.pos_select = config["pos_select"]
-    elif modality == "full_mix" and args.data_name in ["motionsense","mhealth"]:
-        args.sensor_select = config["sensor_select"]
+        cache_path = datasets_dir or os.environ.get("WHAR_DATASETS_DIR") or "datasets"
+        args.to_save_path = os.path.join("Run_logs", "whar")
+        dataset = WHARData(args, cache_path, channels=whar_channels, manuscript_profile=manuscript_profile)
+    else:
+        if whar_channels is not None or datasets_dir is not None:
+            raise ValueError("--whar-channels and --datasets-dir require --dataset-source whar.")
+        args.modality = modality
+        with open(f"configs/data_{modality}.yaml") as config_file:
+            config = yaml.load(config_file, Loader=yaml.FullLoader)[ds]
+        if modality != "full_mix":
+            args.sensor_select = config["sensor_select"]
+            args.pos_select = config["pos_select"]
+        elif ds in ("motionsense", "mhealth"):
+            args.sensor_select = config["sensor_select"]
+        if 'SLURM_JOB_ID' in os.environ:
+            args.root_path = '/ds/other/har/datasets/datasets'
+        else:
+            args.root_path = '/Users/liu/Library/CloudStorage/OneDrive_backup/work/01_Project/37_KANinHAR/KAN-in-Human-Activity-Recognition/datasets'
+        args.root_path = os.path.join(args.root_path, config["filename"])
+        args.sampling_freq = config["sampling_freq"]
+        args.num_classes = config["num_classes"]
+        args.windowsize = int(config["window_seconds"] * args.sampling_freq)
+        args.input_length = args.windowsize
+        args.c_in = config["num_channels"]
 
-    args.root_path = os.path.join(args.root_path, config["filename"])
-    args.sampling_freq = config["sampling_freq"]
-    args.num_classes = config["num_classes"]
-    window_seconds = config["window_seconds"]
-    args.windowsize = int(window_seconds * args.sampling_freq)
-    args.input_length = args.windowsize
-    # input information
-    args.c_in = config["num_channels"]
+    if run_dir := os.environ.get("TINYHAR_RUN_DIR"):
+        args.to_save_path = run_dir
+        if dataset is None:
+            args.window_save_path = os.path.join(run_dir, "windows")
+
     args.filter_scaling_factor=0.5
     if args.difference:
         args.c_in = args.c_in * 2
@@ -133,18 +142,50 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
         args.cls_type = cls_type
         args.token_type = token_type
         args.dim = dim
-        args.T = config["T"]
-        args.tau = config["Tau"]
-        args.num_channels = config["num_channels"]
-        
-    exp = Exp(args)
+        if dataset is None:
+            args.T, args.tau = config["T"], config["Tau"]
+            args.num_channels = config["num_channels"]
+        else:
+            from dataloaders.whar import mlphar_token_shape
 
-    # macs, params = get_model_complexity_info(exp.model, (1, args.input_length, args.c_in), as_strings=False,
-    #                                             print_per_layer_stat=True, verbose=False)
-    # print('{:<30}  {:<8}'.format('Computational complexity: ', macs))
-    # print('{:<30}  {:<8}'.format('Number of parameters: ', params))
+            args.T, args.tau = (
+                dataset.token_shape if manuscript_profile is not None else mlphar_token_shape(args.windowsize)
+            )
+            args.num_channels = args.c_in
+        if args.windowsize != args.T * args.tau:
+            raise ValueError(
+                f"{ds}: MLPHAR requires T × Tau = {args.T * args.tau} samples, "
+                f"but the configured window has {args.windowsize}"
+            )
+
+    exp = Exp(args) if dataset is None else Exp(args, dataset=dataset)
+
+    if profile_model:
+        import json
+        from pathlib import Path
+        from fvcore.nn import FlopCountAnalysis
+
+        exp.model.eval()
+        sample = torch.zeros(1, args.f_in, args.windowsize, args.c_in, device=exp.device)
+        analysis = FlopCountAnalysis(exp.model, sample).unsupported_ops_warnings(False)
+        flops = analysis.total()
+        result = {
+            "parameters": int(exp.model_size),
+            "fvcore_flops": int(flops),
+            "unsupported_ops": dict(analysis.unsupported_ops()),
+            "input_shape": list(sample.shape),
+        }
+        if args.model_type == "mlphar":
+            result["module_parameters"] = {
+                name: sum(parameter.numel() for parameter in module.parameters() if parameter.requires_grad)
+                for name, module in exp.model.model.named_children()
+            }
+        output = Path(args.to_save_path) / "profile.json"
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(result, indent=2) + "\n")
+
     exp.train()
-    # exp.prediction_test()
+
 
 if __name__ == '__main__':
     # seeds = [1, 2, 3, 4, 5]
@@ -180,6 +221,17 @@ if __name__ == '__main__':
     parser.add_argument('--modality', type=str, default="acc_mix", 
                         help=' "acc_mix", "imu_mix","full_mix"')
 
+    parser.add_argument("--wandb", action="store_true", help="Log experiments to Weights & Biases.")
+    parser.add_argument("--wandb-project", help="Enable W&B and override WANDB_PROJECT (default: tinyhar).")
+    parser.add_argument("--dataset-source", choices=("auto", "whar", "legacy"), default="auto",
+                        help="Use WHAR by default for migrated datasets and legacy for the remaining loaders.")
+    parser.add_argument("--datasets-dir", help="WHAR download and cache directory (default: ./datasets).")
+    parser.add_argument("--whar-channels", nargs="+", help="Override the upstream WHAR sensor channel selection.")
+    parser.add_argument("--manuscript-profile", choices=("acc", "imu", "multi", "imu5", "imu10"))
+    parser.add_argument("--epochs", type=int, default=200, help="Maximum training epochs per fold.")
+    parser.add_argument("--profile-model", action="store_true", help="Save parameter and FLOP estimates.")
     args = parser.parse_args()
-    main(args.data_name, args.model, args.seed,args.cross_channel_interaction_type, args.embeding_type, args.mix_type, args.cls_type, args.token_type,args.feature_extraction_type,args.modality,args.dim)
+    main(args.data_name, args.model, args.seed,args.cross_channel_interaction_type, args.embeding_type, args.mix_type, args.cls_type, args.token_type,args.feature_extraction_type,args.modality,args.dim, wandb=args.wandb, wandb_project=args.wandb_project,
+         dataset_source=args.dataset_source, datasets_dir=args.datasets_dir, whar_channels=args.whar_channels,
+         manuscript_profile=args.manuscript_profile, profile_model=args.profile_model, epochs=args.epochs)
     

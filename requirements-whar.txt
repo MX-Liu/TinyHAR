@@ -1,0 +1,13 @@
+# Use in a Python 3.11+ environment instead of the legacy requirements.txt.
+whar-datasets[torch] @ git+https://github.com/teco-kit/whar-datasets.git@cb445189bfb601fb3b95a0d1f47333ed1063ae34
+einops==0.3.2
+pandas>=2.2.3,<3
+scikit-learn
+scikit-image
+matplotlib
+seaborn
+PyYAML
+wfdb
+future
+wandb>=0.19
+fvcore
