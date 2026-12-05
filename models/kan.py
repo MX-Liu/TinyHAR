@@ -213,7 +213,11 @@ class KANLinear(torch.nn.Module):
         )
 
         self.grid.copy_(grid.T)
-        self.spline_weight.data.copy_(self.curve2coeff(x, unreduced_spline_output))
+        coefficients = self.curve2coeff(x, unreduced_spline_output)
+        if self.enable_standalone_scale_spline:
+            scaler = self.spline_scaler.unsqueeze(-1)
+            coefficients = coefficients / torch.where(scaler == 0, 1, scaler)
+        self.spline_weight.copy_(coefficients)
 
     def regularization_loss(self, regularize_activation=1.0, regularize_entropy=1.0):
         """
@@ -230,8 +234,9 @@ class KANLinear(torch.nn.Module):
         """
         l1_fake = self.spline_weight.abs().mean(-1)
         regularization_loss_activation = l1_fake.sum()
-        p = l1_fake / regularization_loss_activation
-        regularization_loss_entropy = -torch.sum(p * p.log())
+        eps = torch.finfo(l1_fake.dtype).eps
+        p = l1_fake / regularization_loss_activation.clamp_min(eps)
+        regularization_loss_entropy = -(p * p.clamp_min(eps).log()).sum()
         return (
             regularize_activation * regularization_loss_activation
             + regularize_entropy * regularization_loss_entropy
@@ -454,7 +459,11 @@ class CANKANLinear(torch.nn.Module):
         )
 
         self.grid.copy_(grid.T)
-        self.spline_weight.data.copy_(self.curve2coeff(x, unreduced_spline_output))
+        coefficients = self.curve2coeff(x, unreduced_spline_output)
+        if self.enable_standalone_scale_spline:
+            scaler = self.spline_scaler.unsqueeze(-1)
+            coefficients = coefficients / torch.where(scaler == 0, 1, scaler)
+        self.spline_weight.copy_(coefficients)
 
     def regularization_loss(self, regularize_activation=1.0, regularize_entropy=1.0):
         """
@@ -471,8 +480,9 @@ class CANKANLinear(torch.nn.Module):
         """
         l1_fake = self.spline_weight.abs().mean(-1)
         regularization_loss_activation = l1_fake.sum()
-        p = l1_fake / regularization_loss_activation
-        regularization_loss_entropy = -torch.sum(p * p.log())
+        eps = torch.finfo(l1_fake.dtype).eps
+        p = l1_fake / regularization_loss_activation.clamp_min(eps)
+        regularization_loss_entropy = -(p * p.clamp_min(eps).log()).sum()
         return (
             regularize_activation * regularization_loss_activation
             + regularize_entropy * regularization_loss_entropy
@@ -704,7 +714,11 @@ class CANSKANLinear(torch.nn.Module):
         )
 
         self.grid.copy_(grid.T)
-        self.spline_weight.data.copy_(self.curve2coeff(x, unreduced_spline_output))
+        coefficients = self.curve2coeff(x, unreduced_spline_output)
+        if self.enable_standalone_scale_spline:
+            scaler = self.spline_scaler.unsqueeze(-1)
+            coefficients = coefficients / torch.where(scaler == 0, 1, scaler)
+        self.spline_weight.copy_(coefficients)
 
     def regularization_loss(self, regularize_activation=1.0, regularize_entropy=1.0):
         """
@@ -721,8 +735,9 @@ class CANSKANLinear(torch.nn.Module):
         """
         l1_fake = self.spline_weight.abs().mean(-1)
         regularization_loss_activation = l1_fake.sum()
-        p = l1_fake / regularization_loss_activation
-        regularization_loss_entropy = -torch.sum(p * p.log())
+        eps = torch.finfo(l1_fake.dtype).eps
+        p = l1_fake / regularization_loss_activation.clamp_min(eps)
+        regularization_loss_entropy = -(p * p.clamp_min(eps).log()).sum()
         return (
             regularize_activation * regularization_loss_activation
             + regularize_entropy * regularization_loss_entropy
@@ -1362,7 +1377,11 @@ class EfficientKANLinear(torch.nn.Module):
         )
 
         self.grid.copy_(grid.T)
-        self.spline_weight.data.copy_(self.curve2coeff(x, unreduced_spline_output))
+        coefficients = self.curve2coeff(x, unreduced_spline_output)
+        if self.enable_standalone_scale_spline:
+            scaler = self.spline_scaler.unsqueeze(-1)
+            coefficients = coefficients / torch.where(scaler == 0, 1, scaler)
+        self.spline_weight.copy_(coefficients)
 
     def regularization_loss(self, regularize_activation=1.0, regularize_entropy=1.0):
         """
@@ -1379,8 +1398,9 @@ class EfficientKANLinear(torch.nn.Module):
         """
         l1_fake = self.spline_weight.abs().mean(-1)
         regularization_loss_activation = l1_fake.sum()
-        p = l1_fake / regularization_loss_activation
-        regularization_loss_entropy = -torch.sum(p * p.log())
+        eps = torch.finfo(l1_fake.dtype).eps
+        p = l1_fake / regularization_loss_activation.clamp_min(eps)
+        regularization_loss_entropy = -(p * p.clamp_min(eps).log()).sum()
         return (
             regularize_activation * regularization_loss_activation
             + regularize_entropy * regularization_loss_entropy

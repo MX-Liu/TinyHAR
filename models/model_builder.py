@@ -160,8 +160,7 @@ class model_builder(nn.Module):
             print("Build the MLP_HAR model!")
 
         else:
-            self.model = Identity()
-            print("Build the None model!")
+            raise ValueError(f"Unknown model: {model_type!r}")
 
     def forward(self, x):
         if self.args.wavelet_filtering:

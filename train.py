@@ -169,10 +169,12 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
         sample = torch.zeros(1, args.f_in, args.windowsize, args.c_in, device=exp.device)
         analysis = FlopCountAnalysis(exp.model, sample).unsupported_ops_warnings(False)
         flops = analysis.total()
+        unsupported = dict(analysis.unsupported_ops())
         result = {
             "parameters": int(exp.model_size),
             "fvcore_flops": int(flops),
-            "unsupported_ops": dict(analysis.unsupported_ops()),
+            "unsupported_ops": unsupported,
+            "flops_are_partial": bool(unsupported),
             "input_shape": list(sample.shape),
         }
         if args.model_type == "mlphar":

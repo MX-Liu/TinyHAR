@@ -94,7 +94,8 @@ def _axes(*stems, separator="_"):
 def stage_cluster_recordings(dataset, root, cache):
     """Reuse the cluster's existing raw recordings in WHAR's expected layout."""
     if not root.is_dir() or any(
-        item.is_file() and "hash" not in item.name and not item.name.endswith(".part")
+        item.is_file() and not item.is_symlink() and not item.name.startswith(".")
+        and "hash" not in item.name and not item.name.endswith(".part")
         for item in cache.rglob("*")
     ):
         return

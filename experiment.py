@@ -1,3 +1,9 @@
+from hashlib import sha256
+import json
+from math import isfinite
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -19,7 +25,26 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 import random
-import os
+
+
+_METRICS = ("loss", "accuracy", "f1_weighted", "f1_macro", "f1_micro")
+
+
+def _fingerprint(value):
+    return sha256(json.dumps(value, sort_keys=True, default=str).encode()).hexdigest()
+
+
+def _write_json(path, value):
+    path = Path(path)
+    with NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as handle:
+        temporary = Path(handle.name)
+        try:
+            json.dump(value, handle, indent=2, allow_nan=False)
+            handle.write("\n")
+            handle.close()
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
 
 
 class Exp(object):
@@ -131,6 +156,7 @@ class Exp(object):
         early_stopping = EarlyStopping(patience=patience, verbose=True)
         adapt_learning_rate = adjust_learning_rate_class(self.args, True)
         train_steps = len(train_loader)
+        (Path(cv_path) / "best_vali.pth").unlink(missing_ok=True)
         if run is not None:
             run.define_metric(f"{scope}/*", step_metric=f"{scope}/epoch")
 
@@ -146,7 +172,10 @@ class Exp(object):
                     penalty = sum(parameter.abs().sum() for name, parameter in model.named_parameters()
                                   if "gamma" in name)
                     loss = loss + self.args.regulatization_tradeoff * penalty
-                losses.append(loss.item())
+                batch_loss = loss.item()
+                if not isfinite(batch_loss):
+                    raise FloatingPointError(f"Non-finite training loss in {cv_path}, epoch {epoch}")
+                losses.append((batch_loss, targets.numel()))
                 optimizer.zero_grad()
                 loss.backward()
                 optimizer.step()
@@ -154,7 +183,7 @@ class Exp(object):
             timing = f"{prefix}Epoch: {epoch} cost time: {time.time() - epoch_start}"
             print(timing)
             epoch_log.write(timing + "\n")
-            train_loss = np.average(losses)
+            train_loss = sum(loss * count for loss, count in losses) / sum(count for _, count in losses)
             val_loss, val_acc, weighted_f1, macro_f1, micro_f1 = self.validation(model, val_loader, criterion)
             metrics = (
                 f"{prefix}VALI: Epoch: {epoch}, Steps: {train_steps} | "
@@ -181,7 +210,10 @@ class Exp(object):
                 break
             epoch_log.write("-" * 88 + "\n")
             epoch_log.flush()
-            adapt_learning_rate(optimizer, val_loss)
+            if isfinite(val_loss):
+                adapt_learning_rate(optimizer, val_loss)
+        if early_stopping.best_score is None:
+            raise FloatingPointError(f"No finite validation loss in {cv_path}")
 
     def train(self):
         setting = self.get_setting_name()
@@ -217,8 +249,7 @@ class Exp(object):
     @staticmethod
     def _log_test_results(run, fold, phase, results, checkpoint):
         scope = f"cv_{fold}/{phase}/test"
-        names = ("loss", "accuracy", "f1_weighted", "f1_macro", "f1_micro")
-        run.log({f"{scope}/{name}": float(value) for name, value in zip(names, results)})
+        run.log({f"{scope}/{name}": float(value) for name, value in zip(_METRICS, results)})
         run.log_model(checkpoint, name=f"model-{run.id}-cv_{fold}-{phase}")
 
     def _train(self, setting, run=None):
@@ -249,6 +280,30 @@ class Exp(object):
         test_results = {"fit": [], "finetune": []}
 
 
+        manuscript = bool(getattr(self.args, "manuscript_profile", None))
+        protocol = None
+        if manuscript:
+            protocol = {
+                "channels": self.args.whar_channels,
+                "classes": self.args.whar_activity_names,
+                "sampling_hz": self.args.sampling_freq,
+                "window_samples": self.args.windowsize,
+                "window_overlap": self.args.whar_window_overlap,
+                "normalization": self.args.whar_normalization,
+                "evaluation": dataset.exp_mode,
+                "metric_version": 2,
+                "split_fingerprints": {
+                    split.identifier: _fingerprint(vars(split)) for split in dataset.splits
+                },
+            }
+            config = self.args if isinstance(self.args, dict) else vars(self.args)
+            resume_key = _fingerprint({
+                "protocol": protocol,
+                "config": {key: value for key, value in config.items()
+                           if key not in {"wandb", "wandb_project", "to_save_path"}},
+                "windows": dataset.pre.windowing_step._load_hash(),
+            })
+
         for iter in range(num_of_cv):
 
             torch.manual_seed(self.args.seed)
@@ -264,9 +319,24 @@ class Exp(object):
 
             print("================ the {} th CV Experiment ================ ".format(iter))
 	
+            cv_path = os.path.join(self.path, f"cv_{iter}")
+            checkpoint = os.path.join(cv_path, "final_best_vali.pth")
+            fold_record = Path(cv_path) / "fold_result.json"
+            if manuscript and not self.args.wavelet_filtering_finetuning:
+                if fold_record.is_file():
+                    completed = json.loads(fold_record.read_text())
+                    if completed["resume_key"] != resume_key:
+                        raise ValueError(f"{fold_record}: completed fold belongs to a different configuration")
+                    if Path(checkpoint).is_file():
+                        print(f"Reusing completed fold {iter}")
+                        results = tuple(completed["metrics"][name] for name in _METRICS)
+                        test_results["fit"].append(results)
+                        if run is not None:
+                            self._log_test_results(run, iter, "fit", results, checkpoint)
+                        continue
+                dataset.index_of_cv = iter
             dataset.update_train_val_test_keys()
 
-            cv_path = os.path.join(self.path,"cv_{}".format(iter))
             # get the loader of train val test
             print(cv_path)
             train_loader = self._get_data(dataset, flag = 'train', weighted_sampler = self.args.weighted_sampler )
@@ -318,6 +388,11 @@ class Exp(object):
                 results = self.validation(self.model, test_loader, criterion, iter + 1)
                 _, test_acc, test_f_w, test_f_macro, _ = results
                 test_results["fit"].append(results)
+                if manuscript and not self.args.wavelet_filtering_finetuning:
+                    _write_json(fold_record, {
+                        "resume_key": resume_key,
+                        "metrics": dict(zip(_METRICS, map(float, results))),
+                    })
                 if run is not None:
                     self._log_test_results(run, iter, "fit", results, checkpoint)
                 print("Final Test Performance : Test Accuracy: {0:.7f}  Test weighted F1: {1:.7f}  Test macro F1 {2:.7f} ".format (test_acc, test_f_w, test_f_macro))
@@ -403,25 +478,19 @@ class Exp(object):
                     epoch_log.close()
                     finetuned_score_log.close()
 
-        if getattr(self.args, "manuscript_profile", None):
-            import json
-
-            names = ("loss", "accuracy", "f1_weighted", "f1_macro", "f1_micro")
+        if manuscript:
             scores = [
-                {"split": split.identifier, **dict(zip(names, map(float, metrics)))}
-                for split, metrics in zip(dataset.splits, test_results["fit"])
+                {"split": split.identifier, **dict(zip(_METRICS, map(float, metrics)))}
+                for split, metrics in zip(dataset.splits, test_results["fit"], strict=True)
             ]
-            protocol = {
-                "channels": self.args.whar_channels,
-                "classes": self.args.whar_activity_names,
-                "sampling_hz": self.args.sampling_freq,
-                "window_samples": self.args.windowsize,
-                "evaluation": dataset.exp_mode,
-                "folds": scores,
-            }
-            with open(os.path.join(self.args.to_save_path, "replication_metrics.json"), "w") as file:
-                json.dump(protocol, file, indent=2)
-                file.write("\n")
+            _write_json(Path(self.args.to_save_path) / "replication_metrics.json", {
+                **protocol, "folds": scores,
+            })
+            if not self.args.wavelet_filtering_finetuning:
+                # Rewrite from ordered fold records so resuming cannot duplicate scores.
+                with open(score_log_file_name, "w") as log:
+                    for _, _, weighted, macro, _ in test_results["fit"]:
+                        log.write(f"Test weighted F1: {weighted:.7f}  Test macro F1 {macro:.7f}\n")
 
         if run is not None:
             for phase, results in test_results.items():
@@ -433,143 +502,91 @@ class Exp(object):
                         run.summary[f"{phase}/test/{name}_mean"] = float(np.mean(values))
                         run.summary[f"{phase}/test/{name}_std"] = float(np.std(values))
 
-    def prediction_test(self):
-        # assert self.args.exp_mode == "Given"
-        model = self.build_model().to(self.device)
-        setting = self.get_setting_name()
-        print("Setting name is : ", setting)
-        path = os.path.join(self.args.to_save_path,'logs/'+setting)
-        self.path = path
-        # model.load_state_dict(torch.load(os.path.join(self.path,'cv_0/final_best_vali.pth')))
-        model.load_state_dict(
-        torch.load(
-            os.path.join(self.path, 'cv_7/final_best_vali.pth'),
-            map_location=torch.device('cpu')
-        )
-        )
-        model.eval()
+    def _prediction_logits(self, model, inputs, auxiliary, selected_index=None):
+        if "cross" in self.args.model_type:
+            output = model(inputs.to(self.device), auxiliary.to(self.device))
+        else:
+            if selected_index is not None:
+                inputs = inputs[:, selected_index.tolist(), :, :]
+            output = model(inputs.to(self.device))
+        return output[0] if self.args.output_attention else output
+
+    @torch.no_grad()
+    def prediction_test(self, fold=0):
+        """Evaluate the selected fold's saved checkpoint on its held-out test data."""
+        self.path = os.path.join(self.args.to_save_path, "logs", self.get_setting_name())
         dataset = self.dataset if self.dataset is not None else data_dict[self.args.data_name](self.args)
+        if not 0 <= fold < dataset.num_of_cv:
+            raise ValueError(f"Fold must be between 0 and {dataset.num_of_cv - 1}")
+        if hasattr(dataset, "index_of_cv"):
+            dataset.index_of_cv = fold
         dataset.update_train_val_test_keys()
-        test_loader   = self._get_data(dataset, flag = 'vali')
-        preds = []
-        trues = []
-        # List to collect latents
-        latents = []
-        
 
-        # Define a hook on the embedding (or whichever) layer:
-        # Adjust 'model.model.model_embeding' to point at your actual embedding layer.
-        
+        cv_path = Path(self.path) / f"cv_{fold}"
+        model = self.build_model().to(self.device).eval()
+        model.load_state_dict(torch.load(cv_path / "final_best_vali.pth", map_location=self.device))
+        predictions, labels, embeddings = [], [], []
+        layer = getattr(model.model, "model_embeding", None)
+        hook = None
+        if layer is not None:
+            hook = layer.register_forward_hook(lambda _, inputs, output: embeddings.append(output.cpu()))
+        try:
+            for inputs, auxiliary, targets in self._get_data(dataset, flag="test"):
+                logits = self._prediction_logits(model, inputs, auxiliary)
+                predictions.append(logits.argmax(dim=1).cpu())
+                labels.append(targets.cpu())
+        finally:
+            if hook is not None:
+                hook.remove()
 
-        for i, (batch_x1,batch_x2,batch_y) in enumerate(test_loader):
-            if "cross" in self.args.model_type:
-                batch_x1 = batch_x1.to(self.device)
-                batch_x2 = batch_x2.to(self.device)
-                batch_y = batch_y.long().to(self.device)
-                # model prediction
-                if self.args.output_attention:
-                    outputs = self.model(batch_x1,batch_x2)[0]
-                else:
-                    outputs = self.model(batch_x1,batch_x2)
-            else:
-                batch_x1 = batch_x1.to(self.device)
-                batch_y = batch_y.long().to(self.device)
+        predictions, labels = torch.cat(predictions), torch.cat(labels)
+        torch.save(predictions, cv_path / "predicts.pt")
+        torch.save(labels, cv_path / "trues.pt")
+        if embeddings:
+            torch.save(torch.cat(embeddings), cv_path / "latents.pt")
+        return predictions, labels
 
-                # model prediction
-                if self.args.output_attention:
-                    outputs = self.model(batch_x1)[0]
-                else:
-                    # print(self.model.model.model_embeding(batch_x1).size())
-                    # exit()
-                    outputs = self.model(batch_x1)
-
-                    latents.append(self.model.model.model_embeding(batch_x1).detach().cpu())
-                    trues.append(batch_y.detach().cpu())
-
-            # preds.extend(list(np.argmax(outputs.detach().cpu().numpy(),axis=1)))
-            preds.append(torch.from_numpy(np.argmax(outputs.detach().cpu().numpy(),axis=1)))
-        # trues.extend(list(batch_y.detach().cpu().numpy())) 
-        # trues.extend(list(batch_y.detach().cpu())) 
-
-            # Concatenate & save latents
-        print(batch_y)
-        latents_tensor = torch.cat(latents, dim=0)  # shape: [N, latent_dim]
-        trues_tensor = torch.cat(trues, dim=0)
-        predicts_tensor = torch.cat(preds, dim=0)
-        print(path)
-        torch.save(latents_tensor, os.path.join(path, 'cv_1', 'latents.pt'))
-        torch.save(trues_tensor, os.path.join(path, 'cv_1', 'trues.pt'))
-        torch.save(predicts_tensor, os.path.join(path, 'cv_1', 'predicts.pt'))
-        print(f"Saved latent representations to {os.path.join(path, 'cv_5', 'latents.pt')}")
-        print("================= Prediction Finished ===================")
-        print("accuracy_score: ", accuracy_score(predicts_tensor, trues_tensor))
-        exit()
-            
-		
-        acc = accuracy_score(preds,trues)
-        f_w = f1_score(trues, preds, average='weighted')
-        f_macro = f1_score(trues, preds, average='macro')
-        f_micro = f1_score(trues, preds, average='micro')
-        print("Test Performance : Test Accuracy: {0:.3f}  Test weighted F1: {1:.3f}  Test macro F1 {2:.3f} ".format (acc, f_w, f_macro))
-        return preds,trues
-
-
-
-    def validation(self, model, data_loader, criterion, index_of_cv=None, selected_index = None):
+    @torch.no_grad()
+    def validation(self, model, data_loader, criterion, index_of_cv=None, selected_index=None):
+        was_training = model.training
         model.eval()
-        total_loss = []
-        preds = []
-        trues = []
-        with torch.no_grad():
-            for i, (batch_x1,batch_x2,batch_y) in enumerate(data_loader):
+        loss_sum, loss_weight = 0.0, 0
+        predictions, labels = [], []
+        try:
+            for inputs, auxiliary, targets in data_loader:
+                targets = targets.long().to(self.device)
+                logits = self._prediction_logits(model, inputs, auxiliary, selected_index)
+                loss = criterion(logits, targets)
+                predicted = logits.argmax(dim=1)
+                count = targets.numel()
+                if isinstance(criterion, nn.CrossEntropyLoss):
+                    valid = targets != criterion.ignore_index
+                    targets, predicted = targets[valid], predicted[valid]
+                    count = targets.numel()
+                    if criterion.weight is not None and count:
+                        count = criterion.weight[targets].sum().item()
+                if count:
+                    reduction = getattr(criterion, "reduction", "mean")
+                    contribution = loss.sum().item() if loss.ndim or reduction == "sum" else loss.item() * count
+                    loss_sum += contribution
+                    loss_weight += count
+                predictions.append(predicted.cpu())
+                labels.append(targets.cpu())
+        finally:
+            model.train(was_training)
 
-                if "cross" in self.args.model_type:
-                    batch_x1 = batch_x1.to(self.device)
-                    batch_x2 = batch_x2.to(self.device)
-                    batch_y = batch_y.long().to(self.device)
-                    # model prediction
-                    if self.args.output_attention:
-                        outputs = model(batch_x1,batch_x2)[0]
-                    else:
-                        outputs = model(batch_x1,batch_x2)
-                else:
-                    if selected_index is None:
-                        batch_x1 = batch_x1.to(self.device)
-                    else:
-                        batch_x1 = batch_x1[:, selected_index.tolist(),:,:].to(self.device)
-                    batch_y = batch_y.long().to(self.device)
-
-                    # model prediction
-                    if self.args.output_attention:
-                        outputs = model(batch_x1)[0]
-                    else:
-                        outputs = model(batch_x1)
-
-
-                pred = outputs.detach()#.cpu()
-                true = batch_y.detach()#.cpu()
-
-                loss = criterion(pred, true) 
-                total_loss.append(loss.cpu())
-				
-                preds.extend(list(np.argmax(outputs.detach().cpu().numpy(),axis=1)))
-                trues.extend(list(batch_y.detach().cpu().numpy()))   
-				
-        total_loss = np.average(total_loss)
-        acc = accuracy_score(preds,trues)
-        #f_1 = f1_score(trues, preds)
-        f_w = f1_score(trues, preds, average='weighted')
-        f_macro = f1_score(trues, preds, average='macro')
-        f_micro = f1_score(trues, preds, average='micro')
+        if not loss_weight:
+            raise ValueError("Evaluation loader has no samples contributing to the loss")
+        predictions, labels = torch.cat(predictions).numpy(), torch.cat(labels).numpy()
+        classes = range(self.args.num_classes) if getattr(self.args, "manuscript_profile", None) else None
+        scores = [f1_score(labels, predictions, labels=classes, average=average, zero_division=0)
+                  for average in ("weighted", "macro", "micro")]
         if index_of_cv:
-            cf_matrix = confusion_matrix(trues, preds)
-            #with open("{}.npy".format(index_of_cv), 'wb') as f:
-            #    np.save(f, cf_matrix)
-            plt.figure()
-            sns.heatmap(cf_matrix, annot=True)
-            #plt.savefig("{}.png".format(index_of_cv))
-        model.train()
-
-        return total_loss,  acc, f_w,  f_macro, f_micro#, f_1
-
-
+            matrix = confusion_matrix(labels, predictions, labels=classes)
+            fig, ax = plt.subplots()
+            try:
+                sns.heatmap(matrix, annot=True, ax=ax)
+                fig.savefig(Path(self.path) / f"cv_{index_of_cv - 1}" / "confusion_matrix.png")
+            finally:
+                plt.close(fig)
+        return loss_sum / loss_weight, accuracy_score(labels, predictions), *scores

@@ -103,25 +103,27 @@ class linearkan(torch.nn.Module):
             assert False, "please select the right kan type"
 
     def forward(self, x):
-
-        if x.dim() == 2:
-            out = self.linear(x)
-
-        elif x.dim() == 3:
-            b,e,_ = x.shape
-            out = torch.empty(b,e,self.ch_out).to(x.device)
-            for i in range(e):
-                out[:,i,:] = self.linear(x[:,i,:])
-        elif x.dim() == 4:
-            b,e1,e2,_ = x.shape
-            out = torch.empty(b,e1,e2,self.ch_out).to(x.device)
-            for i in range(e1):
-                for j in range(e2):
-                    out[:,i,j,:] = self.linear(x[:,i,j,:])
+        if x.ndim == 2:
+            return self.linear(x)
+        if x.ndim not in (3, 4):
+            raise ValueError(f"KAN projection expects a 2D–4D tensor, got {x.ndim}D")
+        batch, features = x.shape[0], x.shape[-1]
+        token_count = x.shape[1] if x.ndim == 3 else x.shape[1] * x.shape[2]
+        if batch == 0 or token_count == 0:
+            return x.new_empty((*x.shape[:-1], self.ch_out))
+        tokens = x.reshape(batch, token_count, features)
+        if isinstance(self.linear, WavKANLinear):
+            # BatchNorm in WavKAN uses separate statistics for each token.
+            projected = torch.stack([self.linear(token) for token in tokens.unbind(dim=1)], dim=1)
         else:
-            assert False, "the imput dimension is not correct!!!"
+            # Bound intermediate spline allocations for long windows and wide inputs.
+            chunk_size = max(1, 8192 // max(batch, 1))
+            projected = torch.cat([
+                self.linear(chunk.reshape(-1, features)).reshape(batch, chunk.shape[1], self.ch_out)
+                for chunk in tokens.split(chunk_size, dim=1)
+            ], dim=1)
+        return projected.reshape(*x.shape[:-1], self.ch_out)
 
-        return out
 
 
 class FAN(nn.Module):
@@ -277,7 +279,7 @@ class classifier(nn.Module):
             self.fc2 = nn.Linear(dense_dim,ch_out)
         elif lineartype == "fan":
             self.fc1 = FANLayer(ch_in,1, p_ratio=0.25, activation="gelu")
-            # self.act = nn.ReLU()
+            self.act = nn.Identity()
             self.fc2 = nn.Linear(dense_dim,ch_out)
         else:
             if lineartype in ["olskan","lskan","oslkan","slkan","lkan","mkan","skan","mlp"]:

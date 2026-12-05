@@ -168,7 +168,7 @@ class SA_HAR(nn.Module):
                                     input_filters=input_shape[1], 
                                     nb_filters=self.nb_filters, 
                                     dilation=1, 
-                                    batch_norm=True).double()
+                                    batch_norm=True)
         
         self.SensorAttention = SensorAttention(input_shape,self.nb_filters)
         self.conv1d = nn.Conv1d(in_channels=input_shape[3], out_channels=self.nb_filters, kernel_size=1)

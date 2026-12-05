@@ -39,7 +39,12 @@ def run_dataset(dataset, args, manuscript_run=None):
         run_dir.mkdir(parents=True, exist_ok=True)
         metadata = asdict(manuscript_run)
         metadata["epochs"] = args.epochs
-        (run_dir / "case.json").write_text(json.dumps(metadata, indent=2) + "\n")
+        case_path = run_dir / "case.json"
+        if case_path.exists():
+            if json.loads(case_path.read_text()) != metadata:
+                raise ValueError(f"{case_path}: task directory already belongs to a different case")
+        else:
+            case_path.write_text(json.dumps(metadata, indent=2) + "\n")
     return subprocess.run(command, cwd=script.parent, check=False).returncode
 
 

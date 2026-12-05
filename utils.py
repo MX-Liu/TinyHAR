@@ -87,28 +87,19 @@ class EarlyStopping:
 
     def __call__(self, val_loss, model, path, f_macro = None, f_weighted = None, log=None):
 
-        score = -val_loss
-
-        if self.best_score is None:
+        score = -float(val_loss)
+        if np.isfinite(score) and (self.best_score is None or score > self.best_score + self.delta):
             self.best_score = score
-            self.save_checkpoint(val_loss, model, path ,f_macro, f_weighted)
-
-        elif score < self.best_score + self.delta:
-            self.counter += 1
-
-            print(f'EarlyStopping counter: {self.counter} out of {self.patience}')
-
-            if self.counter >= self.patience:
-                self.early_stop = True
-        else:
-            print("new best score!!!!")
-            #print("log shi ", log)
-            if log is not None:
-                log.write("new best score!!!! Saving model ... \n")
-                log.write("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ \n")
-            self.best_score = score
-            self.save_checkpoint(val_loss, model,path,f_macro, f_weighted)
             self.counter = 0
+            self.save_checkpoint(val_loss, model, path, f_macro, f_weighted)
+            if log is not None:
+                log.write("New best validation loss. Saved model.\n")
+            return
+
+        self.counter += 1
+        print(f"EarlyStopping counter: {self.counter} out of {self.patience}")
+        self.early_stop = self.counter >= self.patience
+
     def save_checkpoint(self, val_loss, model, path, f_macro = None, f_weighted = None):
         '''Saves model when validation loss decrease.'''
         if self.verbose:
