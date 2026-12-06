@@ -1,4 +1,5 @@
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict
 import json
 from itertools import product
@@ -14,7 +15,7 @@ DEFAULT_DATASETS = (
 )
 
 
-def run_dataset(dataset, args, manuscript_run=None):
+def run_dataset(dataset, args, manuscript_run=None, *, thread_limit=None):
     script = Path(__file__).with_name("train.py").resolve()
     command = [sys.executable, "-u", str(script), "--data_name", dataset]
     for key in (
@@ -29,7 +30,7 @@ def run_dataset(dataset, args, manuscript_run=None):
         value = getattr(args, key)
         if value is not None:
             command.extend(["--" + key.replace("_", "-"), value])
-    env = None
+    result_dir = None
     if manuscript_run is not None:
         case = manuscript_run.case
         command.extend(["--manuscript-profile", case.profile])
@@ -38,7 +39,7 @@ def run_dataset(dataset, args, manuscript_run=None):
         run_dir = Path(os.environ["TINYHAR_RUN_DIR"])
         if args.group_datasets:
             run_dir /= dataset
-            env = {**os.environ, "TINYHAR_RUN_DIR": str(run_dir)}
+            result_dir = run_dir
         run_dir = script.parent / run_dir
         run_dir.mkdir(parents=True, exist_ok=True)
         metadata = asdict(manuscript_run)
@@ -53,8 +54,24 @@ def run_dataset(dataset, args, manuscript_run=None):
         command.extend(["--manuscript-profile", args.manuscript_profile])
         job_id = os.environ.get("SLURM_JOB_ID", "local")
         run_root = Path(os.environ.get("TINYHAR_RUN_DIR") or Path("Run_logs/jobs") / job_id)
-        env = {**os.environ, "TINYHAR_RUN_DIR": str(run_root / dataset)}
-    return subprocess.run(command, cwd=script.parent, env=env, check=False).returncode
+        result_dir = run_root / dataset
+    env = None if result_dir is None else {**os.environ, "TINYHAR_RUN_DIR": str(result_dir)}
+    print(f"Starting {dataset} (model={args.model}, seed={args.seed}, "
+          f"features={args.feature_extraction_type})", flush=True)
+    if thread_limit is None:
+        return subprocess.run(command, cwd=script.parent, env=env, check=False).returncode
+
+    # Keep Slurm's CUDA device assignment and divide the task's CPU threads.
+    for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+        env[name] = str(thread_limit)
+    log_path = script.parent / result_dir / "console.log"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    print(f"{dataset} output: {log_path}", flush=True)
+    with log_path.open("a", buffering=1) as log:
+        status = subprocess.run(command, cwd=script.parent, env=env, stdout=log,
+                                stderr=subprocess.STDOUT, check=False).returncode
+    print(f"{dataset} exited with status {status}", flush=True)
+    return status
 
 
 if __name__ == "__main__":
@@ -91,19 +108,21 @@ if __name__ == "__main__":
     parser.add_argument("--dataset-source", choices=("auto", "whar", "legacy"), default="auto")
     parser.add_argument("--datasets-dir", help="WHAR download and cache directory (default: ./datasets).")
     parser.add_argument("--datasets", nargs="+",
-                        help="Dataset IDs to run sequentially on the allocated GPU.")
+                        help="Dataset IDs to run on the allocated GPU.")
     parser.add_argument("--sweep", action="store_true", help="Run one dataset/seed/feature combination per array task.")
     parser.add_argument("--array-size", action="store_true", help=argparse.SUPPRESS)
     from manuscript import DATASETS as PAPER_DATASETS, MULTI_MODAL, STUDIES, group_by_configuration, plan
     parser.add_argument("--study", nargs="+", choices=("all", *STUDIES),
                         help="Run the manuscript replication matrix or selected studies.")
     parser.add_argument("--manuscript-profile", choices=("acc", "imu", "multi", "imu5", "imu10"),
-                        help="Run one model sequentially using a manuscript sensor profile.")
+                        help="Run one model on selected datasets using a manuscript sensor profile.")
     parser.add_argument("--epochs", type=int, default=200, help="Maximum training epochs per fold.")
     parser.add_argument("--list-cases", action="store_true", help="Print manuscript tasks as JSON and exit.")
     parser.add_argument("--case-index", type=int, help="Run only the given zero-based case from a manuscript study plan.")
     parser.add_argument("--group-datasets", action="store_true",
                         help="Run matching manuscript configurations across datasets on one GPU per array task.")
+    parser.add_argument("--dataset-workers", type=int, default=1,
+                        help="Maximum concurrent datasets on one GPU within a grouped task or manuscript profile run.")
     parser.add_argument("--array-offset", type=int, default=0, help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.epochs < 1:
@@ -112,12 +131,16 @@ if __name__ == "__main__":
         parser.error("--case-index requires --study.")
     if args.group_datasets and not args.study:
         parser.error("--group-datasets requires --study.")
+    if args.dataset_workers < 1:
+        parser.error("--dataset-workers must be positive.")
+    if args.dataset_workers > 1 and not (args.group_datasets or args.manuscript_profile):
+        parser.error("Multiple dataset workers require --group-datasets or --manuscript-profile.")
     profile_datasets = MULTI_MODAL if args.manuscript_profile == "multi" else PAPER_DATASETS
     default_datasets = profile_datasets if args.study or args.manuscript_profile else DEFAULT_DATASETS
     args.datasets = tuple(dict.fromkeys(args.datasets or default_datasets))
     if args.manuscript_profile is not None:
         if args.study or args.sweep or args.dataset_source == "legacy":
-            parser.error("--manuscript-profile requires a sequential WHAR run without --study or --sweep.")
+            parser.error("--manuscript-profile requires a WHAR run without --study or --sweep.")
         if unknown := set(args.datasets) - set(profile_datasets):
             parser.error(f"Datasets unsupported by the {args.manuscript_profile} profile: {', '.join(sorted(unknown))}")
         args.dataset_source = "whar"
@@ -180,17 +203,19 @@ if __name__ == "__main__":
         args.seed = args.seed if args.seed is not None else 1
         args.feature_extraction_type = args.feature_extraction_type or "conv"
 
-    cases = (
-        ((run.case.dataset, run) for run in manuscript_task) if manuscript_task is not None
-        else ((dataset, None) for dataset in args.datasets)
-    )
-    failed = []
-    for dataset, manuscript_run in cases:
-        print(
-            f"Starting {dataset} (model={args.model}, seed={args.seed}, "
-            f"features={args.feature_extraction_type})", flush=True,
-        )
-        if run_dataset(dataset, args, manuscript_run) != 0:
-            failed.append(dataset)
+    cases = ([(run.case.dataset, run) for run in manuscript_task] if manuscript_task is not None
+             else [(dataset, None) for dataset in args.datasets])
+    workers = min(args.dataset_workers, len(cases))
+    if workers == 1:
+        failed = [dataset for dataset, run in cases if run_dataset(dataset, args, run) != 0]
+    else:
+        available_cpus = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else (os.cpu_count() or 1)
+        allocated_cpus = int(os.environ.get("SLURM_CPUS_PER_TASK", available_cpus))
+        threads = max(1, min(available_cpus, allocated_cpus) // workers)
+        print(f"Running up to {workers} datasets on one GPU with {threads} CPU thread(s) per dataset", flush=True)
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            jobs = {pool.submit(run_dataset, dataset, args, run, thread_limit=threads): dataset
+                    for dataset, run in cases}
+            failed = sorted(jobs[job] for job in as_completed(jobs) if job.result() != 0)
     if failed:
         parser.exit(1, "Failed datasets: " + ", ".join(failed) + "\n")
