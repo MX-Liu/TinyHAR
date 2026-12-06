@@ -13,6 +13,7 @@ import os
 import numpy as np
 import time
 from dataloaders import data_dict,data_set
+from manuscript import BASELINE, HYBRID
 from sklearn.metrics import confusion_matrix
 from models.model_builder import load_model_config, model_builder
 
@@ -28,6 +29,74 @@ import random
 
 
 _METRICS = ("loss", "accuracy", "f1_weighted", "f1_macro", "f1_micro")
+_DATASET_NAMES = {
+    "dg": "Daphnet", "dsads": "DSADS", "pamap2": "PAMAP2", "oppo": "Opportunity",
+    "skodar": "SkodaR", "hapt": "HAPT", "motionsense": "MotionSense", "mhealth": "MHEALTH",
+}
+_MODEL_NAMES = {
+    "mlphar": "MLPHAR", "tinyhar": "TinyHAR", "mcnn": "MCNN", "deepconvlstm": "DeepConvLSTM",
+    "kanboost": "KANboost TinyHAR", "kanboost_mcnn": "KANboost MCNN",
+    "kanboost_deepconvlstm": "KANboost DeepConvLSTM", "deepconvgru": "DeepConvGRU",
+    "deepconvlstm_attn": "DeepConvLSTM Attention", "attend": "Attend", "sahar": "SA-HAR",
+}
+_PROFILE_NAMES = {"acc": "ACC", "imu": "IMU", "multi": "Multi-sensor", "imu5": "IMU 5s", "imu10": "IMU 10s"}
+_MODULE_NAMES = {
+    "conv": "Conv", "linear": "Linear", "kan": "KAN", "efficientkan": "EfficientKAN",
+    "fastkan": "FastKAN", "wavkan": "WavKAN",
+    "fourierkan": "FourierKAN", "larctankan": "LarctanKAN", "fan": "FAN",
+}
+
+
+def _wandb_module_name(module):
+    if module.startswith("efficientkan_grid"):
+        return f"EfficientKAN (grid {module.removeprefix('efficientkan_grid')})"
+    return _MODULE_NAMES.get(module, module.replace("_", " "))
+
+
+def wandb_run_name(config):
+    """Format the display name independently of the checkpoint directory name."""
+    dataset = config.get("data_name") or "Dataset"
+    model = config.get("model_type") or "Model"
+    variant = _MODEL_NAMES.get(model, model.replace("_", " "))
+    if model == "mlphar":
+        stages = tuple(config.get(key) or "linear" for key in ("embeding_type", "mix_type", "cls_type"))
+        if stages == BASELINE:
+            variant += " baseline"
+        elif stages == HYBRID:
+            variant = "KAN-MLP-Mixer"
+        elif stages[0].startswith("efficientkan_grid") and stages[1:] == HYBRID[1:]:
+            variant = f"KAN-MLP-Mixer (grid {stages[0].removeprefix('efficientkan_grid')})"
+        elif len(set(stages)) == 1:
+            variant += f" full {_wandb_module_name(stages[0])}"
+        else:
+            modules = [f"{name} {_wandb_module_name(module)}"
+                       for name, module in zip(("Embed", "Mixer", "Classifier"), stages) if module != "linear"]
+            variant += " · " + " + ".join(modules)
+    elif model.startswith("kanboost") or model == "deepconvgru":
+        features = config.get("feature_extraction_type") or "conv"
+        classifier = config.get("cls_type") or "linear"
+        variant += f" · Features {_wandb_module_name(features)} + Classifier {_wandb_module_name(classifier)}"
+    else:
+        variant += " baseline"
+
+    parts = [_DATASET_NAMES.get(dataset, dataset), variant]
+    profile, modality = config.get("manuscript_profile"), config.get("modality")
+    if profile:
+        parts.append(_PROFILE_NAMES.get(profile, profile))
+    elif modality:
+        parts.append("WHAR" if modality.startswith("whar_") else modality.replace("_", " "))
+        if window := config.get("windowsize"):
+            parts.append(f"{window} samples")
+    if model == "mlphar":
+        if (width := config.get("dim")) is not None:
+            parts.append(f"d={width}")
+        if (tokens := config.get("token_type")) and tokens != "identity":
+            parts.append(f"Tokens {_wandb_module_name(tokens)}")
+    if (seed := config.get("seed")) is not None:
+        parts.append(f"seed {seed}")
+    if (epochs := config.get("train_epochs")) is not None and epochs != 200:
+        parts.append(f"max {epochs} {'epoch' if epochs == 1 else 'epochs'}")
+    return " · ".join(parts)
 
 
 def _fingerprint(value):
@@ -251,7 +320,7 @@ class Exp(object):
         os.makedirs(self.args.to_save_path, exist_ok=True)
         with wandb.init(
             project=project,
-            name=setting,
+            name=wandb_run_name(config),
             job_type="train",
             config=config,
             dir=self.args.to_save_path,
