@@ -51,6 +51,16 @@ class _WindowSubset(Dataset):
         return sample.unsqueeze(0), label, label
 
 
+class _MappedSamples:
+    """Use WHAR Loader's dictionary lookup with a single open array store."""
+
+    def __init__(self, store):
+        self.store = store
+
+    def __getitem__(self, window_id):
+        return self.store.get(window_id)
+
+
 def _manuscript_windows(pre, cfg, key, dataset_name):
     """Reuse the parsed recordings while giving each geometry a separate cache."""
     from whar_datasets.processing.steps.windowing_step import WindowingStep
@@ -205,12 +215,17 @@ class WHARData:
         args.modality = "whar_" + geometry_key
 
     def update_train_val_test_keys(self):
+        from whar_datasets.utils.loading import open_sample_store
+
         split = self.splits[self.index_of_cv]
         post = self.post_type(self.cfg, self.pre, self.windows, split.train_indices)
         lock_path = post.samples_dir.with_suffix(".tinyhar.lock")
         lock_path.parent.mkdir(parents=True, exist_ok=True)
         with _cache_lock(lock_path):
             samples = post.run()
+            if samples is None:
+                # The per-window disk lookup revalidates the manifest and path on cache misses.
+                samples = _MappedSamples(open_sample_store(post.samples_dir))
         loader = self.loader_type(self.activities, self.sessions, self.windows, post.samples_dir, samples)
         training_cfg = self.cfg.model_copy(update={"seed": self.training_seed})
         self.adapter = self.adapter_type(training_cfg, loader, split)
