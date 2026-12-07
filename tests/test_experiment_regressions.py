@@ -17,6 +17,17 @@ from utils import EarlyStopping
 
 
 class ExperimentRegressions(unittest.TestCase):
+    def test_fold_cross_entropy_uses_training_class_frequencies(self):
+        exp = Exp.__new__(Exp)
+        exp.args = SimpleNamespace(class_weighting="inverse_frequency", num_classes=3)
+        exp.device = torch.device("cpu")
+        loader = SimpleNamespace(dataset=SimpleNamespace(class_counts={0: 12, 1: 4}))
+        criterion = exp._fold_cross_entropy(loader)
+        torch.testing.assert_close(criterion.weight, torch.tensor([2 / 3, 2., 1.]))
+        self.assertTrue(torch.isfinite(criterion(torch.zeros(1, 3), torch.tensor([2]))))
+        exp.args.class_weighting = "none"
+        self.assertIsNone(exp._fold_cross_entropy(loader).weight)
+
     def test_validation_loss_weights_each_sample_equally(self):
         exp = Exp.__new__(Exp)
         exp.args = SimpleNamespace(model_type="mlphar", output_attention=False)

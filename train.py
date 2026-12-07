@@ -59,6 +59,7 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
 
     args.optimizer = "Adam"
     args.criterion = "CrossEntropy"
+    args.class_weighting = "inverse_frequency" if manuscript_profile is not None else "none"
     args.data_name = ds
     args.model_type = m
     args.seed = seed

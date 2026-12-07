@@ -42,6 +42,10 @@ class _WindowSubset(Dataset):
         counts = Counter(labels)
         return [1.0 / counts[label] for label in labels]
 
+    @property
+    def class_counts(self):
+        return Counter(self.labels[self.adapter.loader.get_activity_label(index)] for index in self.indices)
+
     def __len__(self):
         return len(self.indices)
 

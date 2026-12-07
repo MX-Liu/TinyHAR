@@ -161,6 +161,17 @@ class Exp(object):
         criterion = self.criterion_dict[self.args.criterion]()
         return criterion
 
+    def _fold_cross_entropy(self, train_loader):
+        weights = None
+        if getattr(self.args, "class_weighting", None) == "inverse_frequency":
+            counts = train_loader.dataset.class_counts
+            average_count = sum(counts.values()) / len(counts)
+            # Keep evaluation loss defined for classes absent from this training fold.
+            weights = torch.ones(self.args.num_classes, device=self.device)
+            for label, count in counts.items():
+                weights[label] = average_count / count
+        return nn.CrossEntropyLoss(weight=weights).to(self.device)
+
     def _get_data(self, data, flag="train", weighted_sampler = False):
         dataset = data.torch_dataset(flag) if self.dataset is not None else data_set(self.args, data, flag)
         is_training = flag == "train"
@@ -241,10 +252,13 @@ class Exp(object):
                     penalty = sum(parameter.abs().sum() for name, parameter in model.named_parameters()
                                   if "gamma" in name)
                     loss = loss + self.args.regulatization_tradeoff * penalty
-                batch_loss = loss.item()
+                if isinstance(criterion, nn.CrossEntropyLoss) and criterion.weight is not None:
+                    batch_loss, loss_weight = torch.stack((loss.detach(), criterion.weight[targets].sum())).tolist()
+                else:
+                    batch_loss, loss_weight = loss.item(), targets.numel()
                 if not isfinite(batch_loss):
                     raise FloatingPointError(f"Non-finite training loss in {cv_path}, epoch {epoch}")
-                losses.append((batch_loss, targets.numel()))
+                losses.append((batch_loss, loss_weight))
                 optimizer.zero_grad()
                 loss.backward()
                 optimizer.step()
@@ -376,6 +390,7 @@ class Exp(object):
                 "evaluation": dataset.exp_mode,
                 "metric_version": 2,
                 "early_stop_patience": self.args.early_stop_patience,
+                "class_weighting": getattr(self.args, "class_weighting", None) or "none",
                 "split_fingerprints": {
                     split.identifier: _fingerprint(vars(split)) for split in dataset.splits
                 },
@@ -426,7 +441,7 @@ class Exp(object):
             train_loader = self._get_data(dataset, flag = 'train', weighted_sampler = self.args.weighted_sampler )
             val_loader = self._get_data(dataset, flag = 'vali', weighted_sampler = self.args.weighted_sampler)
             test_loader   = self._get_data(dataset, flag = 'test', weighted_sampler = self.args.weighted_sampler)
-            #class_weights=torch.tensor(dataset.act_weights,dtype=torch.double).to(self.device)
+            criterion = self._fold_cross_entropy(train_loader)
 
             os.makedirs(cv_path,exist_ok=True)
             skip_train = False
@@ -455,7 +470,6 @@ class Exp(object):
 
 
                 model_optim = self._select_optimizer()
-                criterion = nn.CrossEntropyLoss().to(self.device)
                 self._fit(
                     self.model, train_loader, val_loader, criterion, model_optim,
                     cv_path, epoch_log, self.args.early_stop_patience,
@@ -535,7 +549,6 @@ class Exp(object):
                             p.data = self.model.state_dict()[n].data.clone()
 
                     model_optim = optim.Adam(new_model.parameters(), lr=0.0001)
-                    criterion = nn.CrossEntropyLoss().to(self.device)
                     self._fit(
                         new_model, train_loader, val_loader, criterion, model_optim,
                         cv_path, epoch_log, patience=15, prefix="Fine Tuning ",
