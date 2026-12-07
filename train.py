@@ -51,7 +51,7 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
     args.learning_rate_patience = 7
     args.learning_rate_factor = 0.1
 
-    args.early_stop_patience = 7 if manuscript_profile is not None else 15
+    args.early_stop_patience = 30 if manuscript_profile is not None else 15
 
     args.use_gpu = True if torch.cuda.is_available() else False
     args.gpu = 0
@@ -236,4 +236,3 @@ if __name__ == '__main__':
     main(args.data_name, args.model, args.seed,args.cross_channel_interaction_type, args.embeding_type, args.mix_type, args.cls_type, args.token_type,args.feature_extraction_type,args.modality,args.dim, wandb=args.wandb, wandb_project=args.wandb_project,
          dataset_source=args.dataset_source, datasets_dir=args.datasets_dir, whar_channels=args.whar_channels,
          manuscript_profile=args.manuscript_profile, profile_model=args.profile_model, epochs=args.epochs)
-    

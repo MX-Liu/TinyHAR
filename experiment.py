@@ -375,6 +375,7 @@ class Exp(object):
                 "normalization": self.args.whar_normalization,
                 "evaluation": dataset.exp_mode,
                 "metric_version": 2,
+                "early_stop_patience": self.args.early_stop_patience,
                 "split_fingerprints": {
                     split.identifier: _fingerprint(vars(split)) for split in dataset.splits
                 },

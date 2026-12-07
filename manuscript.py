@@ -159,15 +159,9 @@ def configure_dataset(cfg, dataset, profile):
         }[dataset]
     cfg.selected_channels = channels
     if dataset == "oppo":
-        from whar_datasets.config.activity_name_utils import canonicalize_activity_name_list
-        from whar_datasets.config.cfg_opportunity import ML_BOTH_ARMS_MAP
-
-        cfg.activity_id_col = "ML_Both_Arms"
-        cfg.num_of_activities = len(ML_BOTH_ARMS_MAP)
-        cfg.available_activities = canonicalize_activity_name_list(list(ML_BOTH_ARMS_MAP.values()))
+        # Retain label 0 (historical Other) alongside WHAR's four locomotion classes.
         cfg.selected_activities = None
-    elif dataset == "mhealth":
-        cfg.selected_activities = None
+    # WHAR already selects the 12 MHEALTH and 10 Skoda activities without background.
 
     rate, seconds, tokens = {
         "dg": (64, 1, (4, 16)), "dsads": (25, 5, (5, 25)),

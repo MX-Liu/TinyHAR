@@ -114,7 +114,9 @@ class WHARData:
                              "Use an upstream dataset ID or --dataset-source legacy.") from error
 
         if manuscript_profile is not None:
-            datasets_dir = str(Path(datasets_dir) / "manuscript-replication")
+            cache_root = Path(datasets_dir) / "manuscript-replication"
+            # Keep locomotion preprocessing separate from the previous Opportunity gesture cache.
+            datasets_dir = str(cache_root / "locomotion" if dataset_name == "opportunity" else cache_root)
         self.cfg = get_dataset_cfg(dataset_id, datasets_dir)
         self.training_seed = args.seed
         self.cfg.seed = 0 if manuscript_profile is not None else args.seed
@@ -185,14 +187,22 @@ class WHARData:
         self.num_of_cv = len(self.splits)
         self.index_of_cv = 0
 
-        label_ids = sorted(active_sessions["activity_id"].unique())
-        self.labels = {int(label): index for index, label in enumerate(label_ids)}
+        active_labels = sorted(active_sessions["activity_id"].unique())
         activity_names = self.activities.set_index("activity_id")["activity_name"]
+        label_ids = active_labels
+        expected_classes = len(self.activities)
+        if manuscript_profile is not None and dataset_name in {"opportunity", "skoda", "mhealth"}:
+            selected = self.cfg.selected_activities or self.cfg.available_activities
+            expected_classes = len(selected)
+            label_ids = sorted(activity_names[activity_names.isin(selected)].index)
+            if len(label_ids) != expected_classes:
+                raise ValueError(f"{dataset_name}: expected all {expected_classes} historical activity labels.")
+        self.labels = {int(label): index for index, label in enumerate(label_ids)}
         args.whar_activity_names = [str(activity_names.loc[label]) for label in label_ids]
-        if manuscript_profile is not None and len(label_ids) < len(self.activities):
+        if manuscript_profile is not None and len(active_labels) < expected_classes:
             print(
                 f"{dataset_name}: {manuscript_profile} windows cover "
-                f"{len(label_ids)} of {len(self.activities)} selected classes."
+                f"{len(active_labels)} of {expected_classes} selected classes."
             )
         self.loader_type = Loader
         self.post_type = PostProcessingPipeline
