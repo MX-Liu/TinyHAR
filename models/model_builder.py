@@ -7,6 +7,7 @@ from models.TinyHAR import TinyHAR_Model
 from models.SA_HAR import SA_HAR
 from models.mcnn import MCNN
 from models.MLPHAR import mlphar_model
+from models.mlphar_reference import MLPHARClassifier
 from models.kanboost import KanBoost_Model
 from models.kanboost_mcnn import KanBoostMCNN
 from models.kanboost_deepconvlstm import KanBoostDeepConvLSTM
@@ -150,6 +151,9 @@ class model_builder(nn.Module):
                 feature_extraction_type=args.feature_extraction_type,
                 classifier_type=args.cls_type,
             )
+
+        elif model_type == "mlphar_reference":
+            self.model = MLPHARClassifier(args.c_in, args.num_classes, args.windowsize)
 
         elif model_type == "mlphar":
             self.model = mlphar_model(

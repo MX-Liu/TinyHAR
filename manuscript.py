@@ -46,7 +46,9 @@ def plan(datasets, seeds, studies):
                     run.studies.append(study)
 
     for study in studies:
-        if study == "headline":
+        if study == "reference":
+            add(study, DATASETS, model="mlphar_reference")
+        elif study == "headline":
             for modules in (BASELINE, HYBRID):
                 add(study, DATASETS, modules)
         elif study == "replacement":

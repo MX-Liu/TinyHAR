@@ -34,6 +34,7 @@ _DATASET_NAMES = {
     "skodar": "SkodaR", "hapt": "HAPT", "motionsense": "MotionSense", "mhealth": "MHEALTH",
 }
 _MODEL_NAMES = {
+    "mlphar_reference": "Reference MLP-HAR",
     "mlphar": "MLPHAR", "tinyhar": "TinyHAR", "mcnn": "MCNN", "deepconvlstm": "DeepConvLSTM",
     "kanboost": "KANboost TinyHAR", "kanboost_mcnn": "KANboost MCNN",
     "kanboost_deepconvlstm": "KANboost DeepConvLSTM", "deepconvgru": "DeepConvGRU",
@@ -187,6 +188,8 @@ class Exp(object):
         args = self.args
         model_type = args.model_type
         prefix = f"{args.modality}_{model_type}_data_{args.data_name}_seed_{args.seed}_windowsize_{args.windowsize}"
+        if model_type == "mlphar_reference":
+            return prefix
         if model_type == "mlphar":
             return (
                 f"{prefix}_hidendim_{args.dim}_DE_{args.embeding_type}"

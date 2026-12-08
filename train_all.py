@@ -112,7 +112,7 @@ if __name__ == "__main__":
     parser.add_argument("--sweep", action="store_true", help="Run one dataset/seed/feature combination per array task.")
     parser.add_argument("--array-size", action="store_true", help=argparse.SUPPRESS)
     from manuscript import DATASETS as PAPER_DATASETS, MULTI_MODAL, STUDIES, group_by_configuration, plan
-    parser.add_argument("--study", nargs="+", choices=("all", *STUDIES),
+    parser.add_argument("--study", nargs="+", choices=("all", *STUDIES, "reference"),
                         help="Run the manuscript replication matrix or selected studies.")
     parser.add_argument("--manuscript-profile", choices=("acc", "imu", "multi", "imu5", "imu10"),
                         help="Run one model on selected datasets using a manuscript sensor profile.")
