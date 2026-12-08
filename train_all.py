@@ -101,8 +101,7 @@ if __name__ == "__main__":
                         help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
     parser.add_argument('--modality', type=str, default="acc_mix", 
                         help=' "acc_mix", "imu_mix"')
-    parser.add_argument('--dim', type=str, default="16", 
-                        help='16' )
+    parser.add_argument('--dim', type=int, help="Embedding width (default: 6 for reference MLP-HAR, 16 otherwise).")
     parser.add_argument("--wandb", action="store_true", help="Log experiments to Weights & Biases.")
     parser.add_argument("--wandb-project", help="Enable W&B and override WANDB_PROJECT (default: tinyhar).")
     parser.add_argument("--dataset-source", choices=("auto", "whar", "legacy"), default="auto")
@@ -203,6 +202,8 @@ if __name__ == "__main__":
         args.seed = args.seed if args.seed is not None else 1
         args.feature_extraction_type = args.feature_extraction_type or "conv"
 
+    if args.dim is None:
+        args.dim = 6 if args.model == "mlphar_reference" else 16
     cases = ([(run.case.dataset, run) for run in manuscript_task] if manuscript_task is not None
              else [(dataset, None) for dataset in args.datasets])
     workers = min(args.dataset_workers, len(cases))

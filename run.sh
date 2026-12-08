@@ -21,7 +21,7 @@ esac
 
 slurm_args=(
     --parsable --partition="${TINYHAR_PARTITION:-batch}"
-    --nodes=1 --ntasks=1 --gpus=1 --cpus-per-task="${TINYHAR_CPUS:-12}"
+    --nodes=1 --ntasks=1 --gpus=1 --cpus-per-task="${TINYHAR_CPUS:-10}"
     --mem="${TINYHAR_MEMORY:-64G}" --time="${TINYHAR_TIME:-2-00:00}"
     --chdir="$project_dir" --container-image="$image" --container-workdir="$project_dir"
     --container-mounts="$mounts" --export=ALL

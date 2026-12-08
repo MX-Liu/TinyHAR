@@ -59,7 +59,7 @@ def wandb_run_name(config):
     dataset = config.get("data_name") or "Dataset"
     model = config.get("model_type") or "Model"
     variant = _MODEL_NAMES.get(model, model.replace("_", " "))
-    if model == "mlphar":
+    if model in ("mlphar", "mlphar_reference"):
         stages = tuple(config.get(key) or "linear" for key in ("embeding_type", "mix_type", "cls_type"))
         if stages == BASELINE:
             variant += " baseline"
@@ -88,7 +88,7 @@ def wandb_run_name(config):
         parts.append("WHAR" if modality.startswith("whar_") else modality.replace("_", " "))
         if window := config.get("windowsize"):
             parts.append(f"{window} samples")
-    if model == "mlphar":
+    if model in ("mlphar", "mlphar_reference"):
         if (width := config.get("dim")) is not None:
             parts.append(f"d={width}")
         if (tokens := config.get("token_type")) and tokens != "identity":
@@ -188,9 +188,7 @@ class Exp(object):
         args = self.args
         model_type = args.model_type
         prefix = f"{args.modality}_{model_type}_data_{args.data_name}_seed_{args.seed}_windowsize_{args.windowsize}"
-        if model_type == "mlphar_reference":
-            return prefix
-        if model_type == "mlphar":
+        if model_type in ("mlphar", "mlphar_reference"):
             return (
                 f"{prefix}_hidendim_{args.dim}_DE_{args.embeding_type}"
                 f"_MX_{args.mix_type}_CLS_{args.cls_type}_PE_{args.token_type}"
@@ -626,7 +624,10 @@ class Exp(object):
         model = self.build_model().to(self.device).eval()
         model.load_state_dict(torch.load(cv_path / "final_best_vali.pth", map_location=self.device))
         predictions, labels, embeddings = [], [], []
-        layer = getattr(model.model, "model_embeding", None)
+        if self.args.model_type == "mlphar_reference":
+            layer = model.model.model.fft_embedding_block
+        else:
+            layer = getattr(model.model, "model_embeding", None)
         hook = None
         if layer is not None:
             hook = layer.register_forward_hook(lambda _, inputs, output: embeddings.append(output.cpu()))

@@ -47,6 +47,7 @@ def summarize(roots):
 
     rows = []
     headline = defaultdict(dict)
+    headline_architectures = set()
     for key, seeds in sorted(results.items()):
         case = dict(key)
         per_seed = {seed: mean(record[0]) for seed, record in sorted(seeds.items())}
@@ -64,8 +65,12 @@ def summarize(roots):
         }
         rows.append(row)
         if "headline" in studies and case["epochs"] == 200:
+            headline_architectures.add((case["model"], case["dim"]))
             modules = (case["embedding"], case["mixer"], case["classifier"])
             headline[case["dataset"]][modules] = (per_seed, protocols[key])
+
+    if len(headline_architectures) > 1:
+        raise ValueError("Report the headline results for each MLP-HAR architecture and width separately.")
 
     gains = {}
     for dataset, variants in headline.items():

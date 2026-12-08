@@ -13,10 +13,25 @@ from manuscript import stage_cluster_recordings
 from manuscript_report import summarize
 from models.MLPHAR import linearkan
 from models.kan import EfficientKANLinear
+from models.mlphar_reference import MLPHARClassifier
 from utils import EarlyStopping
 
 
 class ExperimentRegressions(unittest.TestCase):
+    def test_reference_hybrid_keeps_original_mixer_and_segment_geometry(self):
+        torch.manual_seed(1)
+        baseline = MLPHARClassifier(3, 12, 99)
+        torch.manual_seed(1)
+        hybrid = MLPHARClassifier(3, 12, 99, embedding="efficientkan", classifier="larctankan")
+        self.assertEqual(len(hybrid.model.mixer_layer), 2)
+        self.assertEqual(hybrid.model.fft_embedding_block.segment_length, 16)
+        self.assertEqual(hybrid.model.fft_embedding_block.overlap_ratio, 0.5)
+        for name, value in baseline.model.mixer_layer.state_dict().items():
+            torch.testing.assert_close(value, hybrid.model.mixer_layer.state_dict()[name], rtol=0, atol=0)
+        self.assertIsNone(hybrid.model.fft_embedding_block.temporal_weight)
+        self.assertEqual(len(hybrid.model.fft_embedding_block.temporal_kan.layers), 3)
+        self.assertEqual(hybrid(torch.zeros(2, 1, 99, 3)).shape, (2, 12))
+
     def test_fold_cross_entropy_uses_training_class_frequencies(self):
         exp = Exp.__new__(Exp)
         exp.args = SimpleNamespace(class_weighting="inverse_frequency", num_classes=3)

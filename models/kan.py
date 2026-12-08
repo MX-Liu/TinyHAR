@@ -821,40 +821,14 @@ class NaiveFourierKANLayer(torch.nn.Module):
     #x.shape ( ... , indim ) 
     #out.shape ( ..., outdim)
     def forward(self,x):
-        xshp = x.shape
-        outshape = xshp[0:-1]+(self.outdim,)
-        x = torch.reshape(x,(-1,self.inputdim))
-        #Starting at 1 because constant terms are in the bias
-        k = torch.reshape( torch.arange(1,self.gridsize+1,device=x.device),(1,1,1,self.gridsize))
-        xrshp = torch.reshape(x,(x.shape[0],1,x.shape[1],1) ) 
-        #This should be fused to avoid materializing memory
-        c = torch.cos( k*xrshp )
-        s = torch.sin( k*xrshp )
-        #We compute the interpolation of the various functions defined by their fourier coefficient for each input coordinates and we sum them 
-        y =  torch.sum( c*self.fouriercoeffs[0:1],(-2,-1)) 
-        y += torch.sum( s*self.fouriercoeffs[1:2],(-2,-1))
-        if( self.addbias):
-            y += self.bias
-        #End fuse
-        '''
-        #You can use einsum instead to reduce memory usage
-        #It stills not as good as fully fused but it should help
-        #einsum is usually slower though
-        c = th.reshape(c,(1,x.shape[0],x.shape[1],self.gridsize))
-        s = th.reshape(s,(1,x.shape[0],x.shape[1],self.gridsize))
-        y2 = th.einsum( "dbik,djik->bj", th.concat([c,s],axis=0) ,self.fouriercoeffs )
-        if( self.addbias):
-            y2 += self.bias
-        diff = th.sum((y2-y)**2)
-        print("diff")
-        print(diff) #should be ~0
-        '''
-        y = torch.reshape( y, outshape)
-        return y
-    
-'''
-Wav-KAN
-'''
+        harmonics = torch.arange(1, self.gridsize + 1, device=x.device)
+        angles = x.unsqueeze(-1) * harmonics
+        cosine, sine = self.fouriercoeffs
+        # Contract the features without expanding a batch × output × input tensor.
+        result = F.linear(angles.cos().flatten(-2), cosine.flatten(1))
+        result = result + F.linear(angles.sin().flatten(-2), sine.flatten(1))
+        return result + self.bias if self.addbias else result
+
 
 class WavKANLinear(nn.Module):
     def __init__(self, in_features, out_features, wavelet_type='mexican_hat'):
@@ -1007,6 +981,10 @@ class SKANLinear(nn.Module):
         nn.init.kaiming_uniform_(self.weight, a=5**0.5)
     
     def forward(self, x):
+        if self.base_function is larctan:
+            weight = self.weight[:, :self.in_features]
+            bias = self.weight[:, -1] * math.atan(1.0) if self.use_bias else None
+            return F.linear(x.reshape(-1, self.in_features).atan(), weight, bias)
         x = x.view(-1, 1, self.in_features)
         # 添加偏置单元
         if self.use_bias:

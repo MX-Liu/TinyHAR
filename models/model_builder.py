@@ -153,7 +153,10 @@ class model_builder(nn.Module):
             )
 
         elif model_type == "mlphar_reference":
-            self.model = MLPHARClassifier(args.c_in, args.num_classes, args.windowsize)
+            self.model = MLPHARClassifier(
+                args.c_in, args.num_classes, args.windowsize, {"filter_num": args.dim},
+                embedding=args.embeding_type, mixer=args.mix_type, classifier=args.cls_type,
+            )
 
         elif model_type == "mlphar":
             self.model = mlphar_model(

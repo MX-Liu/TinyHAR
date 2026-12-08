@@ -9,6 +9,18 @@ from __future__ import annotations
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from models.MLPHAR import linearkan
+
+
+class ChannelwiseKAN(nn.Module):
+    """Keep independent projections for the reference model's non-sharing mode."""
+
+    def __init__(self, channels, in_features, out_features, kind):
+        super().__init__()
+        self.layers = nn.ModuleList(linearkan(in_features, out_features, kind) for _ in range(channels))
+
+    def forward(self, x):
+        return torch.stack([layer(x[:, index]) for index, layer in enumerate(self.layers)], dim=1)
 
 
 def extract_blocks_with_overlap_torch(
@@ -114,6 +126,22 @@ class EmbeddingBlock(nn.Module):
         self.norm_fft = nn.LayerNorm(feature_dim * self.num_segments)
         fusion_input_dim = feature_dim * 2 if fft_flag and temporal_flag else feature_dim
         self.fusion_layer = nn.Linear(fusion_input_dim, 2 * feature_dim)
+        self.temporal_kan = None
+        self.fft_kan = None
+
+    def replace_projections(self, kind):
+        def projection(size):
+            if self.share_flag:
+                return linearkan(size, self.feature_dim, kind)
+            return ChannelwiseKAN(self.grouped_channels, size, self.feature_dim, kind)
+
+        if self.temporal_flag:
+            self.temporal_kan = projection(self.temporal_input_dim)
+            self.temporal_weight = self.temporal_bias = None
+        if self.fft_flag:
+            self.fft_kan = projection(self.fft_input_dim)
+            self.fft_weight = self.fft_bias = None
+        self.fusion_layer = _replace_linear(self.fusion_layer, kind)
 
     def _group_channels(self, x: torch.Tensor) -> torch.Tensor:
         batch_size = x.shape[0]
@@ -126,10 +154,12 @@ class EmbeddingBlock(nn.Module):
         x_3 = x[:, 2::3, :, :]
         return torch.cat([x_1, x_2, x_3], dim=-1)
 
-    def _project(self, x: torch.Tensor, weight: torch.Tensor, bias: torch.Tensor) -> torch.Tensor:
+    def _project(self, x: torch.Tensor, weight, bias, kan) -> torch.Tensor:
         batch_size = x.shape[0]
         x = self._group_channels(x)
-        if self.share_flag:
+        if kan is not None:
+            projected = kan(x)
+        elif self.share_flag:
             projected = torch.einsum("bcnt,tf->bcnf", x, weight) + bias
         else:
             projected = torch.einsum("bcnt,ctf->bcnf", x, weight) + bias.unsqueeze(1)
@@ -149,18 +179,18 @@ class EmbeddingBlock(nn.Module):
         x_split = x_split.reshape(batch_size, num_channels, self.num_segments, self.segment_length)
 
         temporal_branch = None
-        if self.temporal_flag and self.temporal_weight is not None and self.temporal_bias is not None:
-            temporal_branch = self._project(x_split, self.temporal_weight, self.temporal_bias)
+        if self.temporal_flag:
+            temporal_branch = self._project(x_split, self.temporal_weight, self.temporal_bias, self.temporal_kan)
             temporal_branch = self.norm_temporal(temporal_branch)
             temporal_branch = temporal_branch.reshape(
                 batch_size, self.grouped_channels * self.num_segments, self.feature_dim
             )
 
         fft_branch = None
-        if self.fft_flag and self.fft_weight is not None and self.fft_bias is not None:
+        if self.fft_flag:
             fft = torch.fft.fft(x_split, dim=-1)
             fft_features = torch.cat([fft.real, fft.imag], dim=-1)
-            fft_branch = self._project(fft_features, self.fft_weight, self.fft_bias)
+            fft_branch = self._project(fft_features, self.fft_weight, self.fft_bias, self.fft_kan)
             fft_branch = self.norm_fft(fft_branch)
             fft_branch = fft_branch.reshape(
                 batch_size, self.grouped_channels * self.num_segments, self.feature_dim
@@ -395,10 +425,15 @@ DEFAULT_CONFIG = {
 }
 
 
+def _replace_linear(layer, kind):
+    return linearkan(layer.in_features, layer.out_features, kind)
+
+
 class MLPHARClassifier(nn.Module):
     """MLP-HAR with HARena's defaults. Input (B, T, D) or (B, 1, T, D); output logits (B, n_classes)."""
 
-    def __init__(self, n_channels: int, n_classes: int, n_timesteps: int, config: dict | None = None) -> None:
+    def __init__(self, n_channels: int, n_classes: int, n_timesteps: int, config: dict | None = None,
+                 *, embedding="linear", mixer="linear", classifier="linear") -> None:
         super().__init__()
         cfg = {**DEFAULT_CONFIG, **(config or {})}
         if n_timesteps < cfg["fft_mixer_segments_length"]:
@@ -409,6 +444,16 @@ class MLPHARClassifier(nn.Module):
             fft_mixer_segments_length=cfg["fft_mixer_segments_length"], expansion_factor=cfg["expansion_factor"],
             fft_mixer_layer_nr=cfg["fft_mixer_layer_nr"], fuse_early=cfg["fuse_early"],
             temporal_merge=cfg["temporal_merge"], overlap_ratio=cfg["overlap_ratio"], model_config=cfg)
+        if embedding != "linear":
+            self.model.fft_embedding_block.replace_projections(embedding)
+        if mixer != "linear":
+            for block in self.model.mixer_layer:
+                for stage in (block.token_mixer, block.channel_mixer):
+                    stage.mlp.fc1 = _replace_linear(stage.mlp.fc1, mixer)
+                    stage.mlp.fc2 = _replace_linear(stage.mlp.fc2, mixer)
+        if classifier != "linear":
+            self.model.merge = _replace_linear(self.model.merge, classifier)
+            self.model.predict = _replace_linear(self.model.predict, classifier)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.model(x.unsqueeze(1) if x.ndim == 3 else x)

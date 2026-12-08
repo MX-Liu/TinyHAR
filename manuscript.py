@@ -16,12 +16,12 @@ class Case:
     dataset: str
     seed: int
     profile: str = "acc"
-    model: str = "mlphar"
+    model: str = "mlphar_reference"
     embedding: str = "linear"
     mixer: str = "linear"
     classifier: str = "linear"
     features: str = "conv"
-    dim: int = 16
+    dim: int = 6
 
 
 @dataclass
@@ -81,7 +81,7 @@ def plan(datasets, seeds, studies):
                     add(study, DATASETS, ("linear", "linear", classifier),
                         profile="imu", model=hybrid, features=features)
         elif study == "efficiency":
-            for dim in (8, 16, 24, 32, 40):
+            for dim in (6, 8, 16, 24, 32, 40):
                 add(study, DATASETS, profile="imu", dim=dim)
             for grid in range(1, 7):
                 modules = HYBRID if grid == 5 else (f"efficientkan_grid{grid}", "linear", "larctankan")

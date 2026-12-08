@@ -11,7 +11,7 @@ from experiment import Exp
 warnings.filterwarnings("ignore")
 
 
-def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_type,token_type,feature_extraction_type,modality,dim=16, *, wandb=False, wandb_project=None,
+def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_type,token_type,feature_extraction_type,modality,dim=None, *, wandb=False, wandb_project=None,
          dataset_source="auto", datasets_dir=None, whar_channels=None,
          manuscript_profile=None, profile_model=False, epochs=200):
     
@@ -137,12 +137,16 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
         args.feature_extraction_type = feature_extraction_type
         args.cls_type = cls_type
 
-    if args.model_type == 'mlphar':
+    if args.model_type in ("mlphar", "mlphar_reference"):
+        if args.model_type == "mlphar_reference" and token_type != "identity":
+            raise ValueError("Reference MLP-HAR uses its original segment extractor without a token transform.")
         args.embeding_type = embeding_type
         args.mix_type = mix_type
         args.cls_type = cls_type
         args.token_type = token_type
-        args.dim = dim
+        args.dim = dim if dim is not None else (6 if args.model_type == "mlphar_reference" else 16)
+
+    if args.model_type == "mlphar":
         if dataset is None:
             args.T, args.tau = config["T"], config["Tau"]
             args.num_channels = config["num_channels"]
@@ -183,6 +187,14 @@ def main(ds, m, seed,cross_channel_interaction_type,embeding_type,mix_type, cls_
                 name: sum(parameter.numel() for parameter in module.parameters() if parameter.requires_grad)
                 for name, module in exp.model.model.named_children()
             }
+        elif args.model_type == "mlphar_reference":
+            reference = exp.model.model.model
+            result["module_parameters"] = {
+                "embedding": sum(p.numel() for p in reference.fft_embedding_block.parameters()),
+                "mixer": sum(p.numel() for p in reference.mixer_layer.parameters()),
+                "classifier": sum(p.numel() for layer in (reference.merge, reference.norm, reference.predict)
+                                  for p in layer.parameters()),
+            }
         output = Path(args.to_save_path) / "profile.json"
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(result, indent=2) + "\n")
@@ -207,16 +219,15 @@ if __name__ == '__main__':
                         help='kan.')
 
     ## config the mlphar
-    parser.add_argument('--embeding_type', type=str, default="efficientkan", 
+    parser.add_argument('--embeding_type', type=str,
                         help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
     
     parser.add_argument('--mix_type', type=str, default="linear",
                         help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
     
-    parser.add_argument('--cls_type', type=str, default="larctankan",
+    parser.add_argument('--cls_type', type=str,
                         help=' "kan", "efficientkan", "fastkan", "fourierkan", "wavkan", "larctankan", "linear"' )
-    parser.add_argument('--dim', type=int, default=16,
-                        help='16' )
+    parser.add_argument('--dim', type=int, help="Embedding width (default: 6 for reference MLP-HAR, 16 for MLPHAR).")
     
     parser.add_argument('--token_type', type=str, default="identity",
                         help=' "identity", "rope"' )
@@ -234,6 +245,10 @@ if __name__ == '__main__':
     parser.add_argument("--epochs", type=int, default=200, help="Maximum training epochs per fold.")
     parser.add_argument("--profile-model", action="store_true", help="Save parameter and FLOP estimates.")
     args = parser.parse_args()
+    if args.embeding_type is None:
+        args.embeding_type = "linear" if args.model == "mlphar_reference" else "efficientkan"
+    if args.cls_type is None:
+        args.cls_type = "linear" if args.model == "mlphar_reference" else "larctankan"
     main(args.data_name, args.model, args.seed,args.cross_channel_interaction_type, args.embeding_type, args.mix_type, args.cls_type, args.token_type,args.feature_extraction_type,args.modality,args.dim, wandb=args.wandb, wandb_project=args.wandb_project,
          dataset_source=args.dataset_source, datasets_dir=args.datasets_dir, whar_channels=args.whar_channels,
          manuscript_profile=args.manuscript_profile, profile_model=args.profile_model, epochs=args.epochs)
